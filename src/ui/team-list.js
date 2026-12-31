@@ -33,7 +33,7 @@ function teamSel(i) {
         fav = FAVS.includes(k),
         info = t ? (t.size ? [`${t.size} ${t.half ? 'selections' : 'operatives'}`] : []).concat(t.arch).join(' · ') : '',
         d = `data-i="${i}" data-k="${k}"`;
-      return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)}${clsLine(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}</div>`;
+      return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)}${clsLine(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}${t ? ib('su|tm|' + k, 'About ' + n) : ''}</div>`;
     },
     grp = l => l.map(([g, m]) => `<h4>${esc(g)}</h4><div class="tlg">${m.map(row).join('')}</div>`).join(''),
     oth = 'Other teams (you enter the operatives yourself)',
@@ -44,5 +44,5 @@ function teamSel(i) {
     : B.length || !any ? `<details class="fold tlo" data-k="tlo-${i}" ${OPEN.has('tlo-' + i) ? 'open' : ''}><summary>${oth}</summary>${grp(B)}${any ? '' : `<h4>Not listed</h4><div class="tlg">${row(['Other / custom team', 'custom'])}</div>`}</details>` : '';
   const list = `<div class="tlk" role="group" aria-label="Show only">${TFIL.map(tfBtn).join('')}${ib('su|cls', 'Explain Classified and Legacy')}</div>${none ? `<p class="hint">${FAVS.length ? 'No team fits this filter.' : 'No favourites yet. Tap ☆ beside a team in the full list.'}</p>` : ''}${grp(A)}${other}`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}${clsLine(p.team)}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
+  return `<details class="tl pks" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}${clsLine(p.team)}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
 }

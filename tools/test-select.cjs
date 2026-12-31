@@ -26,6 +26,27 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
   const texts = async (j, k) => (await box(j).locator('.lgr').filter({ has: p.locator('.lok', { hasText: new RegExp('^' + k + '$') }) }).locator('.wr button').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), lo = j => ev(`S.cfg.p[0].roster[${j}].lo || null`);
 
   const T = {
+    /* ---- Operatives tab: free mode with the selection rules of the setup; game, setup and stored teams stay as they are ---- */
+    async opsfree() {
+      await ev(`(() => { newCfg(); S.g = null; S.cfg.pack = 'ao26'; startGame(); S.tab = 'ops'; render(); flowRender(); })()`);
+      const snap = () => ev(`JSON.stringify([S.cfg, S.g, LIB, localStorage.getItem(LK)])`), s0 = await snap(), F = '#p-ops .ofrm ';
+      await p.click('#p-ops [data-a=of-on][data-v="1"]');
+      for (const t of await ev('Object.keys(TD)')) {
+        if (await ev('!!ofS().p.team')) await p.locator(F + '.tl[data-k="tl-0"] > summary .tlx').click();
+        await p.click(F + `[data-a=pickteam][data-k="${t}"]`);
+        ok((await ev('ofS().p.team')) === t && (await p.locator(F + '[data-a=radt]').count()) >= 2, t + ': not selectable in the free mode');
+        /* fill the kill team, as in the setup */
+        const n = await ev(`(() => { const full = () => ofDo(() => [nSel(0), nCap(0) || TD[S.cfg.p[0].team].size]); for (let k = 0; k < 30 && full()[0] < full()[1]; k++) { const b = [...document.querySelectorAll('${F}[data-a=radt]')].find(b => !b.disabled && !b.dataset.d); if (!b) break; b.click(); } return full(); })()`);
+        ok(n[0] === n[1], `${t}: ${n[0]} of ${n[1]} selected`);
+        ok(await p.locator(F + '.legal, ' + F + 'p:has-text("follows the team rules")').count(), t + ': no note about the selection rules');
+        ok(await p.locator(F + '[data-k=ofc] .wt').count(), t + ': no datacards of the selection');
+      }
+      await p.locator(F + '[data-f=eq]').first().check(); ok(await ev('Object.values(ofS().p.equip).some(Boolean)'), 'equipment not selected in the free mode');
+      await p.locator(F + '[data-a=info]').first().click(); ok(!(await ev(`$('info').hidden`)), 'i without a text in the free mode'); await ev('hideInfo()');
+      await p.locator(F + 'details[data-k=ofc] > summary').click(); ok(await p.locator(F + 'details[data-k=ofc][open]').count(), 'datacards do not fold out');
+      await shot('free-mode', '#p-ops'); { const s1 = await snap(); let k = 0; while (s1[k] === s0[k] && k < s1.length) k++; ok(s1 === s0, 'the free mode changed the game, the setup or the stored teams: ' + s0.slice(k - 60, k + 60) + ' => ' + s1.slice(k - 60, k + 60)); }
+      await p.click('#p-ops [data-a=of-on][data-v="0"]'); ok(!(await p.locator(F).count()) && (await p.locator('#p-ops .opgrid').count()), 'no way back to the game');
+    },
     async labels() {
       same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['death-korps', 'hierotek-circle', 'legionary', 'phobos-strike-team', 'warpcoven'].concat(await ev(`['hearthkyn-salvager', 'wyrmblade', 'pathfinders', 'farstalker-kinband'].filter(k => TD[k])`)).sort(), 'legacy teams with stored data');
       same(await ev(`CLASSIFIED.filter(k => !TEAM[k])`), [], 'unknown teams on the Classified list'); ok((await ev(`new Set(CLASSIFIED).size`)) === 28, 'number of Classified teams');
@@ -37,8 +58,8 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       const below = () => p.evaluate(() => [...document.querySelectorAll('#setup [data-ss=p0] .cln')].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.setStart(e.parentElement, 0); r.setEndBefore(e); return e.getBoundingClientRect().top < r.getBoundingClientRect().bottom - 1; }).length + (document.querySelectorAll('#setup [data-ss=p0] .cln').length ? 0 : 99));
       ok(!(await below()), 'a label beside the name in the list'); await shot('teams'); await p.click('#setup [data-a=info][data-k="su|cls"]');
       ok(/Classified format/.test(await p.textContent('#info-b')) && /rules updates/.test(await p.textContent('#info-b')), 'explanation of the labels'); await shot('labels-info'); await ev('hideInfo()');
-      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
-      await p.click('#setup [data-ss=p0] .tl > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
+      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl[data-k="tl-0"] > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
+      await p.click('#setup [data-ss=p0] .tl[data-k="tl-0"] > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
     },
     async others() {
       await setup(); ok(!(await p.locator('#setup select[data-f=team]').count()), 'the drop-down is still there');

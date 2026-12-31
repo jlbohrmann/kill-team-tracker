@@ -178,7 +178,7 @@ function nStep(st) {
       return { h: 'Gambits', b };
     }
     case 'endtp': {
-      let b = '';
+      let b = mcScore();
       if (P) {
         if (id === 'jo4')
           b += nMqHtml();

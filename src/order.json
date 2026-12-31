@@ -9,7 +9,8 @@
     "shared/map-view",
     "shared/fingers",
     "shared/fight",
-    "shared/heights"
+    "shared/heights",
+    "shared/symbols"
   ],
   "main": [
     "core/registries",
@@ -68,10 +69,13 @@
     "nemesis/events",
     "tutorial/chapters",
     "tutorial/pack-chapters",
+    "ui/ops-free",
     "ui/side-panels",
+    "ui/marker-claims",
     "ui/loadouts",
     "ui/npo-loadouts",
     "ui/team-list",
+    "ui/pick-list",
     "ui/setup",
     "core/events",
     "dice/roller",
@@ -85,6 +89,7 @@
     "ui/setup-split",
     "ui/placing",
     "ui/late-selection",
+    "ui/example-look",
     "packs/prelim",
     "packs/ao24",
     "packs/ao25",

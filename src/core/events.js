@@ -1,6 +1,7 @@
 /* core/events: Click and input handling */
 /* ================= EVENTS ================= */
-document.addEventListener('click', e => {
+document.addEventListener('click', function onDocClick(e) {
+  if (ofRun(e, onDocClick)) return;
   const ibt = e.target.closest('[data-a=info],[data-a=info-x],[data-a=info-back]');
   if (ibt) {
     e.preventDefault();
@@ -51,6 +52,10 @@ document.addEventListener('click', e => {
     if (onOpClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('mc:')) {
+    if (onMcClick(a.slice(3), t)) flowRender();
+    return;
+  }
   if (a.startsWith('pl-')) {
     onPlClick(a.slice(3), t);
     return;
@@ -61,6 +66,9 @@ document.addEventListener('click', e => {
   }
   const op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
+    case 'of-on':
+      ofS().on = +t.dataset.v;
+      break;
     case 'tosetup':
       tutS().on = false;
       if (S.view === 'game') {
@@ -476,7 +484,11 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'pk':
+      pkTap(t);
+      return;
     case 'frp':
+      pkClose(t);
       frPick(t);
       return;
     case 'p0':
@@ -517,6 +529,7 @@ document.addEventListener('click', e => {
 });
 /* after every tap: what follows by itself, then draw */
 function flowRender() {
+  if (OFM) return render();
   flowTick();
   render();
   diceSeen();
@@ -552,7 +565,8 @@ function giveCard(s) {
   G.cards[s]['c' + G.tp] = false;
 }
 /* setup inputs: update state without re-render, re-render on structural selects */
-document.addEventListener('input', e => {
+document.addEventListener('input', function onDocInput(e) {
+  if (ofRun(e, onDocInput)) return;
   const t = e.target,
     f = t.dataset.f;
   if (t.dataset.dfi) {
@@ -610,7 +624,8 @@ document.addEventListener('input', e => {
     renderTop();
   }
 });
-document.addEventListener('change', e => {
+document.addEventListener('change', function onDocChange(e) {
+  if (ofRun(e, onDocChange)) return;
   const t = e.target,
     f = t.dataset.f;
   if (t.id === 'lang') return setLang(t.value);

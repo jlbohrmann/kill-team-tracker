@@ -815,34 +815,10 @@ const K = (() => {
       else f();
     }
   }
-  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] */
-  const SYP = {};
-  function symPath(k) {
-    const svg = /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k];
-    if (SYP[k] || !svg) return SYP[k];
-    const F = new Path2D(),
-      O = new Path2D();
-    (svg(1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
-      const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
-        p = new Path2D(a('d') || '');
-      if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
-      if (/^<rect/.test(t)) p.rect(+a('x'), +a('y'), +a('width'), +a('height'));
-      O.addPath(p);
-      if (/currentColor/.test(t)) F.addPath(p);
-    });
-    return (SYP[k] = [F, O]);
-  }
+  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] (shared/symbols) */
+  const symPath = k => svgPaths(k, /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k]);
   const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [`rgba(${sideDark(s)},.95)`, '#fff']);
-  function drawSym(P, x, y, b) {
-    cx.save();
-    cx.translate(x, y);
-    cx.scale(b / 24, b / 24);
-    cx.lineWidth = 2.2;
-    cx.lineCap = cx.lineJoin = 'round';
-    cx.fill(P[0]);
-    cx.stroke(P[1]);
-    cx.restore();
-  }
+  const drawSym = (P, x, y, b) => svgDraw(cx, P, x, y, b);
   /* number of an operative: on its base in the map view, above its head in the 3D view */
   function opSym(o) {
     const { m, M, act } = o,
@@ -1903,7 +1879,7 @@ const K = (() => {
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
+      return `<h3>${esc(m.n)}</h3>${st ? `<p class="sm"><b>${esc(st)}</b></p>` : ''}${G ? mcPanel(i) : `<p class="hint">During a game you set here who controls the marker and which operative performs the mission action.</p>`}<details class="sm fold" data-k="mkr" ${OPEN.has('mkr') ? 'open' : ''}><summary>Rules of objective markers</summary><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>40 mm marker at X ${f1(m.x)} · Y ${f1(m.y)}.</li></ul></details>${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;

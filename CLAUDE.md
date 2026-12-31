@@ -32,7 +32,11 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Sources of the rule texts (official document, version, link, day of the last check): only in `src/data/sources.js`; `python3 tools/sources.py STATE.json` lists documents
    that are newer. Source lines (`srcLine`) only appear in the Rules tab and in boxes opened from there (`srcOn`, `INFO_SRC`), never with the day of the check (Herbert, 29 Dec 2026).
    The topics of the Rules tab only link to Wahapedia (`srcWeb`), search results name both sources (Herbert, 30 Dec 2026).
-   One of several rules is selected in the setup (Chapter Tactics, Marks, Boons, Commune ...): `ruleSel` in `src/rules/team-rules.js`, a button per rule with its own i, no drop-down list.
+   Lists where something with a rule is selected (mode, pack, mission, Crit Op, Tac Op, Nemesis ...) are fold-out lists with an i on every row: `pickSel` in `src/ui/pick-list.js`, never a plain drop-down.
+   One of several rules of a kill team (Chapter Tactics, Marks, Boons, Commune ...): `ruleSel` in `src/rules/team-rules.js`, the same look. Every mission has [goal, how, end]: `br` in `src/nemesis/missions.js`, `MISSIONS[k][4]` in `src/data/packs.js`.
+   Free mode of the Operatives tab: `src/ui/ops-free.js` (`ofDo()` runs the boxes of the setup with its own state; checked by `test-select.cjs --only opsfree`).
+   Objective markers on the map (who controls it, the mission action, the check before scoring): `src/ui/marker-claims.js`; when Guard is asked for: `src/rules/guard.js`. `node tools/test-markers.cjs` (`--only NAME`, `--shots DIR`).
+   Look of the example missions: `src/ui/example-look.js` (`KT_UI`) hands the drawing functions of the tracker to `src/example/`; never copy a look there. Checked by `test-app.cjs`.
    Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) get the colour, outline and letter of its badge by themselves: `src/rules/categories.js`.
    Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
    After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).

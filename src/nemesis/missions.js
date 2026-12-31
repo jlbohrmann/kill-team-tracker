@@ -9,6 +9,8 @@ const NNEMVP = 'At the end of the battle: 2VP if the enemy NEMESIS operative is 
 const NTHIRD = 'After the last player has activated and before the first player activates again';
 const NMIS = {
   jo1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Score at least 5VP, 7VP for a major victory.", "An operative that controls an objective marker performs Sabotage Nexus (1AP, from Turning Point 2, not within control range of an enemy operative) and scores 1VP. Each marker counts once per Turning Point. The third time in the same Turning Point also gives a Sabotage point, which cancels an activation card of the NPOs.", "After four Turning Points."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '01',
@@ -37,6 +39,8 @@ const NMIS = {
     ],
   },
   jo2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Control two objective markers and contest the third at the end.", "Half of your operatives stay beside the table. In Turning Point 2 you select the left or right killzone edge with your gambit; when these operatives are activated, they enter from there. The marker in your territory nearest to that edge is removed.", "From the end of Turning Point 4 you can end the battle after any Turning Point. The markers at that moment decide."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '02',
@@ -70,6 +74,8 @@ const NMIS = {
     ],
   },
   jo3: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Get at least half of your operatives over the escape edge, three quarters for a major victory.", "First an operative that controls the objective marker performs Coordinate Extraction (1AP, from Turning Point 2). The app then rolls which edge is the escape edge: left, right or the one of the NPOs. From now on an operative wholly within NPO territory can move over that edge. It has escaped as soon as any part of its base crosses it. Tap “has escaped” in its activation.", "When none of your operatives are left in the killzone."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '03',
@@ -108,6 +114,8 @@ const NMIS = {
     ],
   },
   jo4: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["As the Offence, move an objective marker to location 3. As the Defence, prevent it.", "There is no mission action. At the end of each Turning Point, whoever controls a marker can move it by one location: the Offence from 1 to 2 to 3, the Defence back again. Both markers start at 1.", "After five Turning Points. One marker at 3 is a victory for the Offence, otherwise the Defence wins."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '04',
@@ -147,6 +155,8 @@ const NMIS = {
     vic: 'The battle ends at the end of the fifth Turning Point. At least one marker at location 3: major win for the Offence, major loss for the Defence. None at 3, but both at 2: minor loss for the Offence, minor win for the Defence. None at 3 and no more than one at 2: major loss for the Offence, major win for the Defence.',
   },
   amb1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Remove as many objective markers as you can, then escape.", "An operative that controls a marker performs Eliminate Assets (1AP, from Turning Point 2): the marker is removed, you score 1VP, and a card of the Intruder deck is drawn. Your operatives escape by moving over your own killzone edge; any part of the base is enough. Tap “has escaped” in the activation.", "When none of your operatives are left. The NPOs score 1VP for each marker left and for each third of your operatives that was incapacitated. More VP win."],
     set: 'amb',
     pk: 'Ambull',
     nr: '01',
@@ -193,6 +203,8 @@ const NMIS = {
     vic: 'The battle ends when all player operatives have escaped or been incapacitated. You score 1VP for each objective marker removed from the killzone. The NPOs together score 1VP for each that has not been removed, and 1VP for each third of your starting operatives that is incapacitated. More VP wins; a tie is a draw.',
   },
   arc1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Bring the marker out of the Vault and back into your own territory.", "Pick it up in the Vault with the Pick Up Marker action. The Archivist walks to the Vault on your side, but from Turning Point 2 a roll decides whether he changes sides. A carrier cannot perform Dash.", "After five Turning Points. You win if one of your operatives carries the marker in your territory."],
     set: 'arc',
     pk: 'The Archivist',
     nr: '01',
@@ -231,6 +243,8 @@ const NMIS = {
     vic: "The battle ends at the end of the fifth Turning Point. Win: a player operative is carrying the objective marker and is in player territory. Otherwise a draw if the Archivist NPO isn't contesting the marker. Loss: the Archivist NPO is contesting the marker, or the marker isn't within player territory.",
   },
   no1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Secure more objective markers than the opponent.", "An operative that controls a marker performs Secure (1AP, from Turning Point 2). The marker stays yours until the opponent secures it.", "Four Turning Points. From the second on, each marker you have secured scores 1VP at the end of the Turning Point. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '01',
@@ -252,6 +266,8 @@ const NMIS = {
     vic: `At the end of each Turning Point after the first: 1VP for each objective marker secured by your kill team. ${NNEMVP}`,
   },
   no2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Hold the left and right half (flanks) of the Holding player's territory.", "There is no mission action. Your operatives contest a flank while wholly within it; the higher total APL controls it. Half of the Manoeuvring player's operatives enter from a side edge in Turning Point 2.", "Four Turning Points. At the end of the third and fourth: 2VP for each flank you control, 1VP for each you only contest. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '02',
@@ -272,6 +288,8 @@ const NMIS = {
     vic: `At the end of the third and fourth Turning Point: 2VP for each flank friendly operatives control, 1VP for each flank they contest but don't control. ${NNEMVP}`,
   },
   no3: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Secure objective markers and control the killzone quarters in enemy territory.", "An operative that controls a marker performs Secure (1AP, from Turning Point 2). The operatives of the Manoeuvring player start in reserve and enter from the edges of their territory.", "Four Turning Points. At the end of the third and fourth: 2VP for each secured marker, 1VP for each quarter in enemy territory that you control. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '03',
@@ -297,6 +315,8 @@ const NMIS = {
     vic: `At the end of the third and fourth Turning Point: 2VP for each objective marker secured by your kill team, and 1VP for each killzone quarter wholly within the opponent's territory that friendly operatives control. ${NNEMVP}`,
   },
   no4: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["The Advancing player demolishes the three objective markers, the Holding player protects them.", "An Advancing operative that controls a marker performs Demolish (1 to 3AP, from Turning Point 2): one D6 for each AP, and a 3+ removes the marker.", "After Turning Point 4, sometimes later. Each marker left scores 2VP for the Holding player, each removed one 2VP for the Advancing player. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '04',
@@ -333,6 +353,8 @@ const NMIS = {
     vic: `At the end of the battle, the Holding player scores 2VP for each objective marker in the killzone; the Advancing player scores 2VP for each that isn't. ${NNEMVP}`,
   },
   amb2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Siphon power from the objective markers while the Ambull attacks both teams.", "An operative that controls a marker performs Siphon Power (1AP, from Turning Point 2) for 1VP, no more than 2VP per Turning Point and once per marker. Each time a card of the Intruder deck is drawn, which can bring the Ambull.", "After four Turning Points. Also 2VP for incapacitating the Ambull and 1VP for each Borewyrm marker your operatives carry at the end."],
     set: 'amb',
     pk: 'Ambull',
     nr: '02',
@@ -374,6 +396,8 @@ const NMIS = {
     vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP whenever a friendly operative performs Siphon Power (max. 2VP per Turning Point). 2VP if a friendly operative incapacitates the Ambull. Whenever a Borewyrm is incapacitated, place a Borewyrm marker underneath the centre of its base; player operatives can pick it up. At the end of the battle: 1VP for each Borewyrm marker friendly operatives are carrying.',
   },
   arc2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Control the most infocore markers at the end.", "Operatives pick up the markers with the Pick Up Marker action. You gain Negotiation points for markers that the enemy controls, and with them you bid for control of the Archivist's next activation.", "After four Turning Points. 1VP for each marker you control, 1VP for incapacitating the Archivist."],
     set: 'arc',
     pk: 'The Archivist',
     nr: '02',

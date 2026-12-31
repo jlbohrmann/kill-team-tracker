@@ -23,6 +23,7 @@ const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,
 const KNOWN = [
   ['rule name without its text', 'Farstalker in: Farstalker Kinband', 'name of the team, not its ploy Farstalker'],
   ['rule name without its text', 'Explosives in: Explosives Marker', 'marker of the Phobos Strike Team: its i opens its own text, not the action of the Brood Brothers with this name'],
+  ['rule name without its text', 'Custom in: Custom Nemesis', 'the choice of an own Nemesis, not the rule of the Phobos Strike Team'],
   ['rule name without its text', 'Small in: ', 'size of a Nemesis, not the rule of the Psychic Familiars'],
 ];
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
@@ -125,7 +126,7 @@ function lib() {
     const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
     const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n) || (e.dataset.k === 'kw|sang' && window.__ev('GLSANG').includes(n))); /* parts of Sanguavitae share one text */
     for (const x of new Set(T.map(x => x.n))) {
-      const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary,.posb .plq')) continue; /* .posb: names of operatives */
+      const e = x.parentElement; if (e.closest('.kw,a,select,#kx-ops .ols>b,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary,.posb .plq')) continue; /* .posb: names of operatives */
       const ctl = e.closest('button,label,summary'); let first = 1;
       for (const m of x.data.replace(window.__other, w => '_'.repeat(w.length)).matchAll(window.__names)) {
         const n = m[1]; if (ctl && !first) break; first = 0; /* a button or check box explains its own rule, the text of that one links further */
@@ -172,6 +173,9 @@ function screens(mode, variant) {
   if (!variant) add(`${mode} setup empty`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; render(); });
   ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup ${t}`, () => { setup(); S.stab = t; render(); }));
   if (!variant) ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup during a game ${t}`, () => { base(); S.cfg.p.forEach(p => Object.assign(p, { ct1: 'Hardy', ct2: 'Aggressive' })); ev('startGame()'); S.view = 'setup'; S.stab = t; render(); }));
+  /* every fold-out list of the setup, one after the other */
+  if (!variant) ['gen', 'p0', 'p1'].forEach(t => { for (let i = 0; i < 9; i++) add(`${mode} setup fold-out list ${t} ${i + 1}`, () => { setup(); S.stab = t; render(); const d = document.querySelectorAll('#setup .pks:not([data-k^="tl-"])')[i]; if (!d || !d.checkVisibility()) return false; d.open = true; }); });
+  if (mode === 'pvp') add(`${mode} operatives free mode`, () => { base(); S.g = null; S.ofree = null; const F = ev('ofS')(); F.on = 1; F.p = J(S.cfg.p[0]); S.tab = 'ops'; ev('OPEN').add('ofc'); render(); }, { side: 1 });
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
   if (!variant) ['Classified', 'Legacy', 'fav'].forEach(f => add(`${mode} setup team list filter ${f}`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; ev('tfTap')(f); render(); ev('tfTap')(f); }));
   if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));

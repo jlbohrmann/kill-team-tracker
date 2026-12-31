@@ -13,11 +13,8 @@ function tacSel(i) {
   if (!T) return '';
   const own = archOf(i),
     has = a => !own.length || own.includes(a);
-  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].map(
-    a =>
-      `<optgroup label="${a}${has(a) ? '' : ' (not for this team)'}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''} ${has(a) ? '' : 'disabled'}>${esc(t[0])}</option>`).join('')}</optgroup>`,
-  ).join('');
-  return `<label class="f">Tac Op (hidden)<span class="selib"><select data-f="tac" data-i="${i}"><option value="">Decide later</option>${opts}<option value="__c" ${p.tac === '__c' ? 'selected' : ''}>Custom name…</option></select>${p.tac && p.tac !== '__c' ? ib(opKey(p.tac), p.tac + ' reveal') : ib('g|tac', 'Explain Tac Op')}</span></label>${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
+  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].flatMap(a => (T[a] || []).map((t, j) => [t[0], t[0], opKey(t[0]), '', !has(a), j ? '' : a + (has(a) ? '' : ' (not for this team)')]));
+  return `${pickSel('Tac Op (hidden)', `data-f="tac" data-i="${i}"`, [['', 'Decide later']].concat(opts, [['__c', 'Custom name…', '', '', 0, 'Not listed']]), p.tac, { info: 'g|tac' })}${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
 }
 function rosterHtml(i) {
   const p = S.cfg.p[i];
@@ -97,6 +94,8 @@ function suInfo(r) {
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
       h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}`,
     };
+  const pk = pkInfo(r);
+  if (pk) return pk;
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team: one from <b>Ranged</b> and one from <b>Melee</b>. A button that shows both is a fixed combination of the datacard. In the battle the operative has exactly these weapons.</p><p>A weapon with a dashed frame does not go with the one selected now. Tapping it changes the other one. A second tap takes a weapon back.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
@@ -131,13 +130,11 @@ function renderSetup() {
   const C = S.cfg;
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
- <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
+ <div class="fg">${modeSel()}
  ${
    ML(C.mode) === 'pvp'
-     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>`
-     : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
-    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
-    .join('')}</select></label>`
+     ? packSel()
+     : misSel()
  }
  ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
@@ -176,6 +173,7 @@ document.addEventListener('click', e => {
 });
 /* ================= MASTER RENDER ================= */
 function render() {
+  if (OFM) return void (OFDRAW = true); // ofRun draws
   renderTop();
   renderScore();
   ssScoreApply();

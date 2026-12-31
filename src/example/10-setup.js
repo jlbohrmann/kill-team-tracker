@@ -31,7 +31,7 @@ scenario('pvp', {
   ctl: o => 3 + (o.id === 'icn' ? 1 : 0),
   mkInfo: () =>
     `<p>${SECURE}</p><p class="hint">Sweep & Clear (Plague Marines Tac Op): Clear (1AP) on a controlled marker; when an enemy contesting a marker is incapacitated, that marker is swept. From TP2: 1VP if the centre or the enemy marker is cleared and not contested by an enemy, 2VP if it is also swept; 1VP for controlling a swept marker; max. 2VP per TP.</p>`,
-  legend: '☣ Poison',
+  legend: 'poison',
 });
 /* ---- Setup ---- */
 chap('Setup');

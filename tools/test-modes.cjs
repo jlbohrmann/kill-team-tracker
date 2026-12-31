@@ -130,7 +130,7 @@ const cfg = (mode, x) => ({
       await p.k('[data-a=scout][data-k=r]'); ok(/Anna: choose/.test(await p.txt()) && !/Ben: Reposition/.test(await p.txt()) && !(await p.g()).scout, 'the choice stays hidden'); await p.shot('scout-second');
       await p.k('[data-a=scout][data-k=e]'); G = await p.g(); ok(G.scout.join() === 'e,r' && G.scoutWin === 1, 'both are revealed together'); await p.shot('scout-reveal');
       ok(/Ben has to resolve Reposition/.test(await p.why()) && !(await p.has('select')), 'the player with the initiative resolves first'); await p.k('[data-a=sc-ok][data-id=b2]');
-      ok(/Anna has to resolve Equip/.test(await p.why()), 'then the other one'); await p.locator('#step select[data-g=xeq]').selectOption({ index: 1 }); await p.shot('scout-equip'); ok(!!(await p.why()), 'Equip is confirmed'); await p.k('[data-a=sc-ok]'); ok(!(await p.why()), 'everything is resolved');
+      ok(/Anna has to resolve Equip/.test(await p.why()), 'then the other one'); await p.locator('#step select[data-g=xeq]').selectOption({ index: 1 }, { force: true }); await p.shot('scout-equip'); ok(!!(await p.why()), 'Equip is confirmed'); await p.k('[data-a=sc-ok]'); ok(!(await p.why()), 'everything is resolved');
       const eq = Object.keys((await p.g()).eq[0]).length; await p.k('[data-a=sc-again]'); G = await p.g(); ok(!G.scout && Object.keys(G.eq[0]).length < eq, 'choose again: the additional equipment is given back');
       await p.k('[data-a=scout][data-k=p]'); await p.k('[data-a=scout][data-k=p]'); G = await p.g(); ok(G.scoutWin === 0 && G.freeP.join() === 'true,true' && !(await p.why()), 'Ploy twice: nothing to resolve, the other player decides'); await p.k('[data-a=next]'); ok((await p.g()).step === 'init', 'on to the initiative');
     },

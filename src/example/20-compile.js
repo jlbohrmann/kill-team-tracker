@@ -30,9 +30,7 @@ KX.compile = function () {
 };
 KX.chapters = () => CH.map(([i, n]) => [i, i + 1 + '. ' + n]);
 /* ---------- popups ---------- */
-function wtable(dc) {
-  return `<table><tr><th>Weapon</th><th>Atk</th><th>Hit</th><th>Dmg</th></tr>${dc.wp.map(w => `<tr><td>${esc(w.n)}${w.r ? `<br><span style="color:#a7a493">${esc(w.r)}</span>` : ''}</td><td>${w.a}</td><td>${w.h}+</td><td>${w.d}</td></tr>`).join('')}</table>`;
-}
+const facHtml = s => `<ul class="rl">${FAC[s].map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ul>`;
 KX.info = function (sel, S, i) {
   const nt = S.notes[sel.k + ':' + sel.id];
   if (sel.k === 'xw') {
@@ -51,24 +49,32 @@ KX.info = function (sel, S, i) {
     const o = S.ops.find(x => x.id === sel.id);
     if (!o) return '';
     const dc = DC[o.id];
-    const inj = o.w * 2 < o.mw;
-    const stt = o.inc
-      ? 'Incapacitated: in the rules it is removed at once; shown greyed until the end of the Turning Point, with no effect on the game'
-      : `${o.w}/${o.mw} wounds${inj ? ' · ' + 'injured' : ''} · <span class="ord${o.ord}">${o.ord === 'E' ? 'Engage' : 'Conceal'}</span> · ${o.exp ? 'activated' : 'ready'}`;
-    const now = [];
-    o.tok.forEach(t => TOKS[t] && TOKS[t][1] && now.push(TOKS[t][0] + ' ' + TOKS[t][1]));
-    if (inj) now.push('Injured (below half wounds): −2" Move and its weapons hit 1 worse.');
+    const inj = o.w * 2 < o.mw,
+      s = SIDE[o.s];
+    const now = (o.tok || []).filter(t => TOKS[t]).map(t => [KT_UI.tokInfo(t) ? KT_UI.tokInfo(t).c : t === 'stun' ? 'W' : 'R', TOKS[t]]);
+    if (inj && !o.inc) now.push(['C', 'Injured (below half wounds): −2" Move and its weapons hit 1 worse.']);
     if (!o.inc)
-      now.push(
+      now.push([
+        'C',
         o.ord === 'E'
-          ? `<span class="ordE">Engage order</span>: ` + 'may shoot, charge and counteract.'
-          : `<span class="ordC">Conceal order</span>: ` +
-              'cannot be shot while in cover, but may not shoot (except Silent weapons) or charge.',
-      );
-    return `<h4 style="color:${SIDET(o.s)}">${esc(o.sh)} · ${esc(dc.n)}</h4><div class="st">${SIDE[o.s].n} · ${stt}</div>${nt ? `<div class="now">${nt}</div>` : ''}
-  <div>${dc.ctl ? `Control <b>${dc.ctl}</b> (APL ${dc.apl} only when the card or rule says)` : `APL <b>${dc.apl}</b>`} · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base ${dc.base}</div>${dc.beh ? `<div class="now"><b>${esc(dc.beh[0])}:</b> ${dc.beh[1]}</div>` : ''}${wtable(dc)}
-  ${dc.ab.length ? UL(dc.ab.map(([a, b]) => `<b>${esc(a)}:</b> ${b}`)) : ''}<ul>${now.map(x => `<li>${x}</li>`).join('')}</ul>
-  ${FAC[o.s] && FAC[o.s].length ? `<details><summary>${SIDE[o.s].npo ? 'NPO rules' : 'Faction rules'} ${SIDE[o.s].n}</summary>${UL(FAC[o.s].map(([a, b]) => `<b>${a}:</b> ${b}`))}</details>` : ''}`;
+          ? `<span class="ordE">Engage order</span>: may shoot, charge and counteract.`
+          : `<span class="ordC">Conceal order</span>: cannot be shot while in cover, but may not shoot (except Silent weapons) or charge.`,
+      ]);
+    return `<h4>${esc(dc.n)}</h4><div class="st">${s.n} · Datacard · ${o.w}/${o.mw} W · ${o.inc ? 'incapacitated' : o.exp ? 'expended' : 'ready'}</div>
+  <div class="hpr">${o.inc ? '' : KT_UI.ordSym(o.ord)}${KT_UI.hpBar(o)}${o.inc ? '' : KT_UI.tokBar(o.tok || [], PKT)}</div>${nt ? `<div class="now">${nt}</div>` : ''}${o.inc ? '<p class="hint">In the rules it is removed at once. It stays greyed until the end of the Turning Point, with no effect on the game.</p>' : ''}
+  <p class="sm">${dc.ctl ? `Control ${dc.ctl} (APL ${dc.apl} only when the card or rule says)` : `APL ${dc.apl}`} · Move ${dc.mv}" · Save ${dc.sv}+ · ${dc.w} W · Base ${dc.base}</p>${KT_UI.wpTable(dc.wp)}${dc.beh ? `<h5>Behaviour: ${esc(dc.beh[0])}</h5><p>${dc.beh[1]}</p>` : ''}
+  ${dc.ab.length ? `<h5>Abilities</h5><ul class="rl">${dc.ab.map(([a, b]) => `<li><b>${esc(a)}:</b> ${b}</li>`).join('')}</ul>` : ''}${now.length ? `<h5>Active effects</h5><ul class="fxu">${now.map(([c, t]) => `<li class="fxl" style="--s:${KT_UI.col(c)}">${KT_UI.srcB(c)}<span>${t}</span></li>`).join('')}</ul>` : ''}
+  ${FAC[o.s] && FAC[o.s].length ? `<details class="fold" style="margin-top:10px"><summary>${s.npo ? 'NPO rules' : 'Faction rules'}</summary>${facHtml(o.s)}</details>` : ''}`;
+  }
+  if (sel.k === 'fac') {
+    const s = SIDE[+sel.id];
+    return `<h4>${s.npo ? 'NPO rules' : 'Faction rules'}</h4><div class="st">${s.n}</div>${facHtml(+sel.id)}`;
+  }
+  if (sel.k === 'tok') {
+    const T = KT_UI.tokInfo(sel.id),
+      f = FXC[sel.id];
+    if (!T && !f) return '';
+    return `<h4>${esc(T ? T.n : f[1])}</h4><div class="st">${T ? 'Token' : 'Effect'}</div><p>${T ? `<span class="tkbn" style="--t:${T.col}">${T.svg}</span> ` : KT_UI.srcB(f[0])}${TOKS[sel.id]}</p>`;
   }
   if (sel.k === 'tr') {
     const p = PIECES.find(x => x.id === sel.id);

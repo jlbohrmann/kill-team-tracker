@@ -205,7 +205,7 @@ function glInfo(r) {
   }
   if (ty === 'ms') {
     const m = MISSIONS[r[1]];
-    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `${misHtml(m[4]) || `<p>${esc(m[2])}</p>`}<p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
   }
   if (ty === 'wrs')
     return {

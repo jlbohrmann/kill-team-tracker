@@ -30,8 +30,9 @@ function nOrange(run) {
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.62, terr: 0.32, dzOn: 0.44 };
 const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
-/* red and blue as on the printed map (map/mini-map) */
-const nemZn = () => znPal(zoneRgb(0), zoneRgb(1));
+/* red and blue as on the printed map (map/mini-map); green where the map of the mission says which side the NPOs have (Joint Ops, Ambush): i = 0 red, 1 blue side */
+const nemRgb = i => (njo() && (nOrange() === 1 ? 0 : 1) === i ? SIDEC[3][0] : zoneRgb(i));
+const nemZn = () => znPal(nemRgb(0), nemRgb(1));
 /* names of the killzone edges (l, r, t, b), their colours (c) and whose side it is (s) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
@@ -56,8 +57,8 @@ function nemEl(L) {
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'RED SIDE' : nm(o);
   e[kB] = o == null ? 'BLUE SIDE' : nm(1 - o);
-  e.c[kA] = zoneRgb(0);
-  e.c[kB] = zoneRgb(1);
+  e.c[kA] = nemRgb(0);
+  e.c[kB] = nemRgb(1);
   /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
   const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
   if (esc3) {
@@ -317,6 +318,8 @@ function nSecure(i) {
   log(pname(a.s) + ' secures objective marker ' + (i + 1));
 }
 const nSecN = s => Object.values(g().mks || {}).filter(m => m && m.st === 'sec' && m.o === s).length;
+/* VP for each secured marker */
+const nSecVP = () => (g().nm === 'no3' ? 2 : 1);
 function nSab() {
   const G = g(),
     V = G.mv;

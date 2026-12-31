@@ -74,6 +74,8 @@ function loWeapons(t, o, L) {
     has = loHas(o);
   return L.filter(w => !all.includes(wpBase(w[0])) || has.includes(wpBase(w[0])));
 }
+/* the datacard of an operative in the game: with the weapons that were selected, without the sentence about the options */
+const loTpl = (t, o) => (t && t.lo && loHas(o).length && loDone(t.lo, o.lo) ? Object.assign({}, t, { wp: loWeapons(t, o, t.wp), lo: null }) : t);
 /* the choices below the list of operatives */
 function loHtml(i) {
   const p = S.cfg.p[i],

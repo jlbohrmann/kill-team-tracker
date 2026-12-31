@@ -64,7 +64,7 @@ function scEquip(s) {
   const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
     .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
     .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
-  return `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label><div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
+  return `${pickSel('Additional equipment', `data-g="xeq" data-s="${s}"`, opts.map(o => [o[0], o[1], o[0].startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + o[0].slice(2) : 'eq|' + o[0].split('+').pop()]), '', { none: 'Select option' })}<div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
 }
 const scRepos = s =>
   `<h4 class="ask">Which operative performs the free Reposition?</h4><div class="acts">${g()

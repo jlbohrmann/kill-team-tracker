@@ -79,7 +79,7 @@ const cfg = (mode, x) => ({
   const on1 = k => n6(k).replace('-1', '-1!'), mapLine = async () => (/Map: ?\s*(.*?)\s*Change map/s.exec(await p.locator('#step').innerText()) || [])[1];
   ok((await maps()) === on1('ao26'), 'Approved Ops offers the six maps of its pack, map 1 is selected: ' + (await maps()));
   for (const k of ['ao24', 'ao25', 'ao26']) {
-    await p.locator('#setup [data-f=pack]').selectOption(k);
+    await p.locator('#setup [data-f=pack]').selectOption(k, { force: true });
     ok((await maps()) === on1(k) && (await p.ev(() => effLay())) === k + '-volkus-1', 'map 1 of the chosen year is selected: ' + (await maps()));
   }
   await p.k('#setup [data-a=map][data-v="ao26-volkus-4"]'); ok((await p.ev(() => effLay())) === 'ao26-volkus-4', 'another map can be selected');
@@ -338,9 +338,9 @@ const cfg = (mode, x) => ({
   ok(pos[0] > 0 && pos[0] < pos[1], 'Nemesis comes before the operatives');
   ok((await p.ev(() => nCap(0))) === 3 && (await p.dis('[data-ss=p0] [data-a=radt][data-k=aiw]')), 'team of 6 with a medium Nemesis: 3 others, then full');
   await p.shot('nem-p0', '[data-ss=p0]');
-  await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('L');
+  await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('L', { force: true });
   ok(await p.ev(() => { document.querySelector('[data-a=ss-done]').click(); return /no more than 2 allowed/.test($('toast').textContent) && S.stab === 'p0' && /no more than 2 allowed/.test(setupProblem()); }), 'large Nemesis: 3 are too many');
-  await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('M');
+  await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('M', { force: true });
   await p.k('[data-a=ss-done]'); await p.k('#setup [data-a=ss-go][data-v="1"]');
   for (let i = 0; i < 30; i++) if (!(await p.dis('.nadd [data-a="n:npadd"]:not([data-d])'))) await p.k('.nadd [data-a="n:npadd"]:not([data-d])');
   ok(await p.ev(() => nBudget() === 9 && nPts() <= 9 && nPts() > 6), 'NPO points stop at the budget of the small NEMESIS NPO');

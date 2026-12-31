@@ -155,7 +155,7 @@ function renderStep() {
             .map(s => `<li>${esc(pname(s))}: +${G.tp === 1 ? 1 : s === ini ? 1 : 2}CP (now ${G.cp[s]}CP)</li>`)
             .join('')}<li>All surviving operatives are ready again</li><li>Ploy uses and counteracts are reset</li></ul>` +
           rdHtml() +
-          ck(['Remove “activated” markers on the table'].concat(KZ[C.kz].act.some(x => x[0] === 'guard') ? ['Guard ends for all operatives'] : []));
+          ck(['Remove “activated” markers on the table'].concat(grdAny() ? ['Guard ends for all operatives'] : []));
         break;
       case 'gambit':
         h = 'Gambits';
@@ -170,6 +170,7 @@ function renderStep() {
         h = 'End of TP ' + G.tp;
         b =
           (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
+          mcScore() +
           (opOn() ? opScoreHtml() : scoreEntry()) +
           (opHand() ? tacRevealHtml() : '') +
           anyPloys() +

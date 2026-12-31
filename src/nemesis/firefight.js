@@ -11,7 +11,7 @@ function nfireHtml() {
     return (
       h +
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
-      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score']) +
+      ck([grdAny() && 'Check ongoing Guard effects', 'Continue to the end of the TP and score'].filter(Boolean)) +
       nMisBox()
     );
   const ty = nSlot(t);
@@ -37,7 +37,7 @@ function nfireHtml() {
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox();
@@ -78,7 +78,7 @@ function nActBox() {
     beh = (x ? `<p class="hint"><b>Mission:</b> ${x}</p>` : '') + nMTP();
   }
   if (t && ((t.ab && t.ab.length) || t.wp))
-    h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
+    h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(loTpl(t, o))}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
   return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
 /* NPOs with conditions for two Shoot actions, fields as in shot2 (rules/action-limits) */

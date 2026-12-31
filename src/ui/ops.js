@@ -408,6 +408,7 @@ function opEnter(st) {
   if (st === 'endtp') {
     G.oq = G.oq || {};
     G.oq[G.tp] = { a: {}, ok: [0, 0], sel: [] };
+    mcPrefill();
   }
   if (st === 'gambit') G.gp = null;
 }

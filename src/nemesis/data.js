@@ -318,4 +318,3 @@ const nShuf = a => {
 const nDeck = n => ({ pile: nShuf(Array.isArray(n) ? n.slice() : Array.from({ length: n }, (_, i) => i + 1)), disc: [] });
 /* source of a mission: src of the mission, otherwise the Nemesis Dossier; a = place on the page */
 const nSrc = M => srcLine((M.src || 'nemo') + (M.a ? ':#' + M.a : ''));
-const modeOpts = c => Object.entries(MODES).map(([k, { n }]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${esc(n || k)}</option>`).join('');

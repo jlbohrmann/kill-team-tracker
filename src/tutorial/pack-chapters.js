@@ -203,7 +203,7 @@ function fireHtml() {
   if (m === 'done')
     return (
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
-      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score'])
+      ck([grdAny() && 'Check ongoing Guard effects', 'Continue to the end of the TP and score'].filter(Boolean))
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
@@ -222,7 +222,7 @@ function fireHtml() {
     if (t == 1 && pve())
       h +=
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (not Guard, max. 2" of movement, once per TP per operative).</p>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (${grdNot()}max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
       ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o))).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;

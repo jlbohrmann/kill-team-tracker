@@ -138,6 +138,7 @@ function infoContent(k) {
   const ty = r[0];
   if (ty === 'vdr') return K.door(r[1]);
   if (ty === 'free') return freeInfo();
+  if (ty === 'ofree') return ofInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);

@@ -198,7 +198,7 @@ scenario('ao24', {
   ctl: o => (DC[o.id] ? DC[o.id].apl : 2),
   mkInfo: (m, s) => `<p>${s.loot ? '<b>Looted in this Turning Point by ' + esc(SIDE[s.loot - 1].n) + '.</b> ' : ''}${LOOT}</p>`,
   cp: [2, 2],
-  legend: '●● Gore Tank',
+  legend: 'g2',
 });
 const G24 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
 function loot(m, s) {

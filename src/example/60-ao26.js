@@ -111,7 +111,7 @@ scenario('ao26', {
   mkd: { or: ['Objective marker', 'One of the three markers of the 2026 map 1: South in Sanctifier territory, North in Plague Marine territory, East on the centreline inside stronghold B. ' + SACRED] },
   ctl: o => DC[o.id].apl + (o.id === 'icn' ? 1 : 0) - (o.id === 'scher' ? 1 : 0),
   mkInfo: (m, s) => `<p>${s.con ? '<b>Consecrated by ' + esc(SIDE[s.con - 1].n) + '.</b> ' : 'Not consecrated. '}${SACRED}</p>`,
-  legend: '✠ ORATOR · ♨ Blaze · ☣ Poison',
+  legend: 'orator blaze poison',
   cp: [2, 2],
 });
 exw(...SNW);
