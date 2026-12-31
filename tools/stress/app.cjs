@@ -1789,7 +1789,7 @@ function LIB(o) {
       if (!g1) break;
       out.seen[g1.tp + ' ' + g1.step] = 1;
       if (a) out.seen[a + (/^(do|f:ua|order)$/.test(a) ? ' ' + (key || e.dataset.v || '') : a === 'ploy' ? ' ' + label.replace(/\d.*/, '').trim() : '')] = 1;
-      /* nobody is activated twice in a Turning Point (NEMESIS operatives twice, Borewyrms any number of times) */
+      /* nobody is activated twice in a Turning Point (NEMESIS operatives and the Patriarch twice, Borewyrms any number of times) */
       if (last !== g1.tp) {
         last = g1.tp;
         count = {};
@@ -1797,7 +1797,7 @@ function LIB(o) {
       if (a === 'act' && g1.act && g1.act.id === id) {
         const o = g1.ops[g1.act.s].find(x => x.id === id);
         count[id] = (count[id] || 0) + 1;
-        if (count[id] > (o.nem ? 2 : 1) && !o.fix) hit('twice', `${o.name} is activated ${count[id]} times in one Turning Point`);
+        if (count[id] > (o.nem || o.tpl === 'bbpa' ? 2 : 1) && !o.fix) hit('twice', `${o.name} is activated ${count[id]} times in one Turning Point`);
         /* a cancelled activation leaves nothing behind */
         const c = document.querySelector('#step [data-a=unact]');
         if (vis(c) && rnd() < 0.25) {

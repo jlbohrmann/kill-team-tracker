@@ -68,7 +68,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/categories.js | 47 | Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) look like the effect badges: colour, outline and letter of SRC (rules/effects) |
 | rules/keywords.js | 1327 | Tappable keywords and their explanations |
-| rules/glossary.js | 247 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/glossary.js | 251 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | rules/free-effects.js | 122 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 320 | Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes |
 | nemesis/npos.js | 699 | NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards |
@@ -141,7 +141,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/nobz-mob.js | 421 | Nobz Mob: datacards, ploys, equipment; Riled tokens, Ammo Runt, Kustom, Green Menace, Orks Is Never Beaten, Squeeze, Klobber, Boom! and Kaboom! |
 | teams/kommandos.js | 158 | Kommandos: datacards, ploys, equipment; Throat Slittas, Dakka Dash, Bomb Squig, Grot, Kunnin' but Brutal, Krump 'Em! |
 | teams/void-dancer-troupe.js | 228 | Void-dancer Troupe: datacards, ploys, equipment; Saedath (allegory, pivotal role, accolades), Cegorach's Jest, Domino Field, Luck of the Laughing God, Humbling Cruelty |
-| teams/mandrakes.js | 298 | Mandrakes: datacards, ploys, equipment; Within Shadow, Shadow Passage, Soulstrike, Balefire, Harrowing Whispers, Haunting Focus, Soul Harvest |
+| teams/mandrakes.js | 300 | Mandrakes: datacards, ploys, equipment; Within Shadow, Shadow Passage, Soulstrike, Balefire, Harrowing Whispers, Haunting Focus, Soul Harvest |
 | teams/hand-of-the-archon.js | 289 | Hand of the Archon: datacards, ploys, equipment; Pain tokens and invigorations, Combat Drugs, Poison, Devious Scheme, Cunning |
 | teams/exodite-dragon-masters.js | 286 | Exodite Dragon Masters: datacards, ploys, equipment; Sprint and Turn, SPEED, reserve and two activations of MOUNTED operatives, upgrades |
 | teams/corsair-voidscarred.js | 199 | Corsair Voidscarred: datacards, ploys, equipment; Rifles, Aeldari Raiders, One Step Ahead, Erudite Hunter, Warding Shield, Pistol Barrage |

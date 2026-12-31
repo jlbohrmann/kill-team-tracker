@@ -36,6 +36,9 @@ class Pair extends Situation {
       need = on.map((l, i) => l.map(x => putOf(i ? turn(x) : x, i ? this.op : this.fop)));
     this.foe = Object.assign({}, foe, { c: c || {} });
     this.put = [0, 1].map(i => merge(need[i].map(y => y[0]).concat(need[1 - i].map(y => y[1]))));
+    /* each player has set its own half of the same field of the game: put both halves together */
+    const [p, q] = this.put.map(y => (y && y.game) || {});
+    Object.keys(p).filter(k => q[k] && [p[k], q[k]].every(v => Array.isArray(v) && v.length === 2)).forEach(k => (p[k] = q[k] = [p[k][0], q[k][1]]));
     this.ros = [roster(t.data, this.e.team, this.e.op, on[0].flatMap(x => x.with || [])), roster(t.data, foe.team, foe.op, on[1].flatMap(x => x.with || []))];
     /* two rules that ask for different things (Conceal and Engage, obscured and not) are never on together */
     this.apart = !c || this.put.includes(null);

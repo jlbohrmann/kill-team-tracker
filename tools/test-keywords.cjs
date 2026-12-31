@@ -16,6 +16,7 @@ let n = 0;
 const bad = [];
 const ok = (c, m) => { n++; if (!c) bad.push(m); };
 
+const LITERAL = [...new Set((page0.match(/'(?:tr|ta|tf|tp|ua|fe|opt|xr)\|[\w-]+\|[^'$+]+'|'ua\|\w+'/g) || []).map(x => x.slice(1, -1)))];
 /* runs inside the app: [what, ok] for every name in the data */
 const DATA = `(() => {
   glBuild();
@@ -56,6 +57,8 @@ const DATA = `(() => {
   /* every pop-up a keyword can open */
   Object.entries(GLN).forEach(([t, l]) => l.forEach(x => out.push(['pop-up ' + x.k, text(x.k)])));
   KW.forEach(e => out.push(['pop-up ' + kwKey(e), text(kwKey(e))]));
+  /* info buttons of questions and lists, written by hand in the files of the kill teams */
+  ${JSON.stringify(LITERAL)}.forEach(k => out.push(['info button ' + k, text(k)]));
   /* words that only look like a rule */
   const no = (t, c, w) => out.push(['no link expected: ' + t, !find(t, c).some(f => f.t === w)]);
   no('Assault Intercessor Grenadier', { teams: ['angel-of-death'] }, 'Assault');

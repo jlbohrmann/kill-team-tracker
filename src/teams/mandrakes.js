@@ -153,11 +153,13 @@ addTeam('mandrakes', {
       actWhy: (a, o, k) => (k === 'fb' && a.mdFb ? 'Chain Snare' : /^(sht|fgt)$/.test(k) && hasTok(o, 'mdsp') ? 'Shadow Passage' : ''),
       start: (a, o) => {
         const G = g();
+        if (G.mdC || G.mdF) a.mdU = [G.mdC, G.mdF];
         if (G.mdC) G.mdC = [0, 0];
         if (!ownAct(a) || !G.mdF) return;
         if (o.tpl === 'mddi' && G.mdF && G.mdF.s === a.s) a.mdHf = [1 - a.s, G.mdF.id];
         G.mdF = null;
       },
+      unact: a => void (a.mdU && ([g().mdC, g().mdF] = a.mdU)),
       only: a => (a && a.mdHf && !a.acts.some((x, i) => /^(sht|fgt)$/.test(x[0]) && !(a.atk && a.atk.i === i)) ? a.mdHf : null),
       acted: () => {
         const G = g(),

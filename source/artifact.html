@@ -9978,7 +9978,7 @@ function infoContent(k) {
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));
   if (ty === 'kw') return kwInfo(r[1]);
-  if (/^(tp|tf|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
+  if (/^(tp|tf|tr|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
   if (ty === 'opt') return optInfo(r);
   if (ty === 'ctx') {
     const v = r.slice(1).join('|');
@@ -13962,7 +13962,7 @@ function glCtx(root, x) {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
-    if (/^(tp|tf|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
+    if (/^(tp|tf|tr|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: ['death-korps', 'tempestus-aquilons'].find(t => c.teams.includes(t)) || 'death-korps', salvo: 'tempestus-aquilons', nfrag: 'vespid-stingwings', nbomb: 'vespid-stingwings', nfall: 'vespid-stingwings', skyt: 'vespid-stingwings', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
@@ -14036,7 +14036,7 @@ function nib(n, s) {
     x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
   return e && !(/^=ctx/.test(e[0]) && x && x.team === t) ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
-/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
+/* pop-ups of the names: tp ploy, tf faction rule (tr: by its name instead of its number), ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
 function glInfo(r) {
   const ty = r[0],
     td = TD[r[1]],
@@ -14045,6 +14045,10 @@ function glInfo(r) {
   if (ty === 'tf') {
     const f = td && td.fac[+r[2]];
     return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
+  }
+  if (ty === 'tr') {
+    const i = td ? td.fac.findIndex(f => f[0] === r[2]) : -1;
+    return i < 0 ? null : glInfo(['tf', r[1], i]);
   }
   if (ty === 'ta') {
     const o = td && (td.ops[+r[2]] || td.ops.find(x => x.k === r[2])),
@@ -45090,11 +45094,13 @@ addTeam('mandrakes', {
       actWhy: (a, o, k) => (k === 'fb' && a.mdFb ? 'Chain Snare' : /^(sht|fgt)$/.test(k) && hasTok(o, 'mdsp') ? 'Shadow Passage' : ''),
       start: (a, o) => {
         const G = g();
+        if (G.mdC || G.mdF) a.mdU = [G.mdC, G.mdF];
         if (G.mdC) G.mdC = [0, 0];
         if (!ownAct(a) || !G.mdF) return;
         if (o.tpl === 'mddi' && G.mdF && G.mdF.s === a.s) a.mdHf = [1 - a.s, G.mdF.id];
         G.mdF = null;
       },
+      unact: a => void (a.mdU && ([g().mdC, g().mdF] = a.mdU)),
       only: a => (a && a.mdHf && !a.acts.some((x, i) => /^(sht|fgt)$/.test(x[0]) && !(a.atk && a.atk.i === i)) ? a.mdHf : null),
       acted: () => {
         const G = g(),
@@ -48349,6 +48355,7 @@ addTeam('fellgor-ravager', {
     { n: 'Gore Marks', m: 'f', r: 'ad', eq: 1, if: c => onceLeft(c.s, 'Gore Marks'), fx: { rr: ['fggm', 'one'] } },
     { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => xHas(c, 'prc', 'prcc') && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
     { n: 'War Gong', m: 'sf', r: 'ad', if: c => (!c.shoot || !!c.side) && ownOps(c.s).some(o => o.tpl === 'fgdk' && !fgFr(o)) && !fgFr(c.o), self: ['fgdk'], ask: 'the Deathknell is within 3"', fx: { hdy: 1 } },
+    { n: 'Mantle of Darkness', key: 'fgmd', m: 's', r: 'd', if: c => !!lstE(c.s, 'fgmd') && !!c.o && c.o.order === 'C', self: ['fgsh'], ask: 'it is visible to and within 3" of the Shaman', t: 'It is no valid target in cover, except within 2".', fx: { fgmd: 1 } },
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },
     { n: 'Headtaker', m: 'f', r: 'ad', op: ['fggo'], wp: 'skullcleaver', if: c => c.o.fgC > 0, fx: c => ({ dmg: [0, c.o.fgC || 1] }) },
@@ -48369,6 +48376,7 @@ addTeam('fellgor-ravager', {
     { n: 'Mantle of Darkness', foe: 1, if: (a, o, s) => !!lstE(s, 'fgmd'), t: 'operatives with a Conceal order in cover within 3" of the Shaman cannot be a target from more than 2" away.' },
   ],
   hooks: {
+    hide: smallHide(s => isFg(s), () => !!rVal(1, 'fgmd'), 'Mantle of Darkness'),
     start: (a, o) => {
       if (!isFg(a.s) || a.ca || a.int) return;
       a.fgo = o.order;

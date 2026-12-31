@@ -3,8 +3,8 @@
 Plays every kill team, operative, weapon, status, ploy, piece of equipment and game mode of the tracker and compares what happens with an
 independent reference. The reference was written from the official rules, never from the code of the tracker.
 
-    python3 tools/build.py && node tools/stress.cjs             everything, about 30 minutes; for a shorter answer use --only
-    node tools/stress.cjs --quick                               fewer dice and shorter games, about 20 minutes
+    python3 tools/build.py && node tools/stress.cjs             everything, more than an hour; for a shorter answer use --only
+    node tools/stress.cjs --quick                               fewer dice and shorter games, about 25 minutes
     node tools/stress.cjs --only "effects goremonger,status"    only some parts; --list shows them all
     node tools/stress.cjs --report DIR                          also writes report.md (to read) and findings.json
     node tools/stress.cjs --keep DIR --limit 500                writes the result of each part to DIR and stops after 500 s; the same call again goes on
