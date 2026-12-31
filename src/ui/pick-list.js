@@ -48,7 +48,7 @@ const misHtml = l => (l ? `<p><b>Goal:</b> ${esc(l[0])}</p>${l[1] ? `<p><b>How:<
 function pkInfo(r) {
   const k = r[2];
   if (r[1] === 'mode' && MODES[k]) return { t: MODES[k].n, s: 'Game mode', h: `<p>${esc(MODEX[k] || MODEX[ML(k)] || 'A game mode that was added to the app.')}</p>` };
-  if (r[1] === 'pack' && PACKS[k]) return { t: PACKS[k].n, s: 'Mission pack', h: `<p>${esc(PACKX[k] || PACKS[k].about || 'A mission pack that was added to the app.')}</p>${PACKS[k].crit.length ? `<p><b>Crit Ops:</b> ${esc(PACKS[k].crit.map(c => c[0]).join(', '))}</p>` : ''}` };
+  if (r[1] === 'pack' && PACKS[k]) return { t: PACKS[k].n, s: 'Mission pack', h: `<p>${esc(PACKX[k] || PACKS[k].about || 'A mission pack that was added to the app.')}</p>${PACKS[k].crit.length ? `<p><b>Crit Ops:</b> ${esc(PACKS[k].crit.map(c => c[0]).join(', '))}</p>` : ''}${PACKS[k].tac ? `<p><b>Tac Ops</b> by archetype:</p><ul class="rl">${Object.entries(PACKS[k].tac).map(([a, l]) => `<li><b>${esc(a)}:</b> ${esc(l.map(c => c[0]).join(', '))}</li>`).join('')}</ul>` : ''}` };
   if (r[1] === 'strat')
     return { t: 'Mission by strategies', s: 'Nemesis Ops', h: `<p>Both players choose a strategy in secret. The combination decides which mission is played:</p><ul class="rl"><li>Both the same: ${esc(NMIS.no1.n)}</li>${[[2, 3], [1, 3], [1, 2]].map(([a, b]) => `<li>${NSTRAT[a]} and ${NSTRAT[b]}: ${esc(NMIS[stratMis(a, b)].n)}</li>`).join('')}</ul>` };
   if (r[1] === 'nst' && NSTRAT[k])

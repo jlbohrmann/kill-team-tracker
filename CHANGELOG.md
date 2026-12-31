@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v70 (2026-12-31)
+- Artifact version: `1798703575-d2e4`
+- Artifact SHA-256: `60cf1c5774a4c997…`
+- Every Crit Op and Tac Op named in the setup opens its rule when tapped; the i of a mission pack also lists its Tac Ops by archetype
+
 ## v69 (2026-12-31)
 - Artifact version: `1798702898-9ae5`
 - Artifact SHA-256: `3b4c66df63544741…`

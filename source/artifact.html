@@ -12896,8 +12896,7 @@ function glBuild() {
   put('Explosive Grenades', 'eq|frag', { any: 1 });
   /* newest pack first: its op is meant when no pack is selected */
   Object.entries(PACKS).reverse().forEach(([pk, P]) => {
-    const ops = P.crit.map(c => c[0]).concat(Object.values(P.tac || {}).flatMap(l => l.map(c => c[0])));
-    ops.forEach(n => {
+    packOps(pk).forEach(n => {
       put(n, 'o|' + pk + '|' + n, { pack: pk, op: n });
       const X = OPX[pk] && OPX[pk][n];
       ((X && X.act) || []).forEach(a => a[0] !== n && put(a[0], 'o|' + pk + '|' + n, { pack: pk, op: n }));
@@ -12933,6 +12932,11 @@ function glBuild() {
   /* names of several words first, then the fixed keywords, then single words. Group 1 = name, last group = single word */
   GLRE = new RegExp('\\b(' + alt(n => / /.test(n)) + ')' + end + '|' + KW.map(e => '\\b(' + e[1] + ')' + end).join('|') + '|\\b(' + alt(n => !/ /.test(n)) + ')' + end, 'g');
 }
+/* names of all Crit Ops and Tac Ops of a pack */
+const packOps = pk => {
+  const P = PACKS[pk];
+  return P ? P.crit.concat(...Object.values(P.tac || {})).map(c => c[0]) : [];
+};
 /* what is on the screen: teams in the game, Nemesis or co-op, pack, mission. The example game passes its own */
 function glCtx(root, x) {
   if (x) return x;
@@ -12948,6 +12952,8 @@ function glCtx(root, x) {
       /* single-word ops: only the Crit Op and revealed Tac Ops, so a hidden Tac Op is never given away */
       ops: [C.crit].concat([0, 1].map(s => (G && (G.tacRev[s] || G.over) ? tacName(s) : ''))).filter(Boolean),
     };
+  /* setup, its steps and the tutorial name the ops to choose from: every op of the pack is meant */
+  if (root.id === 'setup' || root.id === 'tut' || (root.id === 'step' && G && /^pre-/.test(G.step))) c.ops = packOps(c.pack);
   /* free mode: also the teams selected there */
   if (freeIs()) {
     c.teams = c.teams.concat(S.free.team.filter(t => TD[t] && !c.teams.includes(t)));
@@ -12961,7 +12967,11 @@ function glCtx(root, x) {
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: ['death-korps', 'tempestus-aquilons'].find(t => c.teams.includes(t)) || 'death-korps', salvo: 'tempestus-aquilons', nfrag: 'vespid-stingwings', nbomb: 'vespid-stingwings', nfall: 'vespid-stingwings', skyt: 'vespid-stingwings', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
-    else if (r[0] === 'o') {
+    else if (r[0] === 'su' && r[1] === 'pack') {
+      c.pack = r[2];
+      c.ops = packOps(r[2]);
+      c.teams = [];
+    } else if (r[0] === 'o') {
       c.pack = r[1];
       c.ops = [r[2]];
     } else if (/^(nm|nd|nr|na)$/.test(r[0])) {
@@ -12970,7 +12980,7 @@ function glCtx(root, x) {
       if (r[0] === 'nm') c.nm = r[1];
     }
     /* general explanations name examples of all teams, whoever is playing (Miracle, Medikit ...) */
-    if (/^(su|src|wrs|kw)$/.test(r[0])) c.teams = c.teams.concat(Object.keys(TD).filter(t => !c.teams.includes(t)));
+    if (/^(su|src|wrs|kw)$/.test(r[0]) && r[1] !== 'pack') c.teams = c.teams.concat(Object.keys(TD).filter(t => !c.teams.includes(t)));
   }
   return c;
 }
@@ -19713,7 +19723,7 @@ const misHtml = l => (l ? `<p><b>Goal:</b> ${esc(l[0])}</p>${l[1] ? `<p><b>How:<
 function pkInfo(r) {
   const k = r[2];
   if (r[1] === 'mode' && MODES[k]) return { t: MODES[k].n, s: 'Game mode', h: `<p>${esc(MODEX[k] || MODEX[ML(k)] || 'A game mode that was added to the app.')}</p>` };
-  if (r[1] === 'pack' && PACKS[k]) return { t: PACKS[k].n, s: 'Mission pack', h: `<p>${esc(PACKX[k] || PACKS[k].about || 'A mission pack that was added to the app.')}</p>${PACKS[k].crit.length ? `<p><b>Crit Ops:</b> ${esc(PACKS[k].crit.map(c => c[0]).join(', '))}</p>` : ''}` };
+  if (r[1] === 'pack' && PACKS[k]) return { t: PACKS[k].n, s: 'Mission pack', h: `<p>${esc(PACKX[k] || PACKS[k].about || 'A mission pack that was added to the app.')}</p>${PACKS[k].crit.length ? `<p><b>Crit Ops:</b> ${esc(PACKS[k].crit.map(c => c[0]).join(', '))}</p>` : ''}${PACKS[k].tac ? `<p><b>Tac Ops</b> by archetype:</p><ul class="rl">${Object.entries(PACKS[k].tac).map(([a, l]) => `<li><b>${esc(a)}:</b> ${esc(l.map(c => c[0]).join(', '))}</li>`).join('')}</ul>` : ''}` };
   if (r[1] === 'strat')
     return { t: 'Mission by strategies', s: 'Nemesis Ops', h: `<p>Both players choose a strategy in secret. The combination decides which mission is played:</p><ul class="rl"><li>Both the same: ${esc(NMIS.no1.n)}</li>${[[2, 3], [1, 3], [1, 2]].map(([a, b]) => `<li>${NSTRAT[a]} and ${NSTRAT[b]}: ${esc(NMIS[stratMis(a, b)].n)}</li>`).join('')}</ul>` };
   if (r[1] === 'nst' && NSTRAT[k])
