@@ -1,5 +1,5 @@
 /* ui/gambit: Gambit step: whose turn it is, use a gambit or pass, until both pass in succession */
-/* G.gb = {t: side to act, p: passes in succession, end, w: ploy whose selection is still open} */
+/* G.gb = {t: side to act, p: passes in succession, u: [gambits and passes of each player], end, w: ploy whose selection is still open} */
 const gbNpo = s => s === 2 || (s === 1 && pve());
 function gbG() {
   const G = g();
@@ -27,6 +27,8 @@ function gbUsed(s) {
   const G = g();
   if (G.step !== 'gambit') return;
   const b = gbG();
+  b.u = b.u || [0, 0];
+  b.u[s]++;
   b.p = 0;
   b.end = false;
   b.w = null;
@@ -36,6 +38,9 @@ function gbUsed(s) {
 function gbPass() {
   const b = gbG();
   log(pname(b.t) + ' passes (gambit)');
+  b.u = b.u || [0, 0];
+  tmRun('gbPass', b.t, !b.u[b.t]);
+  b.u[b.t]++;
   b.p++;
   if (b.p >= 2) b.end = true;
   else {
@@ -45,7 +50,9 @@ function gbPass() {
 }
 /* a gambit was taken back: that player is to act again */
 function gbBack(s) {
-  g().gb = { t: s, p: 0, end: false, w: null };
+  const u = ((g().gb || {}).u || [0, 0]).slice();
+  u[s] = Math.max(0, u[s] - 1);
+  g().gb = { t: s, p: 0, end: false, w: null, u };
 }
 /* gambits that the tracker does not know: teams entered by hand, ops without stored rules */
 const gbOther = s => !TD[S.cfg.p[s].team] || (opOn() && (!opCrit() || (!!PK().tac && !opTac(s))));
@@ -88,7 +95,7 @@ function ployWhy(s, x, w) {
     if (r) return r;
   }
   if (tmPloyNo(s, x)) return tmPloyNo(s, x);
-  return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+  return G.cp[s] < (w ? w.c + ployUp(s, x) : ployC(s, x)) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
@@ -106,7 +113,7 @@ function ployBtns(s, type, only, head) {
         info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
       if (spent(s, x))
         return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${wayBtns(s, x)}${
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${ployC(s, x)}CP</i></button>${info}</span>${wayBtns(s, x)}${
         cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
       }`;
     })

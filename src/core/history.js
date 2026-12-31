@@ -77,6 +77,7 @@ function unPloy(s, id) {
     if (G.paid) delete G.paid[s][id];
   }
   G.cp[s] += pd.c;
+  tmRun('paid', s, x, pd.c, 1);
   if (pd.w) wayMark(s, x, pd.w, 0);
   if (pd.sc) G.freeP[s] = true;
   if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));

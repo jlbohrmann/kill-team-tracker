@@ -22,13 +22,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/packs.js | 160 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 101 | State S, save/load, undo history, helpers |
-| core/history.js | 160 | Undo (every step of the game) and redo (last 15 steps) |
+| core/history.js | 161 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 367 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 238 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 68 | Header and score cards |
 | ui/steps.js | 276 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/gambit.js | 211 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 80 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 529 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
@@ -38,22 +38,23 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 426 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 686 | Abilities of single operatives |
 | rules/team-hooks.js | 114 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 676 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 678 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 122 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
-| rules/ploy-price.js | 84 | What a ploy costs, and the abilities that make it free or allow it at another moment |
+| rules/ploy-price.js | 87 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
 | rules/ploy-dice.js | 75 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
-| rules/used-up.js | 80 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
+| rules/used-up.js | 81 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 243 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 259 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 60 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 193 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
 | rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
-| rules/shared-kits.js | 254 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
+| rules/orks.js | 74 | What the Ork kill teams (Kommandos, Nobz Mob, Wrecka Krew) have in common: Dakka and Waaagh ploys, Just a Scratch, the Bomb Squig, weapons that explode around their own operative (Boom!, Kaboom!) |
+| rules/shared-kits.js | 259 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
 | rules/placing.js | 734 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -84,10 +85,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 215 | Setup screen and master render |
-| core/events.js | 706 | Click and input handling |
-| dice/roller.js | 1420 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 274 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 388 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| core/events.js | 707 | Click and input handling |
+| dice/roller.js | 1446 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 275 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| dice/attack.js | 391 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 282 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
@@ -128,6 +129,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/xv26-stealth-battlesuits.js | 440 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
 | teams/farstalker-kinband.js | 531 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | teams/kasrkin.js | 221 | Kasrkin: datacards, ploys, equipment; Skill at Arms, Tactical Command, Rapid Fire, Clearance Sweep marker, Seize the Initiative, Cover Retreat, Proximity Mine |
+| teams/nobz-mob.js | 406 | Nobz Mob: datacards, ploys, equipment; Riled tokens, Ammo Runt, Kustom, Green Menace, Orks Is Never Beaten, Squeeze, Klobber, Boom! and Kaboom! |
+| teams/kommandos.js | 160 | Kommandos: datacards, ploys, equipment; Throat Slittas, Dakka Dash, Bomb Squig, Grot, Kunnin' but Brutal, Krump 'Em! |
+| teams/void-dancer-troupe.js | 227 | Void-dancer Troupe: datacards, ploys, equipment; Saedath (allegory, pivotal role, accolades), Cegorach's Jest, Domino Field, Luck of the Laughing God, Humbling Cruelty |
+| teams/mandrakes.js | 296 | Mandrakes: datacards, ploys, equipment; Within Shadow, Shadow Passage, Soulstrike, Balefire, Harrowing Whispers, Haunting Focus, Soul Harvest |
+| teams/hand-of-the-archon.js | 288 | Hand of the Archon: datacards, ploys, equipment; Pain tokens and invigorations, Combat Drugs, Poison, Devious Scheme, Cunning |
 | teams/exodite-dragon-masters.js | 285 | Exodite Dragon Masters: datacards, ploys, equipment; Sprint and Turn, SPEED, reserve and two activations of MOUNTED operatives, upgrades |
 | teams/corsair-voidscarred.js | 200 | Corsair Voidscarred: datacards, ploys, equipment; Rifles, Aeldari Raiders, One Step Ahead, Erudite Hunter, Warding Shield, Pistol Barrage |
 | teams/blades-of-khaine.js | 222 | Blades of Khaine: datacards, ploys, equipment; Aspect Techniques of Dire Avengers, Howling Banshees and Striking Scorpions, runes |

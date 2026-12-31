@@ -166,7 +166,7 @@ function abPendHtml() {
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
     return box(
-      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${freeP(p.s, x) ? 0 : +x.c}CP</button>${no('Pass')}</div>`,
+      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${ployC(p.s, x)}CP</button>${no('Pass')}</div>`,
     );
   }
   const b =

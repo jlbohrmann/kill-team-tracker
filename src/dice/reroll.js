@@ -4,6 +4,7 @@
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 /* weapon rules that allow a re-roll */
+const RRCR = { id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' };
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
 /* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
 const RRPLOY = {};
@@ -88,7 +89,7 @@ function rrRules(grp) {
         .forEach(x => {
           const k = rrDef(tm, x.n)[0];
           if (ru['a:' + k]) add(k, x.n, 'any', 'Firefight Ploy, already used for this roll.');
-          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: ployC(s, x), id: x.id });
         });
     if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
@@ -102,7 +103,7 @@ function rrRules(grp) {
   }
   if (!npo) {
     if (!G) add('cr', 'Command Re-roll', 'one', FRM ? 'Firefight Ploy, 1CP. CP are not counted in the free mode.' : 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
-    else if (G.step === 'fire' && G.cp[pl] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
+    else if (G.step === 'fire' && G.cp[pl] >= 1 + ployUp(pl, RRCR)) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 + ployUp(pl, RRCR) });
   }
   if (FRM) add('fre', 'Without a rule', 'any', 'For anything that is not listed.');
   return L;

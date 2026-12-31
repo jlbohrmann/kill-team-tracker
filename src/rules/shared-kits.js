@@ -243,11 +243,16 @@ const rifleOk = c => !!c.a && !c.a.ca && !c.a.int && !['chg', 'fb', 'rep'].some(
 /* none of the attack dice of this shot is a critical success (also while the dice are being worked out, therefore the lock) */
 let ncBusy = 0;
 function noCrit() {
+  const A = atkEval();
+  return !!A && !A.crit;
+}
+/* the attack dice of this shot as they count now, null while they are being worked out */
+function atkEval() {
   const R = D().res;
-  if (ncBusy || !R || !R.a) return false;
+  if (ncBusy || !R || !R.a) return null;
   ncBusy = 1;
   try {
-    return !evalAtk(0, R.a).crit;
+    return evalAtk(0, R.a);
   } finally {
     ncBusy = 0;
   }
