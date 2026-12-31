@@ -1,0 +1,100 @@
+{
+ "team": "void-dancer-troupe",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/void-dancer-troupe/",
+ "updated": "October 2026",
+ "size": 8,
+ "pick": [[1, ["Lead Player", "Player"]], [7, ["Lead Player", "Death Jester", "Player", "Shadowseer"]]],
+ "most": {"Player": 99},
+ "tokens": [],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [["Saedath", ["gambit", "once_tp", "weaponrule"]], ["Harlequin's Panoply", ["dice"]]],
+ "ploys": [
+  ["Darting Salvo", "S", []],
+  ["Rising Crescendo", "S", []],
+  ["Prismatic Blur", "S", ["dice", "reroll"]],
+  ["Cegorach's Jest", "S", ["dice", "ignore", "limit"]],
+  ["Murderous Entrance", "F", ["dice"]],
+  ["The Curtain Falls", "F", ["dice"]],
+  ["Elusive Target", "F", ["limit", "until"]],
+  ["Domino Field", "F", ["dice"]]
+ ],
+ "eq": [
+  ["Wraithbone Talisman", ["dice", "once_tp"]],
+  ["Shrieker Toxin Rounds", ["once_tp", "until", "weaponrule"]],
+  ["Death Mask", ["cp"]],
+  ["Understudy's Mask", ["once_battle"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Lead Player",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [
+    ["Fusion pistol", "R", 4, 3, 5, 3, "Range 3\", Devastating 3, Piercing 2"],
+    ["Neuro disruptor", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Blade", "M", 5, 3, 4, 6, ""],
+    ["Caress", "M", 5, 3, 4, 5, "Rending"],
+    ["Embrace", "M", 5, 3, 4, 5, "Brutal"],
+    ["Kiss", "M", 5, 3, 3, 7, ""],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Lead the Performance", ["gambit", "once_battle"]]],
+   "act": []
+  },
+  {
+   "n": "Death Jester",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [
+    ["Shrieker cannon (focused)", "R", 5, 3, 4, 5, "Rending, Heavy (Reposition only), Humbling Cruelty"],
+    ["Shrieker cannon (sweeping)", "R", 4, 3, 4, 5, "Rending, Heavy (Dash only), Torrent 2\", Humbling Cruelty"],
+    ["Shrieker blade", "M", 4, 3, 3, 4, "Rending"]
+   ],
+   "ab": [["Humbling Cruelty", ["damage", "dice", "stat", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Player",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Fusion pistol", "R", 4, 3, 5, 3, "Range 3\", Devastating 3, Piercing 2"],
+    ["Neuro disruptor", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Blade", "M", 5, 3, 4, 6, ""],
+    ["Caress", "M", 5, 3, 4, 5, "Rending"],
+    ["Embrace", "M", 5, 3, 4, 5, "Brutal"],
+    ["Kiss", "M", 5, 3, 3, 7, ""]
+   ],
+   "ab": [["Luck of the Laughing God", ["dice", "limit", "once_battle", "once_tp", "reroll", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Shadowseer",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [
+    ["Hallucinogen grenade", "R", 4, 3, 1, 1, "Range 6\", Blast 2\", Lethal 5+, Seek Light, Silent, Stun"],
+    ["Neuro disruptor", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Miststave", "M", 4, 3, 4, 4, "Shock"]
+   ],
+   "ab": [],
+   "act": [["Fog of Dreams", "1AP", ["action", "limit", "near", "once_tp", "until"]], ["Mirror of Minds", "1AP", ["action", "damage", "limit", "near"]]]
+  }
+ ]
+}

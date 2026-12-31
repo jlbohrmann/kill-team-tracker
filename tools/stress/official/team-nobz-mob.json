@@ -1,0 +1,196 @@
+{
+ "team": "nobz-mob",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/nobz-mob/",
+ "updated": "December 2026",
+ "size": 8,
+ "pick": [
+  [1, ["Killa Boss", "Dakka Boss", "Hacka Boss", "Klaw Boss", "Klobber Boss", "Skorcha Boss"]],
+  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
+  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
+  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
+  [4, ["Killa Boss", "Boss Nob", "Dakka Boss", "Hacka Boss", "Klaw Boss", "Klobber Boss", "Skorcha Boss"]]
+ ],
+ "most": {"Boss Nob": 99},
+ "tokens": [
+  "Riled token",
+  "Green Menace token",
+  "Klobbered token",
+  "Bag of Bombs token",
+  "Rokkit token",
+  "Let Me Try Dat One! token",
+  "Burn marker",
+  "Skav Squig token",
+  "Mek Speshul token"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Might Makes Right", ["damage", "dice", "ignore", "limit", "order", "token"]], ["Ammo Runt", ["limit"]]],
+ "ploys": [
+  ["Dakka! Dakka! Dakka!", "S", ["weaponrule"]],
+  ["Waaagh!", "S", ["weaponrule"]],
+  ["Get Stuck in", "S", []],
+  ["Orks Is Never Beaten", "S", ["dice", "limit", "reroll"]],
+  ["Up for a Scrap", "F", ["damage"]],
+  ["Lucky Grot", "F", ["dice", "limit", "reroll"]],
+  ["Duff Up", "F", ["dice", "limit"]],
+  ["'ere We Go!", "F", ["free", "limit"]]
+ ],
+ "eq": [
+  ["Bosspoles", ["apl", "ignore", "limit"]],
+  ["Skav Squig", ["apl", "limit", "until"]],
+  ["Mek Speshul", ["damage", "dice", "limit", "once_tp", "stat", "until"]],
+  ["'eavy Armour", ["stat"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Killa Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 16,
+   "base": "40",
+   "wp": [
+    ["Kombi-rokkit (rokkit)", "R", 6, 5, 4, 5, "Range 8\", Blast 1\", Limited 1"],
+    ["Kombi-rokkit (shoota)", "R", 5, 5, 3, 4, "Balanced"],
+    ["Kustom big shoota (focused)", "R", 5, 4, 4, 5, "Ceaseless"],
+    ["Kustom big shoota (sweeping)", "R", 4, 4, 4, 5, "Ceaseless, Torrent 1\""],
+    ["Kustom shoota", "R", 5, 5, 3, 4, "Ceaseless"],
+    ["Gitstikka", "M", 4, 3, 4, 5, ""],
+    ["Kustom choppa", "M", 5, 3, 4, 5, "Lethal 5+"],
+    ["Power klaw", "M", 4, 3, 5, 7, "Brutal, Shock"]
+   ],
+   "ab": [["Stop Mukkin' About!", ["gambit", "token"]], ["Green Menace", ["dice", "limit", "once_battle", "reroll", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Boss Nob",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [
+    ["Kombi-rokkit (rokkit)", "R", 6, 5, 4, 5, "Range 8\", Blast 1\", Limited 1"],
+    ["Kombi-rokkit (shoota)", "R", 5, 5, 3, 4, "Balanced"],
+    ["Kustom shoota", "R", 5, 5, 3, 4, "Ceaseless"],
+    ["Kustom choppa", "M", 5, 3, 4, 5, ""],
+    ["Power klaw", "M", 4, 3, 5, 7, "Brutal, Shock"]
+   ],
+   "ab": [["Kustom", []]],
+   "act": []
+  },
+  {
+   "n": "Dakka Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [
+    ["Kustom shootas (focused)", "R", 5, 4, 3, 4, "Relentless"],
+    ["Kustom shootas (salvo)", "R", 5, 4, 3, 4, "Salvo"],
+    ["Kustom shootas (spray)", "R", 5, 5, 3, 4, "Heavy (Reposition only), Spray"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Salvo", []], ["Spray", []]],
+   "act": []
+  },
+  {
+   "n": "Hacka Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [["Slugga", "R", 4, 5, 3, 4, "Range 8\""], ["'Uge choppa", "M", 5, 4, 6, 7, ""]],
+   "ab": [["Armoured Up", ["dice", "limit"]]],
+   "act": [["Hack", "1AP", ["action", "damage", "hidden", "limit"]]]
+  },
+  {
+   "n": "Klaw Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [["Power klaws", "M", 4, 3, 5, 7, "Brutal, Ceaseless, Shock, Squeeze"]],
+   "ab": [["Squeeze", ["damage", "dice", "reroll"]], ["Grab 'Em", ["counteract", "damage", "limit"]], ["Klaw Hands", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Klobber Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [
+    ["Kombi-rokkit (rokkit)", "R", 6, 5, 4, 5, "Range 8\", Blast 1\", Limited 1"],
+    ["Kombi-rokkit (shoota)", "R", 5, 5, 3, 4, "Balanced"],
+    ["Kustom shoota", "R", 5, 5, 3, 4, "Ceaseless"],
+    ["Gobsmakka", "M", 5, 3, 4, 5, "Shock"]
+   ],
+   "ab": [["'Ard Git", ["damage"]]],
+   "act": [["Klobber", "1AP", ["action", "apl", "damage", "hidden", "limit", "until"]]]
+  },
+  {
+   "n": "Skorcha Boss",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 15,
+   "base": "40",
+   "wp": [
+    ["Big skorcha (burn)", "R", 5, 3, 3, 3, "Range 6\", Heavy (Dash only), Saturate, Torrent 0\", Burn"],
+    ["Big skorcha (focused)", "R", 5, 2, 4, 4, "Range 8\", Heavy (Reposition only), Saturate, Torrent 0\""],
+    ["Big skorcha (torrent)", "R", 5, 2, 3, 3, "Range 12\", Heavy (Reposition only), Saturate, Torrent 2\""],
+    ["Fuel tank", "R", 4, 3, 4, 5, "Blast 2\", Saturate, Kaboom!"],
+    ["Slugga", "R", 4, 5, 3, 4, "Range 8\""],
+    ["Gitstikka", "M", 4, 3, 4, 5, ""]
+   ],
+   "ab": [["Burn", ["dice", "limit", "marker", "weaponrule"]], ["Kaboom!", ["dice", "free", "limit", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Bomb Grot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [
+    ["Bag of bombs", "R", 6, 4, 4, 5, "Range 2\", Blast 2\", Limited 1, Saturate"],
+    ["Slugga", "R", 4, 4, 3, 4, "Range 8\""],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [["Explody Sticks", []], ["Boom!", ["dice", "free", "limit", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Knife Grot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Knife (slash)", "M", 3, 5, 1, 4, ""], ["Knife (stab)", "M", 1, 2, 2, 4, "Lethal 4+"]],
+   "ab": [["Sneaky", []], ["Devious Fighter", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Gun Grot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [
+    ["Kombi-rokkit (rokkit)", "R", 6, 4, 4, 5, "Range 8\", Blast 1\", Limited 1"],
+    ["Kombi-rokkit (shoota)", "R", 5, 4, 3, 4, ""],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [["Oi! Dat's Mine!", ["damage"]], ["Let Me Try Dat One!", ["damage", "once_tp"]]],
+   "act": []
+  }
+ ]
+}

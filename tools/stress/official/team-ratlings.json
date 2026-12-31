@@ -1,0 +1,246 @@
+{
+ "team": "ratlings",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/ratlings/",
+ "updated": "December 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Ratling Fixer"]],
+  [
+   10,
+   [
+    "Ratling Battlemutt",
+    "Bullgryn",
+    "Ogryn",
+    "Ratling Big Shot",
+    "Ratling Bomber",
+    "Ratling Hardbit",
+    "Ratling Raider",
+    "Ratling Sneak",
+    "Ratling Sniper",
+    "Ratling Spotter",
+    "Ratling Stashmaster",
+    "Ratling Vox-Thief"
+   ]
+  ]
+ ],
+ "most": {"Bullgryn": 99, "Ogryn": 99, "Ratling Sniper": 99},
+ "tokens": [
+  "Target Designation token",
+  "Spot token",
+  "Scarper token",
+  "Early Warning token",
+  "Explosive Arsenal token",
+  "Evade token",
+  "Optics token",
+  "Tripwire marker",
+  "Lucky Round token",
+  "Purloined Rations token"
+ ],
+ "arch": ["Infiltration", "Security"],
+ "fac": [["Scarper", ["free", "limit", "once_tp"]]],
+ "ploys": [
+  ["Sniper Positions", "S", ["weaponrule"]],
+  ["Shifty", "S", ["limit"]],
+  ["Crack Shots", "S", ["counteract", "weaponrule"]],
+  ["Frontline Assault", "S", ["marker", "weaponrule"]],
+  ["Survival Instincts", "F", ["dice"]],
+  ["Larcenous", "F", ["marker", "until"]],
+  ["Sharpshot", "F", []],
+  ["Shoot and Hide", "F", ["ignore", "order"]]
+ ],
+ "eq": [
+  ["Purloined Rations", ["dice", "once_tp", "stat", "until"]],
+  ["Stolen Goods", ["cp"]],
+  ["Lucky Round", ["dice", "once_tp", "until", "weaponrule"]],
+  ["Improvised Armour", ["dice"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Ratling Fixer",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Battle rifle", "R", 4, 2, 3, 4, ""],
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [["Munitorum Contacts", []], ["Target Designation", ["gambit", "until", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Ratling Battlemutt",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 4,
+   "base": "25",
+   "wp": [["Bite", "M", 4, 3, 2, 4, ""]],
+   "ab": [["Early Warning", ["limit", "once_tp"]], ["Beast", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Bullgryn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 16,
+   "base": "40",
+   "wp": [
+    ["Grenadier gauntlet", "R", 4, 4, 3, 5, "Blast 2\""],
+    ["Power maul", "M", 4, 3, 4, 6, "Shock"],
+    ["Brute shield", "M", 4, 3, 3, 4, ""],
+    ["Slabshield", "M", 4, 4, 3, 4, ""]
+   ],
+   "ab": [["Shield", ["dice"]], ["Brute", ["dice", "limit"]], ["Slow-witted", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Ogryn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 16,
+   "base": "40",
+   "wp": [["Ripper gun", "R", 4, 3, 4, 5, "Range 8\", Punishing"], ["Bayonet", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Bayonet Charge", ["damage"]], ["Brute", ["dice", "limit"]], ["Slow-witted", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Ratling Big Shot",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "28",
+   "wp": [
+    ["Tankstopper rifle (mobile)", "R", 4, 3, 4, 4, "Devastating 1, Heavy (Dash only), Piercing 1"],
+    ["Tankstopper rifle (stationary)", "R", 4, 2, 4, 2, "Devastating 4, Heavy, Piercing 1, Severe"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Ratling Bomber",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Explosive arsenal", "R", 5, 3, 4, 5, "Range 3\", Blast 1\", Heavy (Reposition only), Limited 1, Piercing 1, Saturate"],
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 3, Heavy"],
+    ["Bionic arm", "M", 3, 5, 3, 4, ""]
+   ],
+   "ab": [["Tripwire", ["apl", "limit", "marker", "until"]], ["Mine", ["damage", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Ratling Hardbit",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [["Battle rifle", "R", 4, 3, 3, 4, ""], ["Combat knife", "M", 3, 3, 3, 5, "Balanced"]],
+   "ab": [["Hunter", ["stat", "until", "weaponrule"]], ["Lie in Wait", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Ratling Raider",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Suppressed sniper rifle (mobile)", "R", 4, 3, 3, 4, "Silent"],
+    ["Suppressed sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 2, Heavy, Silent"],
+    ["Dagger", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Grappling Hook", []]],
+   "act": [["Slingshot", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Ratling Sneak",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Suppressed sniper rifle (mobile)", "R", 4, 3, 3, 4, "Silent"],
+    ["Suppressed sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 2, Heavy, Silent"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [["Evade", ["free", "limit", "once_tp"]]],
+   "act": [["Optics", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Ratling Sniper",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Ratling Spotter",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Ratling Stashmaster",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [["Light-fingered", ["limit", "marker"]], ["Well Stocked", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Ratling Vox-Thief",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 6,
+   "base": "25",
+   "wp": [
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 3, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 5, 1, 2, ""]
+   ],
+   "ab": [],
+   "act": [["Intercept Communications", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  }
+ ]
+}

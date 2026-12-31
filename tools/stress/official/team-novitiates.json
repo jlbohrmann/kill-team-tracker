@@ -1,0 +1,212 @@
+{
+ "team": "novitiates",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/novitiates/",
+ "updated": "October 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Novitiate Superior"]],
+  [
+   9,
+   [
+    "Novitiate Condemnor",
+    "Novitiate Dialogus",
+    "Novitiate Duellist",
+    "Novitiate Exactor",
+    "Novitiate Hospitaller",
+    "Novitiate Militant",
+    "Novitiate Penitent",
+    "Novitiate Preceptor",
+    "Novitiate Pronatus",
+    "Novitiate Purgatus",
+    "Novitiate Reliquarius"
+   ]
+  ]
+ ],
+ "most": {"Novitiate Militant": 99, "Novitiate Purgatus": 2},
+ "tokens": [
+  "Blaze Token",
+  "Divine Acquisition Token",
+  "Whip Into Frenzy Token",
+  "Icon of Faith Token",
+  "Medic Token",
+  "Auto-Chastisers Token",
+  "Faith Points (Values 1 & 2)",
+  "Auto-Broadcaster Marker"
+ ],
+ "arch": ["Recon", "Security"],
+ "fac": [
+  ["Acts of Faith", ["dice", "limit"]],
+  ["Guidance1 Faith Point", ["reroll"]],
+  ["Blessing2 Faith Points", ["dice"]],
+  ["Intervention3 Faith Points", ["dice"]]
+ ],
+ "ploys": [
+  ["Ardent Vengeance", "S", ["weaponrule"]],
+  ["Defenders of the Faith", "S", ["dice", "marker"]],
+  ["Blessed Rejuvenation", "S", ["heal"]],
+  ["Righteous Advance", "S", ["free", "limit", "marker"]],
+  ["Glorious Martyrdom", "F", ["damage"]],
+  ["Blazing Inferno", "F", ["apl", "damage", "dice", "limit", "token", "until"]],
+  ["Blinding Aura", "F", ["counteract", "limit", "until"]],
+  ["Guided By Faith", "F", ["until", "weaponrule"]]
+ ],
+ "eq": [
+  ["Icon of Faith", ["limit", "once_tp"]],
+  ["Sanctified Rounds", ["until", "weaponrule"]],
+  ["Auto-chastisers", ["damage", "dice", "free", "once_tp"]],
+  ["Holy Embrocations", ["ignore"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Novitiate Superior",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Relic bolt pistol", "R", 4, 3, 3, 5, "Range 8\", Lethal 5+"],
+    ["Relic boltgun", "R", 4, 3, 3, 5, "Lethal 5+"],
+    ["Gun butt", "M", 3, 3, 2, 3, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Inspirational Example", []]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Condemnor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [
+    ["Condemnor stakethrower", "R", 4, 3, 3, 3, "Devastating 2, Piercing Crits 1, Silent, Anti-PSYKER"],
+    ["Null rod", "M", 4, 4, 3, 3, "Shock, Anti-PSYKER"]
+   ],
+   "ab": [["Null Rod", ["damage", "limit"]], ["Anti-PSYKER", ["stat", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Dialogus",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Dialogus stave", "M", 4, 4, 3, 3, "Shock"]],
+   "ab": [],
+   "act": [
+    ["Stirring Rhetoric", "1AP", ["action", "apl", "limit", "marker", "near", "until"]],
+    ["Auto-broadcaster", "0AP", ["action", "dice", "limit", "marker", "near", "reroll"]]
+   ]
+  },
+  {
+   "n": "Novitiate Duellist",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Duelling blades", "M", 4, 3, 4, 5, "Ceaseless, Riposte"]],
+   "ab": [["Riposte", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Exactor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Neural whips (ranged)", "R", 5, 3, 2, 3, "Range 3\", Lethal 5+, Stun"], ["Neural whips (melee)", "M", 5, 3, 2, 3, "Lethal 5+, Shock"]],
+   "ab": [],
+   "act": [["Whip Into Frenzy", "1AP", ["action", "apl", "limit", "near", "stat", "until"]]]
+  },
+  {
+   "n": "Novitiate Hospitaller",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Surgical saw", "M", 4, 4, 2, 3, "Lethal 5+, Rending"]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Chirurgeon's Tools", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Novitiate Militant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [
+    ["Autogun", "R", 4, 4, 2, 3, ""],
+    ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Gun butt", "M", 3, 4, 2, 3, ""],
+    ["Novitiate blade", "M", 4, 4, 4, 5, ""]
+   ],
+   "ab": [["Militant Faith", []]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Penitent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Penitent eviscerator", "M", 4, 4, 5, 6, "Brutal, Zealous Rage"]],
+   "ab": [["Zealous Rage", ["weaponrule"]], ["Absolution Through Destruction", ["dice", "free", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Preceptor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Mace of the Righteous", "M", 4, 4, 5, 5, "Brutal, Severe"]],
+   "ab": [["Unflinching Example", []], ["Glorious Hymnal", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Pronatus",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Relic Seeker", ["limit", "marker"]], ["Divine Acquisition", ["marker", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Purgatus",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Ministorum flamer", "R", 4, 2, 4, 4, "Range 8\", Saturate, Torrent 2\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Purge with Flame", ["once_tp", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Novitiate Reliquarius",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Icon Bearer", ["apl", "marker"]]],
+   "act": [["Raise Icon", "1AP", ["action", "limit", "marker", "near", "once_tp"]]]
+  }
+ ]
+}

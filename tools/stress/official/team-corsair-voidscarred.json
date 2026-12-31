@@ -1,0 +1,211 @@
+{
+ "team": "corsair-voidscarred",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/corsair-voidscarred/",
+ "updated": "January 2026",
+ "size": 9,
+ "pick": [
+  [1, ["Voidscarred Felarch"]],
+  [
+   8,
+   [
+    "Voidscarred Fate Dealer",
+    "Voidscarred Gunner",
+    "Voidscarred Heavy Gunner",
+    "Voidscarred Kurnathi",
+    "Voidscarred Kurnite Hunter",
+    "Voidscarred Shade Runner",
+    "Voidscarred Soul Weaver",
+    "Voidscarred Starstorm Duellist",
+    "Voidscarred Warrior",
+    "Voidscarred Way Seeker"
+   ]
+  ]
+ ],
+ "most": {"Voidscarred Warrior": 99, "Voidscarred Gunner": 2},
+ "tokens": ["Erudite Hunter token", "Warding Shield token", "Mistfield token", "Faolchú's Bond token", "One Step Ahead token", "Runes of Guidance token"],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [["Rifles", ["weaponrule"]], ["Aeldari Raiders", ["free"]]],
+ "ploys": [
+  ["Plunderers", "S", ["free", "limit"]],
+  ["Piratical Profiteers", "S", ["marker", "weaponrule"]],
+  ["Mobile Engagement", "S", ["dice", "reroll"]],
+  ["Outcasts", "S", ["weaponrule"]],
+  ["Opportunistic Fighters", "F", ["damage"]],
+  ["Light Fingers", "F", ["marker", "until"]],
+  ["Capricious Flight", "F", []],
+  ["Contemptuous Adventurer", "F", ["limit", "weaponrule"]]
+ ],
+ "eq": [
+  ["Diuturnal Mantles", ["dice", "reroll", "weaponrule"]],
+  ["Mistfield", ["dice", "once_tp", "until"]],
+  ["Runes of Guidance", ["once_tp", "until"]],
+  ["Star Charts", ["cp", "gambit", "limit"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Voidscarred Felarch",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Neuro disruptor", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Shuriken rifle", "R", 4, 3, 3, 4, "Rending"],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Veteran Raider", ["free"]], ["One Step Ahead", ["apl", "free", "limit", "once_battle", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Fate Dealer",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Ranger long rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Ranger long rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Silent"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Fists", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [["Camo Cloak", ["dice", "ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Gunner",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Blaster", "R", 4, 3, 4, 5, "Piercing 2"],
+    ["Shredder", "R", 4, 3, 4, 5, "Rending, Torrent 2\""],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Fists", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Heavy Gunner",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Shuriken cannon (focused)", "R", 5, 3, 4, 5, "Heavy (Dash only), Rending"],
+    ["Shuriken cannon (sweeping)", "R", 4, 3, 4, 5, "Heavy (Dash only), Rending, Torrent 1\""],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Wraithcannon", "R", 4, 3, 6, 3, "Devastating 4, Heavy (Dash only), Piercing 2"],
+    ["Fists", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Kurnathi",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"], ["Dual power weapons", "M", 4, 3, 4, 6, "Ceaseless, Lethal 5+"]],
+   "ab": [["Blademaster", []], ["Bladed Stance", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Kurnite Hunter",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Faolchú", "R", 4, 3, 1, 2, "Rending, Saturate, Seek Light, Silent"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Faolchú's Bond", ["dice"]], ["Erudite Hunter", ["free", "gambit", "ignore", "limit", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Shade Runner",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Throwing blades", "R", 4, 3, 2, 4, "Range 6\", Silent"],
+    ["Hekatarii blades", "M", 4, 3, 3, 5, "Ceaseless, Lethal 5+"]
+   ],
+   "ab": [["Blink Pack", ["limit"]], ["Slicing Attack", ["damage", "limit", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Soul Weaver",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"], ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]],
+   "ab": [],
+   "act": [["Soul Channel", "1AP", ["action", "apl", "limit", "near", "until"]], ["Soul Heal", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Voidscarred Starstorm Duellist",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Fusion pistol", "R", 4, 3, 5, 3, "Range 3\", Devastating 3, Piercing 2"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Fists", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [["Quick on the Trigger", []]],
+   "act": [["Pistol Barrage", "1AP", ["action", "free", "hidden", "limit"]]]
+  },
+  {
+   "n": "Voidscarred Warrior",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Shuriken rifle", "R", 4, 3, 3, 4, "Rending"],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"],
+    ["Fists", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [["Prowling Raiders", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Voidscarred Way Seeker",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Freezing grasp", "R", 4, 3, 1, 2, "PSYCHIC, Severe, Silent, Stun"],
+    ["Lightning strike", "R", 4, 3, 4, 3, "PSYCHIC, 2\" Devastating 2"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Witch staff", "M", 4, 3, 3, 5, "PSYCHIC, Shock"]
+   ],
+   "ab": [],
+   "act": [["Warp Fold", "1AP", ["action", "limit", "near"]], ["Warding Shield", "1AP", ["action", "damage", "dice", "ignore", "limit", "near", "until"]]]
+  }
+ ]
+}

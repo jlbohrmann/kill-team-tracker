@@ -1,0 +1,170 @@
+{
+ "team": "celestian-insidiants",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/celestian-insidiants/",
+ "updated": "December 2026",
+ "size": 9,
+ "pick": [
+  [1, ["Insidiant Superior"]],
+  [
+   8,
+   [
+    "Insidiant Abjuror",
+    "Insidiant Censor",
+    "Insidiant Cremator",
+    "Insidiant Denuncia",
+    "Insidiant Mortisanctus",
+    "Insidiant Reliquarius",
+    "Insidiant Warrior"
+   ]
+  ]
+ ],
+ "most": {"Insidiant Cremator": 2, "Insidiant Warrior": 99},
+ "tokens": [
+  "Psyk-Out Grenades token",
+  "Vocifera Mortis token",
+  "Saintly Relics token",
+  "Inspiring token",
+  "Suspicion token",
+  "Zealous Ultimatum token",
+  "Holy Defender token",
+  "Ardour Benediction token",
+  "Nullification token",
+  "Inspirational Pyre token",
+  "Holy Example token",
+  "Wrath Benediction token"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [
+  ["Martyrdom", ["limit"]],
+  ["Benedictions", ["apl", "heal", "limit", "until", "weaponrule"]],
+  ["Weapons of the Witch Hunters", ["damage", "limit", "weaponrule"]],
+  ["Inspiration", ["weaponrule"]]
+ ],
+ "ploys": [
+  ["Suspect & Eliminate", "S", ["marker", "token", "until", "weaponrule"]],
+  ["Suffering & Sacrifice", "S", ["weaponrule"]],
+  ["Wrathful Determination", "S", ["dice", "reroll"]],
+  ["Holy Resilience", "S", ["damage"]],
+  ["Glory to the Martyrs", "F", ["dice"]],
+  ["Unshakeable Pursuit", "F", ["ignore", "stat", "until"]],
+  ["Faith & Fury", "F", ["damage", "dice"]],
+  ["Fervent Hate", "F", ["dice", "until", "weaponrule"]]
+ ],
+ "eq": [
+  ["Psyk-out Grenades", ["damage", "limit"]],
+  ["Saintly Relics", ["damage", "dice", "ignore", "limit", "once_battle"]],
+  ["Vocifera Mortis", ["once_battle"]],
+  ["Auto-flagellator", ["damage", "limit"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Insidiant Superior",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Inferno pistol", "R", 4, 3, 4, 2, "Range 3\", Devastating 3, Piercing 2"],
+    ["Relic bolt pistol", "R", 4, 3, 3, 5, "Range 8\", Lethal 5+"],
+    ["Relic condemnor stakethrower", "R", 4, 3, 2, 2, "Devastating 2, Lethal 5+, Piercing Crits 1, Silent, Anti-PSYKER"],
+    ["Null mace", "M", 4, 3, 4, 4, "Shock, Anti-PSYKER"]
+   ],
+   "ab": [["Holy Example", ["dice", "once_tp", "reroll", "zero_cp"]]],
+   "act": [["Spiritual Mentor", "1AP", ["action", "limit", "near", "once_tp"]]]
+  },
+  {
+   "n": "Insidiant Abjuror",
+   "apl": 2,
+   "mv": 6,
+   "sv": 2,
+   "w": 11,
+   "base": "32",
+   "wp": [
+    ["Blessed sword & praesidium protectiva (defensive)", "M", 4, 3, 4, 6, "Shield"],
+    ["Blessed sword & praesidium protectiva (offensive)", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Shield", ["dice"]], ["Holy Defender", ["dice", "once_tp", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Insidiant Censor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [["Virge of admonition", "M", 4, 4, 5, 5, "Brutal, Shock, Anti-PSYKER"]],
+   "ab": [["Virge of Admonition Icon Bearer", ["apl", "marker"]], ["Null Field", ["stat"]]],
+   "act": [["Nullifying Ritual", "1AP", ["action", "limit", "marker", "near", "once_tp", "token"]]]
+  },
+  {
+   "n": "Insidiant Cremator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Hand flamer (standard)", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 1\""],
+    ["Hand flamer (deluge)", "R", 4, 2, 3, 3, "Range 4\", Saturate, Seek Light, Torrent 0\"1"],
+    ["Null mace", "M", 4, 3, 4, 4, "Shock, Anti-PSYKER"]
+   ],
+   "ab": [["Inspirational Pyre", ["damage", "limit", "once_tp", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Insidiant Denuncia",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [["Voice of condemnation", "R", 5, 3, 1, 1, "Range 6\", Seek, Stun"], ["Staff of declamation", "M", 4, 3, 3, 3, "Shock"]],
+   "ab": [["Accusing Exorcist", ["marker", "zero_cp"]]],
+   "act": [["Speak of Her Deeds", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Insidiant Mortisanctus",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [["Blessed broadsword", "M", 4, 3, 4, 6, "Lethal 5+, Brutal"]],
+   "ab": [["Zealous Ultimatum", ["gambit", "once_battle", "stat", "until"]], ["Bladed Stance", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Insidiant Reliquarius",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Condemnor stakethrower", "R", 4, 3, 2, 2, "Devastating 1, Piercing Crits 1, Silent, Anti-PSYKER"],
+    ["Gun butt", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [["Simulacrum Nullificatus Icon Bearer", ["apl", "marker"]], ["Devotion", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Insidiant Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Condemnor stakethrower", "R", 4, 3, 2, 2, "Devastating 1, Piercing Crits 1, Silent, Anti-PSYKER"],
+    ["Null mace", "M", 4, 3, 4, 4, "Shock, Anti-PSYKER"]
+   ],
+   "ab": [["Inspired Strikes", ["stat"]]],
+   "act": []
+  }
+ ]
+}

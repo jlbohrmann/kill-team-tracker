@@ -496,6 +496,12 @@ function resolveShot(A, ds, P) {
     L.push(`${rName(1, 'hf1')}: one attack dice inflicts ${v} instead of ${inst[mx]} damage`);
     inst[mx] = v;
   }
+  /* the first Normal Dmg dice of at least this much inflicts 1 less */
+  const nx = rVal(1, 'l1') ? inst.findIndex((v, i) => i >= best.remC - noC && v > 0 && v >= rVal(1, 'l1')) : -1;
+  if (nx >= 0) {
+    L.push(rName(1, 'l1') + ': one normal success inflicts 1 less damage');
+    inst[nx]--;
+  }
   const l1i = inst.findIndex(v => v > 0);
   if (rVal(1, 'ls1') && l1i >= 0) {
     L.push(rName(1, 'ls1') + ': one success inflicts 1 less damage');
@@ -789,7 +795,7 @@ function strikeDm(F, s, t) {
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   /* Talismanic Trophies and similar rules: one normal success inflicts 1 less */
-  if (t.k === 'n' && dm > 0 && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
+  if (t.k === 'n' && dm > 0 && dm >= rVal(o, 'l1') && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
   if (dm > 0 && rVal(o, 'ls1') && first) return { dm: dm - 1, l1: rName(o, 'ls1') };
   return t.k === 'n' && dm > 0 && dOpt(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
 }

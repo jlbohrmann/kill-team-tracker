@@ -32,7 +32,7 @@
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};
 const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || [], hookL('uas', s, o)).filter(([k]) => !UAX[k] || !UAX[k].on || UAX[k].on(s, o));
-const uaCost = (a, k) => (hook1('cost', a, k) || [1])[0];
+const uaCost = (a, k) => (hook1('cost', a, k) || [k in UAC ? UAC[k] : 1])[0];
 const tmRl = (side, o, k, w) => hook1('rule', side, o, k, w) || 0;
 const tmWhy = (side, o, k, w) => hook1('ruleWhy', side, o, k, w);
 const tmNotes = (side, o, w) => hookL('notes', side, o, w);

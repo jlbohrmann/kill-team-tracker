@@ -47,6 +47,7 @@
     "rules/guard",
     "rules/shared-abilities",
     "rules/tau",
+    "rules/shared-kits",
     "rules/placing",
     "rules/positions",
     "rules/effects",
@@ -120,6 +121,7 @@
     "teams/pathfinders",
     "teams/xv26-stealth-battlesuits",
     "teams/farstalker-kinband",
+    "teams/kasrkin",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

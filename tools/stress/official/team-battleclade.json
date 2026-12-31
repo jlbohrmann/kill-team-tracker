@@ -1,0 +1,144 @@
+{
+ "team": "battleclade",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/battleclade/",
+ "updated": "August 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Battleclade Technoarcheologist"]],
+  [1, ["Battleclade Servitor Underseer"]],
+  [
+   8,
+   [
+    "Battleclade Auto-Proxy Servitor",
+    "Battleclade Breacher Servitor",
+    "Battleclade Combat Servitor",
+    "Battleclade Gun Servitor",
+    "Battleclade Technomedic Servitor"
+   ]
+  ]
+ ],
+ "most": {"Battleclade Combat Servitor": 3},
+ "tokens": [
+  "Omniscanner token",
+  "Prioritised Acquisition token",
+  "Gaze of the Omnissiah token",
+  "Mechanosuture Array token",
+  "Network Counteract token",
+  "Breach marker"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [["Noospheric Network", ["apl", "counteract", "free", "limit"]]],
+ "ploys": [
+  ["Noospheric Possession", "S", ["marker", "weaponrule"]],
+  ["Duty of Reclamation", "S", ["dice", "marker", "reroll", "zero_cp"]],
+  ["Incantation of the Iron Soul", "S", ["damage", "dice"]],
+  ["Prioritised Acquisition", "S", ["apl", "marker", "stat"]],
+  ["System Exorcism", "F", ["heal", "ignore", "limit", "token"]],
+  ["Remote Access", "F", ["ignore", "limit", "marker"]],
+  ["Auto-ferric Supplication", "F", ["dice", "ignore", "until"]],
+  ["Servile Surrogacy", "F", ["dice", "weaponrule"]]
+ ],
+ "eq": [
+  ["Covert Guises", ["free", "gambit", "limit"]],
+  ["Electromantic Capacitors", ["weaponrule"]],
+  ["Concealed Apparatus", ["once_battle"]],
+  ["Neurocyclic Reserve Cells", ["once_tp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Battleclade Technoarcheologist",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [["Eradication pistol", "R", 4, 3, 4, 2, "Range 8\", 1\" Devastating 3, Lethal 5+"], ["Servo-arc claw", "M", 4, 3, 3, 4, "Severe, Shock"]],
+   "ab": [["Seeker of Divine Arcana", ["gambit", "marker", "order"]]],
+   "act": [["Omniscanner", "1AP", ["action", "limit", "near", "token", "weaponrule"]]]
+  },
+  {
+   "n": "Battleclade Auto-Proxy Servitor",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Taser goad", "M", 4, 4, 3, 4, "Lethal 5+, Shock"]],
+   "ab": [["Achillan Eye", ["weaponrule"]]],
+   "act": [["Gaze of the Omnissiah", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Battleclade Breacher Servitor",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Lascutter (close range)", "R", 4, 3, 4, 5, "Range 2\", Lethal 5+, Piercing 2"],
+    ["Lascutter (short range)", "R", 4, 3, 4, 5, "Range 6\", Lethal 5+"],
+    ["Hydraulic pincer & lascutter", "M", 4, 4, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [],
+   "act": [["Breach", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Battleclade Combat Servitor",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Incendine igniter", "R", 4, 2, 4, 4, "Range 6\", Saturate, Torrent 1\""],
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Phosphor blaster", "R", 4, 4, 3, 4, "Blast 1\", Severe"],
+    ["Servo-claw", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Battleclade Gun Servitor",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 11,
+   "base": "32",
+   "wp": [
+    ["Heavy arc rifle", "R", 5, 4, 4, 6, "Heavy (Dash only), Piercing 1, Stun"],
+    ["Heavy bolter (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only), Piercing Crits 1"],
+    ["Heavy bolter (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Piercing Crits 1, Torrent 1\""],
+    ["Augmetic claw", "M", 3, 4, 4, 5, "Brutal"]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Battleclade Servitor Underseer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "32",
+   "wp": [["Master-crafted radium pistol", "R", 4, 3, 2, 4, "Range 8\", Balanced, Rending"], ["Dataspikes", "M", 3, 5, 2, 3, ""]],
+   "ab": [],
+   "act": [
+    ["Datacoronal Accumulator", "1AP", ["action", "cp", "limit", "marker", "near"]],
+    ["Network Override", "1AP", ["action", "counteract", "free", "limit", "marker", "near"]]
+   ]
+  },
+  {
+   "n": "Battleclade Technomedic Servitor",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Servo-chirurgic claw", "M", 4, 4, 3, 4, "Rending"]],
+   "ab": [["Mechanosuture Array", ["free", "limit", "once_tp"]]],
+   "act": [["Expedient Repair", "1AP", ["action", "heal", "limit", "near"]]]
+  }
+ ]
+}

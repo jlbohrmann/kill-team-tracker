@@ -1,0 +1,137 @@
+{
+ "team": "wrecka-krew",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/wrecka-krew/",
+ "updated": "June 2026",
+ "size": 7,
+ "pick": [
+  [2, ["Wrecka Bomb Squig"]],
+  [5, ["Wrecka Bomb Squig", "Breaka Boy Demolisha", "Breaka Boy Fighter", "Breaka Boy Krusha", "Tankbusta Gunner", "Tankbusta Rokkiteer"]]
+ ],
+ "most": {"Wrecka Bomb Squig": 99, "Breaka Boy Fighter": 99, "Tankbusta Gunner": 99},
+ "tokens": [
+  "Wrecka Points (Values 1 & 2)",
+  "Tankhammer token",
+  "Rokkit Rack token",
+  "Pulsa Rokkit token",
+  "Pulsa Point token",
+  "Pulsa marker",
+  "Explosives token",
+  "Engine oil",
+  "Drill Rokkits token",
+  "Demolition marker",
+  "Breach marker"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Wrecka Rampage", ["dice", "limit"]], ["Tanked Up", ["apl", "counteract", "until"]]],
+ "ploys": [
+  ["Waaagh!", "S", ["weaponrule"]],
+  ["Destruction", "S", ["weaponrule"]],
+  ["Tuff Gitz", "S", ["dice", "reroll"]],
+  ["Amped Up", "S", ["heal"]],
+  ["Just a Scratch", "F", ["damage", "dice", "ignore"]],
+  ["Proppa Scrap", "F", []],
+  ["Demolition Job", "F", ["free", "marker"]],
+  ["Kaboom!", "F", ["limit", "until", "weaponrule"]]
+ ],
+ "eq": [
+  ["Drill Rokkits", ["once_tp", "until", "weaponrule"]],
+  ["Engine Oil", ["ignore", "once_tp", "until"]],
+  ["Extra Armour", ["stat"]],
+  ["Glyphs", ["zero_cp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Wrecka Boss Nob",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 14,
+   "base": "40",
+   "wp": [
+    ["Rokkit pistol", "R", 6, 5, 4, 5, "Range 8\", Blast 1\""],
+    ["Two rokkit pistols (focused)", "R", 6, 4, 4, 5, "Range 8\", Blast 1\", Ceaseless"],
+    ["Two rokkit pistols (salvo)", "R", 6, 5, 4, 5, "Range 8\", Blast 1\", Salvo"],
+    ["Choppa", "M", 4, 3, 4, 5, ""],
+    ["Smash hammer", "M", 4, 3, 5, 6, "Brutal"]
+   ],
+   "ab": [["Wrecka Boss", []], ["Salvo", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Wrecka Bomb Squig",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Explosives", "R", 6, 4, 4, 5, "Blast 1\", Limited 1, Explosive"], ["Bite", "M", 3, 4, 4, 5, ""]],
+   "ab": [["Explosive", ["dice", "limit"]], ["Stoopid", ["limit"]], ["Boom!", ["free"]], ["Expendable", []]],
+   "act": []
+  },
+  {
+   "n": "Breaka Boy Demolisha",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [["Tankhammer (bash)", "M", 4, 3, 4, 5, ""], ["Tankhammer (detonate)", "M", 4, 3, null, null, "Lethal 5+, Limited 1, Detonate"]],
+   "ab": [["Reckless Temperament", ["damage"]], ["Detonate", ["damage", "dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Breaka Boy Fighter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [["Smash hammer", "M", 4, 3, 5, 6, "Brutal"]],
+   "ab": [],
+   "act": [["Break Stuff", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Breaka Boy Krusha",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [["Knucklebustas", "M", 4, 3, 5, 6, "Brutal, Shock, Smash"]],
+   "ab": [["Smash", ["limit"]], ["Armoured Up", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Tankbusta Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [
+    ["'Eavy rokkit launcha", "R", 6, 4, 4, 5, "Blast 1\", Heavy (Dash only)"],
+    ["Rokkit launcha", "R", 6, 5, 4, 5, "Blast 1\""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Kompetitive Streak", []]],
+   "act": []
+  },
+  {
+   "n": "Tankbusta Rokkiteer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [
+    ["Pulsa rokkit", "R", 6, 5, null, null, "Heavy (Reposition only), Limited 1, Pulsa"],
+    ["Rokkit launcha", "R", 6, 5, 4, 5, "Blast 1\""],
+    ["Rokkit rack", "R", 6, 5, 4, 5, "Blast 2\", Heavy (Reposition only), Limited 1, Relentless"],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Pulsa", ["damage", "dice", "marker"]], ["Shokkwave", ["marker", "stat"]]],
+   "act": []
+  }
+ ]
+}

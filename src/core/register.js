@@ -37,8 +37,33 @@ function addTeam(slug, T) {
       else byName[k][n] = v;
     }),
   );
+  if (T.brief) tmBrief(slug, T);
   rRegister(slug, T);
   Object.entries(T.hooks || {}).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
+}
+/* brief: 1 = the team only gives each text once. Then a ploy without its own entry in PLOYX is explained by its text in data (its optional 4th field says when it can be used), and the
+   dice helper takes m and r from the lists (rules, MOM); a unique action takes its text and its AP from the ability with its name: ['Medikit (1AP)', text] */
+const UAC = {};
+function tmBrief(slug, T) {
+  const X = (PLOYX[slug] = PLOYX[slug] || {}),
+    all = (L, k) => [...new Set(L.map(e => e[k] || '').join(''))].join('');
+  T.data.ploys.forEach(([n, , t, w]) => {
+    const e = (X[n] = X[n] || {}),
+      L = (T.rules || []).filter(y => y.n === n);
+    e.k = e.k || t;
+    e.e = e.e || [t];
+    if (w && !e.w) e.w = w;
+    if (L.length && !e.m) Object.assign(e, { m: all(L, 'm'), r: all(L, 'r') });
+    if (e.m && !e.dn) e.dn = t;
+  });
+  const A = T.data.ops.flatMap(o => o.ab).concat(T.data.fac, T.data.eq);
+  Object.values(T.UACT || {}).concat([(T.UACTT || [])]).flat().forEach(([k, n]) => {
+    const a = A.find(y => y[0].replace(/ \(\dAP\)$/, '') === n);
+    if (!a) return;
+    const c = /\((\d)AP\)$/.exec(a[0]);
+    if (c) UAC[k] = +c[1];
+    if (!(k in UTX)) UTX[k] = a[1];
+  });
 }
 /* asks the hooks of all teams: the first answer that is not empty, all lists together, all texts together */
 const hook1 = (k, ...a) => {

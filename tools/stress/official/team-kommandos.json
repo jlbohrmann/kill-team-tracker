@@ -1,0 +1,184 @@
+{
+ "team": "kommandos",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/kommandos/",
+ "updated": "June 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Kommando Boss Nob"]],
+  [
+   9,
+   [
+    "Kommando Bomb Squig",
+    "Kommando Boy",
+    "Kommando Breacha Boy",
+    "Kommando Burna Boy",
+    "Kommando Comms Boy",
+    "Kommando Dakka Boy",
+    "Kommando Grot",
+    "Kommando Rokkit Boy",
+    "Kommando Slasha Boy",
+    "Kommando Snipa Boy"
+   ]
+  ]
+ ],
+ "most": {"Kommando Boy": 99},
+ "tokens": ["Explosives token", "Dynamite token", "Stun Grenade token", "Breach marker", "Harpoon token", "Smoke Grenade token"],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Throat Slittas", []]],
+ "ploys": [
+  ["Dakka! Dakka! Dakka!", "S", ["weaponrule"]],
+  ["Waaagh!", "S", ["weaponrule"]],
+  ["Skulk About", "S", ["dice"]],
+  ["Sssshhhh!", "S", ["free", "limit"]],
+  ["Just a Scratch", "F", ["damage", "dice", "ignore"]],
+  ["Krump 'em!", "F", ["free"]],
+  ["Kunnin' But Brutal", "F", ["dice"]],
+  ["Shake It Off", "F", ["apl", "ignore", "until"]]
+ ],
+ "eq": [["Choppas", []], ["Dynamite", ["once_battle"]], ["Harpoon", ["once_tp"]], ["Collapsible Stocks", []]],
+ "xw": [
+  ["Choppa", "M", 3, 3, 4, 5, ""],
+  ["Dynamite", "R", 5, 4, 4, 5, "Range 4\", Blast 1\", Heavy (Reposition only), Saturate"],
+  ["Harpoon", "R", 4, 4, 4, 5, "Range 8\", Lethal 5+, Stun"]
+ ],
+ "ops": [
+  {
+   "n": "Kommando Boss Nob",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 14,
+   "base": "32",
+   "wp": [["Slugga", "R", 4, 4, 3, 4, "Range 8\""], ["Big choppa", "M", 5, 3, 5, 6, ""], ["Power klaw", "M", 4, 3, 5, 7, "Brutal, Shock"]],
+   "ab": [["Krumpin' Time", []]],
+   "act": [["Get It Dun!", "1AP", ["action", "apl", "counteract", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Kommando Bomb Squig",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Explosives", "R", 6, 4, 4, 5, "Blast 1\", Limited 1, Explosive"], ["Bite", "M", 3, 4, 4, 5, ""]],
+   "ab": [["Explosive", ["dice", "limit"]], ["Boom!", ["free"]], ["Stoopid", ["limit"]], ["Expendable", []]],
+   "act": []
+  },
+  {
+   "n": "Kommando Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Slugga", "R", 4, 4, 3, 4, "Range 8\""], ["Choppa", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Taktical Wot-notz", ["once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Kommando Breacha Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Slugga", "R", 4, 4, 3, 4, "Range 8\""], ["Breacha ram", "M", 4, 4, 5, 5, "Brutal, Severe, Shock"]],
+   "ab": [],
+   "act": [["Breach", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Kommando Burna Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Burna (standard)", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Burna (deluge)", "R", 4, 2, 3, 3, "Range 4\", Saturate, Seek, Torrent 0\""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kommando Comms Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Shokka pistol", "R", 6, 4, 1, 0, "Range 8\", Devastating 2, Severe, Stun"], ["Fists", "M", 3, 3, 3, 4, ""]],
+   "ab": [["I Got a Plan, Ladz", ["limit", "marker"]]],
+   "act": [["Listen in", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Kommando Dakka Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Dakka shoota (short range)", "R", 5, 4, 3, 4, "Range 9\", Ceaseless"],
+    ["Dakka shoota (long range)", "R", 5, 4, 3, 4, ""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": [["Dakka Dash", "1AP", ["action", "free", "hidden", "limit", "near"]]]
+  },
+  {
+   "n": "Kommando Grot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Grot choppa", "M", 3, 5, 1, 4, ""]],
+   "ab": [["Sneaky Zogger", ["limit"]]],
+   "act": [["Grappling Hook", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Kommando Rokkit Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Rokkit launcha (aimed)", "R", 6, 4, 4, 5, "Blast 1\", Ceaseless, Heavy (Dash only)"],
+    ["Rokkit launcha (mobile)", "R", 6, 4, 4, 5, "Blast 1\""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kommando Slasha Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Throwing knives", "R", 4, 3, 2, 5, "Range 6\", Silent"], ["Twin choppas", "M", 4, 3, 4, 5, "Ceaseless, Lethal 5+"]],
+   "ab": [["Dat All You Got?", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Kommando Snipa Boy",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Scoped big shoota (concealed)", "R", 5, 3, 3, 3, "Devastating 2, Heavy, Silent, Concealed Position"],
+    ["Scoped big shoota (stationary)", "R", 5, 3, 3, 3, "Devastating 2, Heavy"],
+    ["Scoped big shoota (sweeping)", "R", 5, 3, 3, 4, "Heavy (Dash only), Torrent 1\""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Concealed Position", []]],
+   "act": []
+  }
+ ]
+}

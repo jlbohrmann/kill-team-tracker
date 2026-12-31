@@ -1,0 +1,120 @@
+{
+ "team": "blades-of-khaine",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/blades-of-khaine/",
+ "updated": "April 2026",
+ "size": 8,
+ "pick": [
+  [1, ["Dire Avenger Exarch", "Howling Banshee Exarch", "Striking Scorpion Exarch"]],
+  [7, ["Dire Avenger Warrior", "Howling Banshee Warrior", "Striking Scorpion Warrior"]]
+ ],
+ "most": {},
+ "tokens": ["Wraithbone Talisman token", "Rune of Shielding token", "Rune of Prophecy token"],
+ "arch": [],
+ "fac": [["Aspect Techniques", ["counteract", "damage", "dice", "free", "ignore", "limit", "once_tp", "order", "until", "weaponrule"]]],
+ "ploys": [
+  ["Forewarned", "S", ["dice", "reroll"]],
+  ["Ruthless Poise", "S", ["weaponrule"]],
+  ["Khaine's Vengeance", "S", ["weaponrule"]],
+  ["Dance of Death", "S", []],
+  ["Bladewind", "F", []],
+  ["Starfall", "F", []],
+  ["Fading Light", "F", []],
+  ["Contempt", "F", ["dice", "limit", "reroll", "until"]]
+ ],
+ "eq": [
+  ["Rune of Prophecy", ["once_battle"]],
+  ["Rune of Shielding", ["damage", "dice", "ignore", "once_battle"]],
+  ["Rune of Foresight", ["cp"]],
+  ["Wraithbone Talisman", ["dice", "once_tp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Dire Avenger Exarch",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Shuriken catapult", "R", 4, 3, 3, 4, "Rending"],
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Twin shuriken catapult", "R", 4, 3, 3, 4, "Ceaseless, Rending"],
+    ["Diresword", "M", 5, 3, 4, 5, "Lethal 5+, Rending"],
+    ["Fists", "M", 4, 3, 2, 4, ""],
+    ["Gun butts", "M", 3, 4, 2, 3, ""],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Defence Tactics", ["marker", "weaponrule"]], ["Exarch", []], ["Shimmershield", ["ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Dire Avenger Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shuriken catapult", "R", 4, 3, 3, 4, "Rending"], ["Fists", "M", 4, 3, 2, 4, ""]],
+   "ab": [["Defence Tactics", ["marker", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Howling Banshee Exarch",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Triskele (throw)", "R", 4, 3, 2, 3, "Range 8\", Rending, Torrent 2\""],
+    ["Executioner", "M", 5, 3, 3, 7, "Lethal 5+"],
+    ["Mirrorswords", "M", 5, 3, 4, 6, "Ceaseless, Lethal 5+"],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"],
+    ["Triskele (slice)", "M", 5, 3, 4, 5, "Rending"]
+   ],
+   "ab": [["Banshee Mask", ["stat"]], ["Exarch", []]],
+   "act": []
+  },
+  {
+   "n": "Howling Banshee Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"], ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]],
+   "ab": [["Banshee Mask", ["stat"]]],
+   "act": []
+  },
+  {
+   "n": "Striking Scorpion Exarch",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"],
+    ["Twin shuriken pistols", "R", 4, 4, 3, 4, "Range 8\", Ceaseless, Rending"],
+    ["Biting blade", "M", 5, 3, 5, 6, "Rending"],
+    ["Scorpion's claw and chainsword", "M", 5, 3, 4, 6, "Brutal, Lethal 5+"],
+    ["Twin chainswords", "M", 5, 3, 4, 5, "Ceaseless, Rending"]
+   ],
+   "ab": [["Mandiblasters", ["damage", "dice"]], ["Exarch", []]],
+   "act": []
+  },
+  {
+   "n": "Striking Scorpion Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shuriken pistol", "R", 4, 3, 3, 4, "Range 8\", Rending"], ["Chainsword", "M", 4, 3, 4, 5, "Rending"]],
+   "ab": [["Mandiblasters", ["damage", "dice"]]],
+   "act": []
+  }
+ ]
+}

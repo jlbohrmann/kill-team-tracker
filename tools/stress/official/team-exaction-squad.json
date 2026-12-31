@@ -1,0 +1,236 @@
+{
+ "team": "exaction-squad",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/exaction-squad/",
+ "updated": "October 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Arbites Proctor-exactant"]],
+  [
+   10,
+   [
+    "Arbites Castigator",
+    "Arbites Chirurgant",
+    "Arbites Gunner",
+    "Arbites Leashmaster",
+    "R-VR Cyber-mastiff",
+    "Arbites Malocator",
+    "Arbites Marksman",
+    "Arbites Revelatum",
+    "Arbites Subductor",
+    "Arbites Vigilant",
+    "Arbites Vox-signifier"
+   ]
+  ]
+ ],
+ "most": {"Arbites Gunner": 2, "Arbites Subductor": 4, "Arbites Vigilant": 99},
+ "tokens": [
+  "Medic token",
+  "Apprehend token",
+  "Marked for Justice token",
+  "Veriscant token",
+  "Spot token",
+  "Aggressive token",
+  "Swift token",
+  "Defensive token",
+  "Nuncio-aquila token"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Ruthless Efficiency", []], ["Marked for Justice", ["gambit", "weaponrule"]], ["Repress", ["dice", "weaponrule"]]],
+ "ploys": [
+  ["Guilt Reveals Itself", "S", ["dice", "limit"]],
+  ["Inviolate Jurisdiction", "S", ["dice", "marker", "reroll"]],
+  ["Dispense Justice", "S", ["counteract", "weaponrule"]],
+  ["Terminal Decree", "S", ["weaponrule"]],
+  ["Long Arm of the Emperor's Law", "F", ["until"]],
+  ["Exact Punishment", "F", ["free", "limit"]],
+  ["Brutal Backup", "F", ["free", "limit"]],
+  ["Execution Order", "F", ["limit", "marker"]]
+ ],
+ "eq": [
+  ["Reinforced Mirror-visor", ["apl", "ignore"]],
+  ["Manacles", ["counteract", "limit"]],
+  ["Strobing Phosphor-lumen", ["dice", "limit", "reroll"]],
+  ["Special Issue Shells", ["limit", "until"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Arbites Proctor-exactant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 2, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 4, 2, 2, ""],
+    ["Shotpistol", "R", 4, 3, 3, 3, "Range 8\""],
+    ["Dominator maul & assault shield", "M", 4, 3, 4, 4, "Lethal 5+, Shock, Repress"],
+    ["Repression baton", "M", 3, 3, 2, 3, ""]
+   ],
+   "ab": [["Assault Shield", []], ["Nuncio-aquila", ["apl", "marker"]]],
+   "act": [["Deploy Nuncio-aquila", "0AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Arbites Castigator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Excruciator maul", "M", 4, 3, 5, 5, "Rending, Shock"]
+   ],
+   "ab": [["Engendered Focus", ["ignore"]], ["Zealous Dedication", ["damage", "dice"]], ["Castigator's Arrest", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Arbites Chirurgant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Arbites Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Grenade launcher", "R", 5, 4, 4, 5, "Piercing 1"],
+    ["Heavy stubber (focused)", "R", 5, 4, 4, 5, "Heavy (Dash Only)"],
+    ["Heavy stubber (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash Only), Torrent 1\""],
+    ["Webber", "R", 4, 3, 4, 5, "Range 12\", Severe, Stun"],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Arbites Leashmaster",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Shotpistol", "R", 4, 4, 3, 3, "Range 8\""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Handler", []], ["Attack Pattern", ["gambit", "stat", "weaponrule"]]],
+   "act": [["R-vr Command", "0AP", ["action"]]]
+  },
+  {
+   "n": "R-VR Cyber-mastiff",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Mechanical bite", "M", 4, 4, 3, 5, "Lethal 5+"]],
+   "ab": [["Beast", ["limit", "marker"]]],
+   "act": [["Apprehend", "AP", ["action", "enemy", "limit", "stat"]]]
+  },
+  {
+   "n": "Arbites Malocator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Acute Focus", ["limit", "marker"]]],
+   "act": [["Veriscant", "1AP", ["action", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Arbites Marksman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Executioner shotgun (concealed)", "R", 4, 2, 4, 0, "Devastating 4, Heavy, Silent, Concealed Position"],
+    ["Executioner shotgun (mobile)", "R", 4, 3, 4, 4, ""],
+    ["Executioner shotgun (stationary)", "R", 4, 2, 4, 0, "Devastating 4, Heavy"],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Concealed Position", []]],
+   "act": [["Optics", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Arbites Revelatum",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Scoped shotpistol (short range)", "R", 4, 3, 3, 3, "Range 8\", Lethal 5+"],
+    ["Scoped shotpistol (long range)", "R", 4, 3, 3, 3, ""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["First in the Field", ["free", "gambit"]]],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Arbites Subductor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Shotpistol", "R", 4, 4, 3, 3, "Range 8\""], ["Shock maul & assault shield", "M", 4, 4, 4, 4, "Shock, Repress"]],
+   "ab": [["Stubborn Subjugator", ["ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Arbites Vigilant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Close Quarters Vigilance", ["counteract"]]],
+   "act": []
+  },
+  {
+   "n": "Arbites Vox-signifier",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Repression baton", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "team": "elucidian-starstrider",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/elucidian-starstrider/",
+ "updated": "December 2026",
+ "size": 0,
+ "pick": [],
+ "most": {},
+ "tokens": [],
+ "arch": ["Recon", "Security"],
+ "fac": [
+  ["Warrant of Trade", ["limit", "once_battle"]],
+  ["Consideration", ["limit"]],
+  ["Coordinate", ["cp"]],
+  ["Coerce", []],
+  ["Explore", ["free", "gambit"]],
+  ["Bribe", []],
+  ["Seize", ["reroll"]],
+  ["Adaptable Terms (Approved Ops only)", []],
+  ["Privateer Support Assets", ["dice", "limit", "once_battle"]]
+ ],
+ "ploys": [
+  ["Lethal Proximity", "S", ["weaponrule"]],
+  ["Stake Claim", "S", ["dice", "marker"]],
+  ["Undaunted Explorers", "S", ["damage", "dice"]],
+  ["Quick March", "S", ["limit", "stat", "until"]],
+  ["Combined Arms", "F", ["dice", "limit", "reroll"]],
+  ["Survivalist", "F", ["apl", "heal", "ignore"]],
+  ["Great Endurance", "F", ["apl", "until"]],
+  ["Well-drilled", "F", []]
+ ],
+ "eq": [
+  ["Armoured Undersuit", ["dice"]],
+  ["Hot Shot Capacitor Packs", ["stat", "until", "weaponrule"]],
+  ["Improved Coordinates Uplink", ["dice", "limit", "weaponrule"]],
+  ["Rapid Gunnery", ["once_battle"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Elucia Vhane",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Heirloom relic pistol", "R", 4, 3, 4, 5, "Range 8\", Piercing Crits 1, Seek Light"],
+    ["Monomolecular cane-rapier", "M", 4, 3, 3, 6, "Lethal 5+"]
+   ],
+   "ab": [
+    ["Digital Lasers", ["damage", "dice"]],
+    ["Merciless", ["weaponrule"]],
+    ["Disruption Field", ["ignore"]],
+    ["Reputation to Maintain", ["cp", "limit", "once_battle"]]
+   ],
+   "act": []
+  },
+  {
+   "n": "Canid",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Vicious bite", "M", 4, 3, 3, 4, "Rending"]],
+   "ab": [["Beast", ["limit", "marker"]], ["Loyal Companion", ["free", "order"]]],
+   "act": [["Gather", "1AP", ["action", "marker"]]]
+  },
+  {
+   "n": "Death Cult Executioner",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [["Dartmask", "R", 4, 3, 1, 1, "Range 6\", Lethal 5+, Silent, Stun"], ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]],
+   "ab": [["Rapid Reflexes", ["ignore"]], ["Bladed Stance", ["dice", "limit"]], ["Zealot", ["dice"]]],
+   "act": [["Trained Assassin", "1AP", ["action", "limit", "near", "order"]]]
+  },
+  {
+   "n": "Lectro-Maester",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Voltaic pistol", "R", 4, 3, 4, 4, "Range 8\", 1\" Devastating 1, Rending"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Missionary of the Martian Creed", ["limit", "marker"]], ["Voltaghiest Array", ["dice", "reroll"]]],
+   "act": [["Calibrate Voltagheist", "0AP", ["action", "damage", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Rejuvenat Adept",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Laspistol", "R", 4, 4, 2, 3, "Range 8\""], ["Scalpel claw", "M", 3, 4, 3, 4, "Rending"]],
+   "ab": [["Medic!", ["free", "limit"]], ["Normaliser Helm", ["ignore"]]],
+   "act": [["Healing Serum", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Voidmaster",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Artificer shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Artificer shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Relic laspistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Disciplinarian", ["weaponrule"]], ["Hardy", ["damage", "dice", "ignore", "once_battle"]]],
+   "act": [["Uncompromising Fire", "1AP", ["action", "free", "hidden", "limit"]]]
+  },
+  {
+   "n": "Voidsman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Lasgun", "R", 4, 4, 2, 3, ""],
+    ["Rotor cannon (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only), Rending"],
+    ["Rotor cannon (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Rending, Torrent 1\""],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Crewmen", ["counteract", "limit", "once_tp"]]],
+   "act": []
+  }
+ ]
+}

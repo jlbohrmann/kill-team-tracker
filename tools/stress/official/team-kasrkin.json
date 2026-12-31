@@ -1,0 +1,155 @@
+{
+ "team": "kasrkin",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/kasrkin/",
+ "updated": "April 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Kasrkin Sergeant"]],
+  [
+   9,
+   [
+    "Kasrkin Combat Medic",
+    "Kasrkin Demo-Trooper",
+    "Kasrkin Gunner",
+    "Kasrkin Recon-Trooper",
+    "Kasrkin Sharpshooter",
+    "Kasrkin Trooper",
+    "Kasrkin Vox-Trooper"
+   ]
+  ]
+ ],
+ "most": {"Kasrkin Trooper": 99},
+ "tokens": ["Medic token", "Tactical Command token", "Auspex Scan token", "Melta Mine marker", "Relics of Cadia token", "Clearance Sweep marker"],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Skill at Arms", ["damage", "dice", "gambit", "stat", "weaponrule"]], ["Rapid Fire", ["limit"]]],
+ "ploys": [
+  ["Elimination Pattern", "S", ["dice", "limit", "weaponrule"]],
+  ["Engage From Cover", "S", ["dice", "reroll"]],
+  ["Clearance Sweep", "S", ["marker", "weaponrule"]],
+  ["Relocate", "S", ["free", "limit"]],
+  ["Seize the Initiative", "F", ["free", "limit"]],
+  ["Neutralise Target", "F", ["dice", "limit", "reroll"]],
+  ["Cover Retreat", "F", ["free", "order"]],
+  ["Give No Ground", "F", ["marker", "until"]]
+ ],
+ "eq": [["Foregrip", ["weaponrule"]], ["Relics of Cadia", ["dice", "once_tp"]], ["Long-range Scope", ["weaponrule"]], ["Combat Daggers", []]],
+ "xw": [["Combat dagger", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Kasrkin Sergeant",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Hot-shot lasgun", "R", 4, 3, 3, 4, ""],
+    ["Hot-shot laspistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Gun butt", "M", 3, 3, 2, 3, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Veteran Leadership", ["gambit", "limit"]]],
+   "act": [["Tactical Command", "0AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Kasrkin Combat Medic",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "0AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Kasrkin Demo-Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot-shot laspistol", "R", 4, 3, 3, 4, "Range 8\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [
+    ["Melta Mine", ["free", "limit", "marker"]],
+    ["Proximity Mine", ["damage", "limit", "marker"]],
+    ["Blast Padding", ["dice", "reroll", "weaponrule"]]
+   ],
+   "act": []
+  },
+  {
+   "n": "Kasrkin Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 3, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 3, 4, 5, "Piercing 1"],
+    ["Hot-shot volley gun (focused)", "R", 5, 3, 3, 4, "Piercing Crits 1"],
+    ["Hot-shot volley gun (sweeping)", "R", 4, 3, 3, 4, "Piercing Crits 1, Torrent 1\""],
+    ["Meltagun", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kasrkin Recon-Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Reconnoitre Killzone", ["zero_cp"]]],
+   "act": [["Auspex Scan", "1AP", ["action", "dice", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Kasrkin Sharpshooter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Hot-shot marksman rifle (concealed)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Silent, Concealed Position"],
+    ["Hot-shot marksman rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Hot-shot marksman rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Camo Cloak", ["dice", "ignore"]], ["Concealed Position", []]],
+   "act": []
+  },
+  {
+   "n": "Kasrkin Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Adaptive Equipment", ["once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Kasrkin Vox-Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Battle Comms", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  }
+ ]
+}

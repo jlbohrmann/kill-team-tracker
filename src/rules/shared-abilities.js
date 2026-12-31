@@ -66,8 +66,10 @@ function detoEnd(s) {
   if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === k)) plSet(s, k, { gone: 1 });
 }
 /* ---------- Haywire Mine: carried by one operative, goes off when another one comes near it. G.hwm[s] = 1: it has gone off ---------- */
-const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 } };
-/* D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
+const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 }, krde: { mk: 'krmm', n: 'Proximity Mine', h: 'krpm' } };
+/* another mine of this kind: { mk marker, n name, h its entry in HARM }. mineGone(p) in hit: its marker is removed.
+   D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
+const mineGone = p => plMap() && tmkDefs(p.s).some(M => M.k === HWM[hwMan(p.s).tpl].mk) && plSet(p.s, HWM[hwMan(p.s).tpl].mk, { gone: 1 });
 const hwMan = s => (s < 2 ? g().ops[s].find(o => HWM[o.tpl]) : null);
 /* 'c' carried, 'k' in the killzone, '' = gone */
 function hwState(s) {
@@ -112,9 +114,9 @@ const hwHtml = (a, o) =>
     ? [0, 1]
         .filter(s => hwState(s) === 'k' && o !== hwMan(s))
         .map(s => {
-          const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">Haywire Mine of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
+          const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">${esc(HWM[hwMan(s).tpl].n || 'Haywire Mine')} of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
             two = HWM[hwMan(s).tpl].st && wfOn(s);
-          return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${ib('kw|haywire', 'Haywire Mine explain')}</div>`;
+          return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${HWM[hwMan(s).tpl].n ? nib(HWM[hwMan(s).tpl].n, s) : ib('kw|haywire', 'Haywire Mine explain')}</div>`;
         })
         .join('')
     : '';
@@ -155,7 +157,7 @@ Object.entries({
     if (k !== 'hwm' || !a || hwState(s) !== 'k') return false;
     push();
     (g().hwm = g().hwm || [0, 0])[s] = 1;
-    harmAsk('hwm', s, null, { c: [a.s, a.id], fix: 1, st: +t.dataset.st || 0 });
+    harmAsk(HWM[hwMan(s).tpl].h || 'hwm', s, null, { c: [a.s, a.id], fix: 1, st: +t.dataset.st || 0 });
     return true;
   },
   /* what is carried when the battle begins */

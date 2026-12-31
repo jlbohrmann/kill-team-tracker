@@ -1,0 +1,113 @@
+{
+ "team": "exodite-dragon-masters",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/exodite-dragon-masters/",
+ "updated": "December 2026",
+ "size": 5,
+ "pick": [[1, ["Dragon Master Clanblade"]], [1, ["Dragon Master Leystalker"]], [1, ["Dragon Master Stonesinger"]], [2, ["Drakolithe"]]],
+ "most": {"Drakolithe": 2},
+ "tokens": [
+  "Remaining Actions",
+  "Sow the Seeds",
+  "Speed (SPEED 3- indicated by no token)",
+  "Spectral Nimbus",
+  "Wails of the World",
+  "Wind's Grace",
+  "Song of Renewal",
+  "Fated Shot",
+  "Nexus Sentinel",
+  "Dragonscale Mesh",
+  "Clan Talismans",
+  "Lileathan Crystal Matrices",
+  "Sprint template",
+  "Front/Back Pivot Template",
+  "Centre Pivot Template"
+ ],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [
+  ["Drakesteed Agility", ["limit"]],
+  ["Sprint", ["counteract", "hidden", "limit", "near"]],
+  ["Turn", ["counteract", "hidden", "limit", "near"]],
+  ["Draconic Cavalry Tactics", ["apl", "dice", "limit", "until"]],
+  ["Mercurial Speed", ["damage", "dice", "free", "limit", "once_tp", "reroll", "stat", "until"]],
+  ["Wails of the World", ["damage", "limit", "near", "once_tp", "stat", "until"]],
+  ["Cleansing of the Pale Moon", ["heal", "ignore", "limit", "marker", "near", "once_tp", "token"]],
+  ["Wind's Grace", ["limit", "near", "once_tp", "until", "weaponrule"]]
+ ],
+ "ploys": [
+  ["Wind-swift Precision", "S", ["weaponrule"]],
+  ["Draconic Fury", "S", ["weaponrule"]],
+  ["Sinuous Flux", "S", ["dice", "limit", "reroll"]],
+  ["Ride Them Down", "S", ["damage", "limit"]],
+  ["Survivalist Spirit", "F", ["counteract", "ignore", "until"]],
+  ["Leap", "F", ["limit"]],
+  ["Feral Hunger", "F", ["dice", "reroll"]],
+  ["Riding Mastery", "F", ["marker"]]
+ ],
+ "eq": [
+  ["Dragonscale Mesh", ["dice", "once_tp"]],
+  ["Clan Talismans", ["dice", "once_tp"]],
+  ["Lileathan Crystal Matrices", ["once_tp", "until", "weaponrule"]],
+  ["Spirit Stones", ["cp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Dragon Master Clanblade",
+   "apl": 4,
+   "mv": 12,
+   "sv": 3,
+   "w": 24,
+   "base": "75x42",
+   "wp": [
+    ["Solar carbine", "R", 4, 3, 3, 3, "Devastating 1"],
+    ["Drakesteed fangs & talons", "M", 6, 3, 3, 5, "Brutal"],
+    ["Moonblades", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Scaleshield", ["dice"]], ["Clanblade Upgrades", []]],
+   "act": []
+  },
+  {
+   "n": "Dragon Master Leystalker",
+   "apl": 4,
+   "mv": 12,
+   "sv": 3,
+   "w": 24,
+   "base": "75x42",
+   "wp": [
+    ["Long rifle (mobile)", "R", 4, 3, 3, 3, "Devastating 1"],
+    ["Long rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Aimed"],
+    ["Drakesteed fangs & talons", "M", 6, 3, 3, 5, "Brutal"],
+    ["Hunting blade", "M", 3, 3, 3, 5, "Lethal 5+"]
+   ],
+   "ab": [["Aimed", ["limit"]], ["Implacable Darkscale", ["ignore"]], ["Leystalker Upgrades", []]],
+   "act": []
+  },
+  {
+   "n": "Dragon Master Stonesinger",
+   "apl": 4,
+   "mv": 12,
+   "sv": 3,
+   "w": 24,
+   "base": "75x42",
+   "wp": [
+    ["Solar carbine", "R", 4, 3, 3, 3, "Devastating 1"],
+    ["Venomcrest spit", "R", 4, 3, 3, 4, "Range 8\", Severe, Torrent 2\""],
+    ["Drakesteed fangs & talons", "M", 6, 3, 3, 5, "Brutal"],
+    ["Stone stave", "M", 4, 3, 3, 5, "PSYCHIC, Lethal 5+, Shock, Stun"]
+   ],
+   "ab": [["Stonesinger Upgrades", []]],
+   "act": [["Song of Renewal", "1AP", ["action", "heal", "limit", "near", "once_tp"]]]
+  },
+  {
+   "n": "Drakolithe",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 7,
+   "base": "32",
+   "wp": [["Fangs & talons", "M", 4, 3, 3, 4, "Rending"]],
+   "ab": [["Preternatural Evasion", ["limit"]], ["Beast", ["limit", "marker"]]],
+   "act": []
+  }
+ ]
+}

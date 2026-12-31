@@ -1,0 +1,250 @@
+{
+ "team": "hunter-clade",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/hunter-clade/",
+ "updated": "October 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Sicarian Ruststalker Princeps", "Sicarian Infiltrator Princeps", "Skitarii Ranger Alpha", "Skitarii Vanguard Alpha"]],
+  [
+   9,
+   [
+    "Sicarian Infiltrator Warrior",
+    "Sicarian Ruststalker Warrior",
+    "Skitarii Ranger Diktat",
+    "Skitarii Ranger Gunner",
+    "Skitarii Ranger Surveyor",
+    "Skitarii Ranger Warrior",
+    "Skitarii Vanguard Diktat",
+    "Skitarii Vanguard Gunner",
+    "Skitarii Vanguard Surveyor",
+    "Skitarii Vanguard Warrior"
+   ]
+  ]
+ ],
+ "most": {
+  "Skitarii Ranger Gunner": 99,
+  "Skitarii Vanguard Gunner": 99,
+  "Sicarian Infiltrator Warrior": 99,
+  "Sicarian Ruststalker Warrior": 99,
+  "Skitarii Ranger Warrior": 99,
+  "Skitarii Vanguard Warrior": 99
+ },
+ "tokens": [],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [["Doctrina Imperatives", ["damage", "gambit", "ignore", "once_battle", "stat", "until", "weaponrule"]]],
+ "ploys": [
+  ["Debilitating Irradiation", "S", ["stat"]],
+  ["Neurostatic Interference", "S", ["dice", "limit", "reroll"]],
+  ["Scouting Protocol", "S", ["free", "limit"]],
+  ["Accelerant Agents", "S", []],
+  ["Control Edict", "F", ["limit"]],
+  ["Scrapcode Overload", "F", ["apl", "marker", "until"]],
+  ["Command Override", "F", []],
+  ["Omnissiah's Imperative", "F", ["dice", "ignore", "reroll", "stat", "weaponrule"]]
+ ],
+ "eq": [
+  ["Rad Bombardment", ["apl", "damage", "gambit", "marker", "once_battle", "until"]],
+  ["Redundancy Systems", ["heal", "once_tp"]],
+  ["Refractor Field", ["dice", "once_tp", "until"]],
+  ["Extremis Mind-link", ["dice", "once_battle", "zero_cp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Sicarian Ruststalker Princeps",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 11,
+   "base": "40",
+   "wp": [["Chordclaw & transonic blades", "M", 5, 3, 4, 6, "Balanced, Rending"]],
+   "ab": [["Canticle of Destruction", ["damage", "dice"]], ["Wasteland Stalker", ["dice"]], ["Control Protocol", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Sicarian Infiltrator Princeps",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 11,
+   "base": "40",
+   "wp": [
+    ["Flechette blaster", "R", 5, 3, 2, 2, "Range 8\", Saturate, Silent"],
+    ["Stubcarbine", "R", 4, 3, 3, 4, "Ceaseless"],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"],
+    ["Taser goad", "M", 4, 3, 3, 4, "Lethal 5+, Shock"]
+   ],
+   "ab": [["Canticle of Shroudpsalm", ["limit"]], ["Control Protocol", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Ranger Alpha",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Arc pistol", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Galvanic rifle", "R", 4, 3, 3, 4, "Heavy (Reposition only), Piercing Crits 1"],
+    ["Master-crafted radium pistol", "R", 4, 3, 2, 4, "Range 8\", Balanced, Rending"],
+    ["Phosphor blast pistol", "R", 4, 3, 3, 4, "Range 8\", Blast 1\", Severe"],
+    ["Arc maul", "M", 4, 4, 4, 5, "Shock"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""],
+    ["Power weapon", "M", 4, 4, 4, 6, "Lethal 5+"],
+    ["Taser goad", "M", 4, 4, 3, 4, "Lethal 5+, Shock"]
+   ],
+   "ab": [["Canticle of Elimination", ["weaponrule"]], ["Targeting Protocol", ["counteract", "weaponrule"]], ["Control Protocol", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Vanguard Alpha",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Arc pistol", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Stun"],
+    ["Master-crafted radium pistol", "R", 4, 3, 2, 4, "Range 8\", Balanced, Rending"],
+    ["Phosphor blast pistol", "R", 4, 3, 3, 4, "Range 8\", Blast 1\", Severe"],
+    ["Radium carbine", "R", 4, 3, 2, 4, "Rending"],
+    ["Arc maul", "M", 4, 4, 4, 5, "Shock"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""],
+    ["Power weapon", "M", 4, 4, 4, 6, "Lethal 5+"],
+    ["Taser goad", "M", 4, 4, 3, 4, "Lethal 5+, Shock"]
+   ],
+   "ab": [["Canticle of the Glow", ["stat"]], ["Rad-Saturation", ["stat"]], ["Control Protocol", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Sicarian Infiltrator Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "40",
+   "wp": [
+    ["Flechette blaster", "R", 5, 3, 2, 2, "Range 8\", Saturate, Silent"],
+    ["Stubcarbine", "R", 4, 3, 3, 4, "Ceaseless"],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"],
+    ["Taser goad", "M", 4, 3, 3, 4, "Lethal 5+, Shock"]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Sicarian Ruststalker Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "40",
+   "wp": [["Chordclaw & transonic razor", "M", 5, 3, 4, 5, "Balanced"], ["Transonic blades", "M", 5, 3, 4, 6, "Rending"]],
+   "ab": [["Wasteland Stalker", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Ranger Diktat",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Galvanic rifle", "R", 4, 3, 3, 4, "Heavy (Reposition only), Piercing Crits 1"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Targeting Protocol", ["counteract", "weaponrule"]]],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Skitarii Ranger Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Arc rifle", "R", 4, 3, 4, 5, "Piercing 1, Stun"],
+    ["Plasma caliver (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma caliver (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Transuranic arquebus (mobile)", "R", 4, 3, 4, 3, "Devastating 2, Heavy (Dash only), Piercing 1"],
+    ["Transuranic arquebus (stationary)", "R", 4, 2, 4, 3, "Devastating 3, Heavy, Piercing 1, Severe"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Targeting Protocol", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Ranger Surveyor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Galvanic rifle", "R", 4, 3, 3, 4, "Heavy (Reposition only), Piercing Crits 1"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Targeting Protocol", ["counteract", "weaponrule"]]],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Skitarii Ranger Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Galvanic rifle", "R", 4, 3, 3, 4, "Heavy (Reposition only), Piercing Crits 1"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Targeting Protocol", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Vanguard Diktat",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Radium carbine", "R", 4, 3, 2, 4, "Rending"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Rad-Saturation", ["stat"]]],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Skitarii Vanguard Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Arc rifle", "R", 4, 3, 4, 5, "Piercing 1, Stun"],
+    ["Plasma caliver (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma caliver (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Transuranic arquebus (mobile)", "R", 4, 3, 4, 3, "Devastating 2, Heavy (Dash only), Piercing 1"],
+    ["Transuranic arquebus (stationary)", "R", 4, 2, 4, 3, "Devastating 3, Heavy, Piercing 1, Severe"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Rad-Saturation", ["stat"]]],
+   "act": []
+  },
+  {
+   "n": "Skitarii Vanguard Surveyor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Radium carbine", "R", 4, 3, 2, 4, "Rending"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Rad-Saturation", ["stat"]]],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Skitarii Vanguard Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Radium carbine", "R", 4, 3, 2, 4, "Rending"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Rad-Saturation", ["stat"]]],
+   "act": []
+  }
+ ]
+}

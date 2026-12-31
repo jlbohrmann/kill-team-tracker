@@ -3169,8 +3169,33 @@ function addTeam(slug, T) {
       else byName[k][n] = v;
     }),
   );
+  if (T.brief) tmBrief(slug, T);
   rRegister(slug, T);
   Object.entries(T.hooks || {}).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
+}
+/* brief: 1 = the team only gives each text once. Then a ploy without its own entry in PLOYX is explained by its text in data (its optional 4th field says when it can be used), and the
+   dice helper takes m and r from the lists (rules, MOM); a unique action takes its text and its AP from the ability with its name: ['Medikit (1AP)', text] */
+const UAC = {};
+function tmBrief(slug, T) {
+  const X = (PLOYX[slug] = PLOYX[slug] || {}),
+    all = (L, k) => [...new Set(L.map(e => e[k] || '').join(''))].join('');
+  T.data.ploys.forEach(([n, , t, w]) => {
+    const e = (X[n] = X[n] || {}),
+      L = (T.rules || []).filter(y => y.n === n);
+    e.k = e.k || t;
+    e.e = e.e || [t];
+    if (w && !e.w) e.w = w;
+    if (L.length && !e.m) Object.assign(e, { m: all(L, 'm'), r: all(L, 'r') });
+    if (e.m && !e.dn) e.dn = t;
+  });
+  const A = T.data.ops.flatMap(o => o.ab).concat(T.data.fac, T.data.eq);
+  Object.values(T.UACT || {}).concat([(T.UACTT || [])]).flat().forEach(([k, n]) => {
+    const a = A.find(y => y[0].replace(/ \(\dAP\)$/, '') === n);
+    if (!a) return;
+    const c = /\((\d)AP\)$/.exec(a[0]);
+    if (c) UAC[k] = +c[1];
+    if (!(k in UTX)) UTX[k] = a[1];
+  });
 }
 /* asks the hooks of all teams: the first answer that is not empty, all lists together, all texts together */
 const hook1 = (k, ...a) => {
@@ -7056,7 +7081,7 @@ function uaInfo(k) {
   const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
   /* the kill teams that have it */
   const T = Object.keys(TD).filter(t => (UACTT[t] || []).concat(TD[t].ops.flatMap(o => UACT[o.k] || [])).some(x => x[0] === k));
-  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
+  return n ? { t: n[1], s: `Unique action · ${k in UAC ? UAC[k] : 1}AP`, h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
@@ -7765,7 +7790,7 @@ function opInfo(pk, n) {
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};
 const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || [], hookL('uas', s, o)).filter(([k]) => !UAX[k] || !UAX[k].on || UAX[k].on(s, o));
-const uaCost = (a, k) => (hook1('cost', a, k) || [1])[0];
+const uaCost = (a, k) => (hook1('cost', a, k) || [k in UAC ? UAC[k] : 1])[0];
 const tmRl = (side, o, k, w) => hook1('rule', side, o, k, w) || 0;
 const tmWhy = (side, o, k, w) => hook1('ruleWhy', side, o, k, w);
 const tmNotes = (side, o, w) => hookL('notes', side, o, w);
@@ -7849,7 +7874,7 @@ function gmUse(s, k) {
              noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c so many normal successes become critical ones, f2s one fail becomes a normal success, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
              f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
-             l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
+             l1 one normal success of the enemy inflicts 1 less damage (value: only from this Normal Dmg), nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light; noblk it cannot block in a fight, hol the attacker discards one success (not cumulative with obscured), noobd no success is discarded for an obscured target, cut1 each fail of the enemy inflicts 1 damage on the enemy in a fight, hdy critical successes of the enemy inflict Normal Dmg }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
@@ -7857,7 +7882,7 @@ function gmUse(s, k) {
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text, info key]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
-   OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
+   OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max, d3: 1 (up to D3) or all: 1 (any number), who 'foe' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
    hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range, again: 1 = several times in one activation } */
 /*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
@@ -8326,7 +8351,7 @@ function xSel(i, k, n, L, tpl, info, inf) {
     : '';
 }
 /* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */
-const opsAsk = (s, key, x) => abPend('tm', s, key, '', Object.assign({ tq: 'ops', key, did: [], max: OPSQ[teamOf(s)][key].max || 0 }, x));
+const opsAsk = (s, key, x) => abPend('tm', s, key, '', Object.assign({ tq: 'ops', key, did: [], max: OPSQ[teamOf(s)][key].max || (OPSQ[teamOf(s)][key].all ? 99 : 0) }, x));
 function opsHtml(p, i) {
   const E = OPSQ[teamOf(p.s)][p.key],
     b = (v, t, c) => `<button ${c ? `class="${c}"` : ''} data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`,
@@ -8335,7 +8360,7 @@ function opsHtml(p, i) {
   const c = p.cur && g().ops.flat().find(x => x.id == p.cur);
   if (c) return `${h}<h4 class="ask">${esc(c.name)}: what does it do?</h4><div class="acts">${E.opts(p.s, c).map(([v, t]) => b(esc(v), esc(t))).join('')}</div>`;
   const L = (E.who === 'foe' ? foeOps(p.s) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o, p)));
-  return `${h}<h4 class="ask">Which operatives? ${p.max - p.did.length} left</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
+  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
 }
 /* the button was tapped; the question is already taken out of G.pend and comes back while something is left */
 function opsDo(p, v) {
@@ -9292,7 +9317,7 @@ const EQACT = {
     c: 1,
     eq: 'stun',
     own: ['aqgr', 'hsgr', 'xvli'],
-    per: { scwa: 'Adaptive Equipment' },
+    per: { scwa: 'Adaptive Equipment', krtr: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|stun',
     t: 'One enemy operative visible to and within 6" of it, and each other operative within 1" of that one (friendly ones too), takes a stun test: D6, on a 3+ its APL is 1 lower until the end of its next activation. On a 2+ if it is a valid target.',
@@ -9314,7 +9339,7 @@ const EQACT = {
     c: 1,
     eq: 'smoke',
     own: ['aqgr', 'hsgr', 'xvli'],
-    per: { scwa: 'Adaptive Equipment' },
+    per: { scwa: 'Adaptive Equipment', krtr: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|smoke',
     t: 'Place a Smoke Grenade marker within 6" of it, where it can see it. Smoke covers 1" around the marker and everything above it.',
@@ -10112,8 +10137,10 @@ function detoEnd(s) {
   if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === k)) plSet(s, k, { gone: 1 });
 }
 /* ---------- Haywire Mine: carried by one operative, goes off when another one comes near it. G.hwm[s] = 1: it has gone off ---------- */
-const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 } };
-/* D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
+const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 }, krde: { mk: 'krmm', n: 'Proximity Mine', h: 'krpm' } };
+/* another mine of this kind: { mk marker, n name, h its entry in HARM }. mineGone(p) in hit: its marker is removed.
+   D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
+const mineGone = p => plMap() && tmkDefs(p.s).some(M => M.k === HWM[hwMan(p.s).tpl].mk) && plSet(p.s, HWM[hwMan(p.s).tpl].mk, { gone: 1 });
 const hwMan = s => (s < 2 ? g().ops[s].find(o => HWM[o.tpl]) : null);
 /* 'c' carried, 'k' in the killzone, '' = gone */
 function hwState(s) {
@@ -10158,9 +10185,9 @@ const hwHtml = (a, o) =>
     ? [0, 1]
         .filter(s => hwState(s) === 'k' && o !== hwMan(s))
         .map(s => {
-          const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">Haywire Mine of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
+          const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">${esc(HWM[hwMan(s).tpl].n || 'Haywire Mine')} of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
             two = HWM[hwMan(s).tpl].st && wfOn(s);
-          return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${ib('kw|haywire', 'Haywire Mine explain')}</div>`;
+          return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${HWM[hwMan(s).tpl].n ? nib(HWM[hwMan(s).tpl].n, s) : ib('kw|haywire', 'Haywire Mine explain')}</div>`;
         })
         .join('')
     : '';
@@ -10201,7 +10228,7 @@ Object.entries({
     if (k !== 'hwm' || !a || hwState(s) !== 'k') return false;
     push();
     (g().hwm = g().hwm || [0, 0])[s] = 1;
-    harmAsk('hwm', s, null, { c: [a.s, a.id], fix: 1, st: +t.dataset.st || 0 });
+    harmAsk(HWM[hwMan(s).tpl].h || 'hwm', s, null, { c: [a.s, a.id], fix: 1, st: +t.dataset.st || 0 });
     return true;
   },
   /* what is carried when the battle begins */
@@ -10280,6 +10307,48 @@ Object.entries({
     return true;
   },
 }).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
+/* rules/shared-kits: Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one */
+/* ---------- conditions for the entries in rules (c = the attack, see rCtx) ---------- */
+/* the target is in cover / the weapon of the attacker has Blast or Torrent (no sweeping profile) / it is a weapon of the datacard, not of the equipment */
+function inCover(c) {
+  return (c.d.cond || {}).cover !== 'none';
+}
+function isBlast(c) {
+  const w = c.side ? c.xw : c.w;
+  return !!(w.r.blast || w.r.tor) && !/sweep/i.test(w.n || '');
+}
+function onCard(c) {
+  return !!c.o && ((tplOf(c.s, c.o) || {}).wp || []).some(x => x[0] === c.w.n);
+}
+/* it has performed an action with a move in this activation */
+const movedIn = a => ['rep', 'dash', 'fb', 'chg'].some(k => didAct(a, k));
+/* it charged in this activation / it fights (not retaliates) in its own activation after a Charge */
+const chgIn = c => !!c.a && !c.a.ca && didAct(c.a, 'chg');
+/* ---------- tokens ---------- */
+const tokGive = (o, k, v = 1) => (o.tok = Object.assign({}, o.tok, { [k]: v }));
+const tokOn = (o, k, t) => (tokGive(o, k), t);
+const hasTok = (o, k) => !!((o || {}).tok || {})[k];
+/* Adaptive Equipment: a grenade action that some operatives have together once per Turning Point: used, shown on the first of them */
+const eaTok = (s, o, tpl, k) => (o.tpl === tpl && g().ops[s].find(x => x.tpl === tpl && !x.inc) === o && onceTP(s, 'ea' + k) === g().tp ? 1 : 0);
+/* ---------- unique action: +1 APL for another operative, up to n times in one activation (vox); f = who can be selected ---------- */
+const commsUa = (n, f, name) => ({
+  again: n > 1,
+  why: a => (a.uaCn >= n ? `no more than ${n > 1 ? 'twice' : 'once'} in one activation` : ''),
+  to: (a, o) => ownOps(a.s).filter(x => x !== o && aplOf(a.s, x) < 3 && (!f || f(x, a, o))),
+  do: (a, o, x) => {
+    a.uaCn = (a.uaCn || 0) + 1;
+    aplUp(x, name || 'Battle Comms');
+    return `${x.name}: +1 APL`;
+  },
+});
+/* ---------- two Shoot actions in an activation without a move, both with weapons re. Hooks of the team ---------- */
+const twoShots = (is, re, n, t) => ({
+  twice: (a, o, k) => k === 'sht' && is(a.s, o) && isTeamOp(o) && !a.ca && !a.int && !movedIn(a) && wpIs(re, shot1(a, o) || ['']),
+  wpWhy: (a, o, x) => (is(a.s, o) && isTeamOp(o) && !a.ca && !a.int && shot1(a, o) && !wpIs(re, x) ? `${n}: only with ${t}` : ''),
+  actWhy: (a, o, k) => (/^(rep|dash|fb|chg)$/.test(k) && is(a.s, o) && isTeamOp(o) && !a.ca && a.acts.filter(x => x[0] === 'sht').length > 1 ? `${n}: no move after two Shoot actions` : ''),
+});
+/* ---------- the last action was x, so y is free now (Melta Mine: Place Marker, then a free Dash) ---------- */
+const freeAfter = (a, x, y) => !a.ca && !a.int && (a.acts[a.acts.length - 1] || [''])[0] === x && !a.acts.some((q, i) => q[0] === y && i > a.acts.length - 1);
 /* rules/placing: What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official
    conditions, heights of the terrain, places for ladders, a suggested place. Asking and placing: ui/placing, map/killzone3d */
 /* Fields of a thing, also for the team markers TMKT in rules/tokens (new marker = new entry, see EXTENDING.md):
@@ -20974,6 +21043,12 @@ function resolveShot(A, ds, P) {
     L.push(`${rName(1, 'hf1')}: one attack dice inflicts ${v} instead of ${inst[mx]} damage`);
     inst[mx] = v;
   }
+  /* the first Normal Dmg dice of at least this much inflicts 1 less */
+  const nx = rVal(1, 'l1') ? inst.findIndex((v, i) => i >= best.remC - noC && v > 0 && v >= rVal(1, 'l1')) : -1;
+  if (nx >= 0) {
+    L.push(rName(1, 'l1') + ': one normal success inflicts 1 less damage');
+    inst[nx]--;
+  }
   const l1i = inst.findIndex(v => v > 0);
   if (rVal(1, 'ls1') && l1i >= 0) {
     L.push(rName(1, 'ls1') + ': one success inflicts 1 less damage');
@@ -21267,7 +21342,7 @@ function strikeDm(F, s, t) {
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   /* Talismanic Trophies and similar rules: one normal success inflicts 1 less */
-  if (t.k === 'n' && dm > 0 && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
+  if (t.k === 'n' && dm > 0 && dm >= rVal(o, 'l1') && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
   if (dm > 0 && rVal(o, 'ls1') && first) return { dm: dm - 1, l1: rName(o, 'ls1') };
   return t.k === 'n' && dm > 0 && dOpt(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
 }
@@ -41642,6 +41717,227 @@ function fkRd(s) {
       },
     },
   ];
+}
+/* teams/kasrkin: Kasrkin: datacards, ploys, equipment; Skill at Arms, Tactical Command, Rapid Fire, Clearance Sweep marker, Seize the Initiative, Cover Retreat, Proximity Mine */
+/* the four skills: key, name, text */
+const KRSK = [
+  ['l', 'Light ’Em Up', 'Ranged weapons of your operatives have Severe.'],
+  ['s', 'Strike Fast', 'Your operatives move 1" further with the Reposition action.'],
+  ['i', 'Ice In Your Veins', 'In each attack against one of your operatives, the first attack dice that inflicts Normal Dmg of 3 or more inflicts 1 less.'],
+  ['c', 'For Cadia!', 'Melee weapons of your operatives have +1 Atk (max. 4). When one of them fights, its first strike inflicts 1 more damage.'],
+];
+OPTX.kasrkin = Object.fromEntries(KRSK.map(([, n, t]) => [n, ['Skill at Arms', t]]));
+/* weapons for two Shoot actions (Rapid Fire) */
+const KRRF = '^(bolt pistol|hot-shot lasgun|hot-shot laspistol)$';
+addTeam('kasrkin', {
+  brief: 1,
+  data: {
+    arch: ['Seek & Destroy', 'Security'],
+    about: 'Elite infantry of Cadia with strong hot-shot weapons. Each Turning Point they select a skill for the whole team, and they shoot twice if they stand still.',
+    size: 10,
+    sel: '1 Sergeant and 9 other operatives. Only Troopers can be taken more than once, Gunners up to four times, each with another weapon. No more than four Gunners and Sharpshooters together.',
+    grp: [[['krgu', 'krsh'], 4, 'No more than four Gunners and Sharpshooters together.']],
+    ops: [
+      {
+        k: 'krse', n: 'Kasrkin Sergeant', apl: 3, mv: 6, sv: 4, w: 9, base: 28, lead: 1, must: 1,
+        lo: [[['Bolt pistol'], ['Power weapon']], [['Hot-shot lasgun'], ['Gun butt']], [['Hot-shot laspistol'], ['Power weapon']], [['Plasma pistol'], ['Chainsword']]],
+        wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"'], ['Hot-shot lasgun', 'R', 4, 3, 3, 4, ''], ['Hot-shot laspistol', 'R', 4, 3, 3, 4, 'Range 8"'], ['Plasma pistol (standard)', 'R', 4, 3, 3, 5, 'Range 8", Piercing 1'], ['Plasma pistol (supercharge)', 'R', 4, 3, 4, 5, 'Range 8", Hot, Lethal 5+, Piercing 1'], ['Chainsword', 'M', 4, 3, 4, 5, ''], ['Gun butt', 'M', 3, 3, 2, 3, ''], ['Power weapon', 'M', 4, 3, 4, 6, 'Lethal 5+']],
+        ab: [
+          ['Tactical Command (0AP)', 'Select one of your operatives and one Skill at Arms that it does not have yet: it has that skill, too, until the next Ready step. Or, instead of this, remove your Clearance Sweep marker and place it again. Not within enemy control range.'],
+          ['Veteran Leadership', 'While it is in the killzone, you select two different skills with Skill at Arms instead of one.'],
+        ],
+      },
+      {
+        k: 'krmd', n: 'Kasrkin Combat Medic', apl: 2, mv: 6, sv: 4, w: 8, base: 28,
+        wp: [['Hot-shot lasgun', 'R', 4, 3, 3, 4, ''], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [
+          ['Medic!', 'Once per Turning Point, when another of your operatives visible to and within 3" of it would be incapacitated and neither of them is within enemy control range: it stays in play with 1 wound and performs a free Dash into the control range of the Medic. Both have −1 APL until the end of their next activation; if it was the active operative, its activation ends. Not if the Medic is a target of that attack, too.'],
+          ['Medikit (0AP)', 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within enemy control range.'],
+        ],
+      },
+      {
+        k: 'krde', n: 'Kasrkin Demo-Trooper', apl: 2, mv: 6, sv: 4, w: 8, base: 28,
+        wp: [['Hot-shot laspistol', 'R', 4, 3, 3, 4, 'Range 8"'], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [
+          ['Melta Mine', 'It carries your Melta Mine marker and can pick it up again. After it has placed it with Place Marker it can perform a free Dash. The marker cannot be placed within control range of an enemy operative.'],
+          ['Proximity Mine', 'The first time the marker is within control range of another operative, it is removed and that operative suffers 2D6+3 damage. If it is not incapacitated, its action ends.'],
+          ['Blast Padding', 'Shot at with Blast or Torrent (not with a sweeping profile): re-roll one defence dice. Devastating with a distance only affects it if it is the target.'],
+        ],
+      },
+      {
+        k: 'krgu', n: 'Kasrkin Gunner', apl: 2, mv: 6, sv: 4, w: 8, base: 28, slots: 4,
+        lo: [[['Flamer', 'Grenade launcher', 'Hot-shot volley gun', 'Meltagun', 'Plasma gun']]],
+        loMax: ['Flamer', 'Grenade launcher', 'Hot-shot volley gun', 'Meltagun', 'Plasma gun'].map(n => [[n], 1, `only one Gunner with the ${n.toLowerCase()}`]),
+        wp: [['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'], ['Grenade launcher (frag)', 'R', 4, 3, 2, 4, 'Blast 2"'], ['Grenade launcher (krak)', 'R', 4, 3, 4, 5, 'Piercing 1'], ['Hot-shot volley gun (focused)', 'R', 5, 3, 3, 4, 'Piercing Crits 1'], ['Hot-shot volley gun (sweeping)', 'R', 4, 3, 3, 4, 'Piercing Crits 1, Torrent 1"'], ['Meltagun', 'R', 4, 3, 6, 3, 'Range 6", Devastating 4, Piercing 2'], ['Plasma gun (standard)', 'R', 4, 3, 4, 6, 'Piercing 1'], ['Plasma gun (supercharge)', 'R', 4, 3, 5, 6, 'Hot, Lethal 5+, Piercing 1'], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+      },
+      {
+        k: 'krre', n: 'Kasrkin Recon-Trooper', apl: 2, mv: 6, sv: 4, w: 8, base: 28,
+        wp: [['Hot-shot lasgun', 'R', 4, 3, 3, 4, ''], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [
+          ['Reconnoitre Killzone', 'The Strategy Ploy Relocate costs 0CP if this operative is the one that you select for it.'],
+          ['Auspex Scan (1AP)', 'Until its next activation, or until it is incapacitated, enemy operatives within 8" of it are scanned: they cannot be obscured when your operatives shoot them. Not within enemy control range.'],
+        ],
+      },
+      {
+        k: 'krsh', n: 'Kasrkin Sharpshooter', apl: 2, mv: 6, sv: 4, w: 8, base: 28,
+        wp: [['Hot-shot marksman rifle (concealed)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy, Silent, Concealed Position'], ['Hot-shot marksman rifle (mobile)', 'R', 4, 3, 3, 4, ''], ['Hot-shot marksman rifle (stationary)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy'], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [
+          ['Camo Cloak', 'When it is shot at, Saturate is ignored. If it can retain cover saves, it retains one additional one, or one of them as a critical success. Not cumulative with improved cover saves from Vantage terrain.'],
+          ['Concealed Position', 'The concealed profile can only be used for its first Shoot action of the battle.'],
+        ],
+      },
+      {
+        k: 'krtr', n: 'Kasrkin Trooper', apl: 2, mv: 6, sv: 4, w: 8, base: 28, multi: 1,
+        wp: [['Hot-shot lasgun', 'R', 4, 3, 3, 4, ''], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [['Adaptive Equipment', 'Once per Turning Point one of your Troopers can perform the Smoke Grenade action, and one the Stun Grenade action. This does not count for the limits of the equipment.']],
+      },
+      {
+        k: 'krvo', n: 'Kasrkin Vox-Trooper', apl: 2, mv: 6, sv: 4, w: 8, base: 28,
+        wp: [['Hot-shot lasgun', 'R', 4, 3, 3, 4, ''], ['Gun butt', 'M', 3, 4, 2, 3, '']],
+        ab: [['Battle Comms (1AP)', 'One other of your operatives has +1 APL (no more than 3) until the end of its next activation. It can perform this action twice in one activation. Not within enemy control range.']],
+      },
+    ],
+    fac: [
+      ['Skill at Arms', `STRATEGIC GAMBIT. Select a skill that your operatives have until the next Ready step. ${KRSK.map(x => `${x[1]}: ${x[2]}`).join(' ')}`],
+      ['Rapid Fire', 'An operative that does not move in its activation can perform two Shoot actions (no Guard) in it, both with a bolt pistol, hot-shot lasgun or hot-shot laspistol.'],
+    ],
+    ploys: [
+      ['Elimination Pattern', 'S', 'Hot-shot weapons against an enemy that cannot retain cover saves or is scanned by the Recon-Trooper: Piercing Crits 1, the hot-shot volley gun Piercing 1.'],
+      ['Engage from Cover', 'S', 'When one of your operatives in cover is shot at, you can re-roll one defence dice.'],
+      ['Clearance Sweep', 'S', 'Place your Clearance Sweep marker. Shooting has Ceaseless while your operative and its target are both within 5" horizontally of it.'],
+      ['Relocate', 'S', 'One of your operatives more than 3" from enemy operatives, and each other one within 3" of it that is also more than 3" from them, performs a free Dash. Not in the first Turning Point.'],
+      ['Seize the Initiative', 'F', 'One of your operatives performs a free 1AP action in which it does not move.', 'At the start of the Firefight phase, if you do not have the initiative.'],
+      ['Neutralise Target', 'F', 'You can re-roll any of your attack dice.', 'After rolling attack dice for one of your operatives that shoots an enemy which cannot retain cover saves or is scanned by the Recon-Trooper.'],
+      ['Cover Retreat', 'F', 'Another of your operatives, visible to and within 6" of it and not within enemy control range, performs a free Shoot action before the Fall Back ends. Its order can change to Engage for it.', 'When one of your operatives performs Fall Back.'],
+      ['Give No Ground', 'F', 'Select a mission or objective marker. If the operatives of both players that contest it have a total APL of 2 each, you control it, until the end of the activation or the start of the next Turning Point.', 'In the activation of one of your operatives, or at the end of the Firefight phase.'],
+    ],
+    eq: [
+      ['Foregrip', 'Shooting an operative within 3": ranged weapons of the datacard have Accurate 1, except pistols.'],
+      ['Relics of Cadia', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have two or more fails: discard one of them and retain another as a normal success.', { tp: 1, seal: 1 }],
+      ['Long-Range Scope', 'Hot-shot weapons have Saturate against an operative more than 6" away.'],
+      ['Combat Daggers', 'Your operatives have a combat dagger: Atk 3, Hit 4+, Dmg 3/4.'],
+    ],
+    xw: { 'f:Combat Daggers': ['Combat dagger', 'M', 3, 4, 3, 4, '', {}] },
+  },
+  tokens: [
+    { k: 'medic', n: 'Medic!', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#ff7d72', on: 'own', op: ['krmd'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'krx', f: 'krX', n: 'Tactical Command', t: 'It has one more Skill at Arms than the others until the next Ready step.', sym: 'star', col: '#ffd34d', on: 'own', c: 'A', get: (s, o) => !!o.krX },
+    { k: 'krau', n: 'Auspex Scan', t: 'Until its next activation: enemy operatives within 8" of it are scanned and cannot be obscured.', sym: 'radio', col: '#7fd6c2', on: 'own', op: ['krre'], c: 'A', ab: 1, act: 1 },
+    { k: 'krsm', n: 'Smoke Grenade', t: 'Adaptive Equipment: used in this Turning Point.', sym: 'SM', col: '#b9c3cf', on: 'own', used: 1, c: 'A', get: (s, o) => eaTok(s, o, 'krtr', 'smoke') },
+    { k: 'krst', n: 'Stun Grenade', t: 'Adaptive Equipment: used in this Turning Point.', sym: 'ST', col: '#ffe27a', on: 'own', used: 1, c: 'A', get: (s, o) => eaTok(s, o, 'krtr', 'stun') },
+    eqTok('krrc', 'Relics of Cadia', 'RC', '#ffd9a0'),
+  ],
+  markers: [
+    { k: 'krmm', n: 'Melta Mine Marker', sh: 'Melta Mine', t: 'The Demo-Trooper carries it and can place it. The first other operative within control range of it suffers 2D6+3 damage, then it is removed.', sym: 'mine', col: '#ff9a4d', r: 1, pick: 1, by: 'krde', h: 'within control range of the Demo-Trooper, not within that of an enemy operative', info: 'ta|kasrkin|krde|1' },
+    { k: 'krcs', n: 'Clearance Sweep Marker', sh: 'Sweep', t: 'Your operatives within 5" horizontally of it have Ceaseless when they shoot a target that is also within 5" of it.', sym: 'aim', col: '#ffd34d', r: 5, ploy: 'Clearance Sweep', tp: 1, info: 'tp|kasrkin|Clearance Sweep' },
+  ],
+  PLOYX: { Relocate: { no1: 1 } },
+  MOM: {
+    'Seize the Initiative': { at: 'any', if: s => (g().init === s ? 'Not for the player with the initiative' : g().act || g().ops.flat().some(o => o.st === 'X') ? 'Only at the start of the Firefight phase' : '') },
+    'Neutralise Target': { at: 'atk', by: 'a', m: 's', bar: 1 },
+    'Cover Retreat': { at: 'act', if: a => (a.ca || a.int ? NOCA : (a.acts[a.acts.length - 1] || [])[0] === 'fb' ? '' : 'Right after a Fall Back action') },
+    'Give No Ground': { at: 'any', if: s => (g().step === 'endtp' || !g().act || (g().act.s === s && !g().act.ca) ? '' : 'In the activation of your own operative') },
+  },
+  RRPLOY: { 'Neutralise Target': ['krnt', 'kasrkin', m => m === 's'] },
+  LASTACT: {
+    'Seize the Initiative': { team: 'kasrkin', ploy: 1, live: 1, ord: 1, no: ['rep', 'dash', 'fb', 'chg'], t: () => 'a 1AP action in which it does not move.' },
+    'Cover Retreat': { team: 'kasrkin', ploy: 1, live: 1, ord: 1, only: ['sht'], no: [], t: () => 'one free Shoot action. You can change its order to Engage for it.' },
+  },
+  OPSQ: {
+    Relocate: { t: 'Which operatives perform a free Dash? The first one is more than 3" from enemy operatives, the others are within 3" of it and also more than 3" from them.', all: 1, do: (s, o) => (posMove(o), 'free Dash action') },
+    'Seize the Initiative': { t: 'Which operative performs a free 1AP action without moving?', max: 1, do: (s, o) => (tmFree(s, o, 'Seize the Initiative', {}), 'free action') },
+    'Cover Retreat': {
+      t: 'Which operative shoots? It is visible to and within 6" of the one that falls back, and not within enemy control range.',
+      max: 1,
+      if: (s, o) => !g().act || g().act.id != o.id,
+      do: (s, o) => (tmFree(s, o, 'Cover Retreat', {}), (g().act.cr = 0), 'free Shoot action'),
+    },
+    'Tactical Command': {
+      t: 'Which skill does it have in addition until the next Ready step?',
+      max: 1,
+      opts: (s, o) => KRSK.filter(x => !krHas(s, o, x[0])).map(x => [x[0], x[1]]).concat(ployOn(s, 'Clearance Sweep') ? [['m', 'Instead: place the Clearance Sweep marker again']] : []),
+      do: (s, o, p, v) => {
+        if (v === 'm') return mkNew(s, 'krcs'), 'the Clearance Sweep marker is placed again';
+        o.krX = v;
+        return krName(v);
+      },
+    },
+  },
+  UACT: { krse: [['krtc', 'Tactical Command']], krmd: [['krmk', 'Medikit']], krre: [['krau', 'Auspex Scan']], krvo: [['krbc', 'Battle Comms']] },
+  UAX: {
+    krtc: { to: a => ownOps(a.s), do: (a, o, x) => (opsAsk(a.s, 'Tactical Command', { cur: x.id }), x.name) },
+    krmk: UAX.mdk,
+    krau: { do: (a, o) => tokOn(o, 'krau', 'active until its next activation') },
+    krbc: commsUa(2),
+  },
+  MEDK: { krmd: { w: 1 } },
+  HARM: { krpm: { n: 'Proximity Mine', i: 'ta|kasrkin|krde|1', t: 'It suffers 2D6+3 damage. If it is not incapacitated, its action ends. The marker is removed.', who: 'all', d: 6, p: 3, dn: () => 2, no: 'Cancel', off: p => (g().hwm[p.s] = 0), hit: (p, s, o, r) => (mineGone(p), harmDo(p, s, o, r + 3)) } },
+  FREEFX: {
+    'Skill at Arms': { 'Light ’Em Up': [['s', 'a', { wr: { sev: 1 } }]], 'Ice In Your Veins': [['s', 'd', { l1: 3 }], ['f', 'ad', { l1: 3 }]], 'For Cadia!': [['f', 'a', { atk: 1, fs: 1 }], ['f', 'd', { atk: 1 }]] },
+    'Neutralise Target': [['s', 'a', { rr: ['krnt', 'any'] }]],
+    'Elimination Pattern': { 'Piercing Crits 1': [['s', 'a', { wr: { prcc: 1 } }]], 'volley gun: Piercing 1': [['s', 'a', { wr: { prc: 1 } }]] },
+  },
+  rules: [
+    { n: 'Skill at Arms', m: 's', r: 'a', if: c => krHas(c.s, c.o, 'l'), fx: { wr: { sev: 1 } } },
+    { n: 'Skill at Arms', m: 'sf', r: 'ad', if: c => krHas(c.s, c.o, 'i') && (!c.shoot || !!c.side), fx: { l1: 3 } },
+    { n: 'Skill at Arms', m: 'f', r: 'a', if: c => krHas(c.s, c.o, 'c'), fx: { atk: 1, max: 4, fs: 1 } },
+    { n: 'Skill at Arms', m: 'f', r: 'd', if: c => krHas(c.s, c.o, 'c'), fx: { atk: 1, max: 4 } },
+    { n: 'Elimination Pattern', m: 's', r: 'a', ploy: 1, wp: '^hot-shot', if: krOpen, fx: krPierce },
+    { n: 'Elimination Pattern', m: 's', r: 'a', ploy: 1, wp: '^hot-shot', if: c => !krOpen(c), ask: 'the target cannot retain cover saves, or is within 8" of the Recon-Trooper that scans', fx: krPierce },
+    { n: 'Engage from Cover', m: 's', r: 'd', ploy: 1, if: inCover, fx: { rr: ['kreg', 'one'] } },
+    { n: 'Clearance Sweep', m: 's', r: 'a', ploy: 1, ask: 'it and the target are both within 5" of the marker', fx: { wr: { cea: 1 } } },
+    { n: 'Auspex Scan', m: 's', r: 'a', if: c => ownOps(c.s).some(o => (o.tok || {}).krau), ask: 'the target is within 8" of the Recon-Trooper', fx: { noobs: 1 } },
+    { n: 'Blast Padding', m: 's', r: 'd', op: ['krde'], if: isBlast, fx: { rr: ['krbp', 'one'] } },
+    { n: 'Camo Cloak', m: 's', r: 'd', op: ['krsh'], fx: { nosat: 1, cov: 2 } },
+    { n: 'Foregrip', m: 's', r: 'a', eq: 1, if: c => !/pistol/i.test(c.w.n) && onCard(c), ask: 'the target is within 3"', fx: { wr: { acc: 1 } } },
+    { n: 'Long-Range Scope', m: 's', r: 'a', eq: 1, wp: '^hot-shot', ask: 'the target is more than 6" away', fx: { wr: { sat: 1 } } },
+  ],
+  gambits: [
+    {
+      k: 'krsk', n: 'Skill at Arms',
+      t: s => (opTpl(s, 'krse') ? 'Select two skills for your operatives until the next Ready step (Veteran Leadership).' : 'Select a skill for your operatives until the next Ready step.'),
+      did: s => krNow(s).map(krName).join(', '),
+      pick: s => (opTpl(s, 'krse') ? KRSK.flatMap((x, i) => KRSK.slice(i + 1).map(y => [x[0] + y[0], `${x[1]} + ${y[1]}`])) : KRSK.map(x => [x[0], x[1], '', `opt|kasrkin|${x[1]}`])),
+      do: (s, v) => {
+        (g().krS = g().krS || ['', ''])[s] = v;
+        return krNow(s).map(krName).join(', ');
+      },
+    },
+  ],
+  hints: [
+    { n: 'Strike Fast', if: (a, o) => krHas(a.s, o, 's') && !a.int, t: 'the Reposition action goes 1" further than its Move stat.' },
+    { n: 'Melta Mine', op: ['krde'], if: a => hwState(a.s) === 'c', t: 'Place Marker puts it down, not within enemy control range. Then it can perform a free Dash.' },
+    { n: 'Melta Mine', op: ['krde'], if: a => freeAfter(a, 'place', 'dash'), t: 'a free Dash is possible now.' },
+    { n: 'Rapid Fire', if: (a, o) => !a.ca && !a.int && o.order === 'E' && !movedIn(a), t: 'two Shoot actions are possible if it does not move: bolt pistol, hot-shot lasgun or hot-shot laspistol for both.' },
+  ],
+  hooks: {
+    ready: () => {
+      delete g().krS;
+      g().ops.flat().forEach(o => delete o.krX);
+    },
+    fx: (s, o) => (isKr(s) && isTeamOp(o) ? KRSK.filter(x => krHas(s, o, x[0])).map(x => ({ c: 'R', n: x[1], t: x[2], sh: '', k: `opt|kasrkin|${x[1]}` })) : []),
+    ...twoShots(s => isKr(s), KRRF, 'Rapid Fire', 'a bolt pistol, hot-shot lasgun or hot-shot laspistol'),
+    less: (a, o, k) => (k === 'dash' && o.tpl === 'krde' && freeAfter(a, 'place', 'dash') ? [0] : null),
+    ways: (s, x) => (isKr(s) && x.n === 'Relocate' && opTpl(s, 'krre') ? [{ k: 'krrl', n: 'Relocate: Recon-Trooper selected', c: 0 }] : []),
+    way: (s, x, w) => w.k === 'krrl',
+  },
+});
+/* ================= CODE ================= */
+/* G.krS[s] = keys of the skills of the kill team until the next Ready step;   o.krX = additional skill of one operative */
+const isKr = s => isT(s, 'kasrkin');
+function krNow(s) {
+  return [...(((g() || {}).krS || [])[s] || '')];
+}
+const krName = v => (KRSK.find(x => x[0] === v) || [0, ''])[1];
+function krHas(s, o, v) {
+  return isKr(s) && (krNow(s).includes(v) || (!!o && o.krX === v));
+}
+/* the tracker knows that the target cannot retain cover saves */
+function krOpen(c) {
+  return !inCover(c) || !!c.w.r.sat;
+}
+function krPierce(c) {
+  return { wr: /volley gun/i.test(c.w.n) ? { prc: 1 } : { prcc: 1 } };
 }
 /* core/boot: Start-up */
 /* ================= BOOT ================= */
