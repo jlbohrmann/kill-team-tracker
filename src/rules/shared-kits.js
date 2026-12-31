@@ -156,7 +156,7 @@ function lastStk(f, t) {
 /* the operative can use psychic weapons or actions (keyword PSYKER, taken from its datacard) */
 const isPsyk = (s, o) => {
   const t = o && !o.nem && !o.dc && tplOf(s, o);
-  return !!t && (t.wp || []).concat((t.ab || []).map(x => [0, 0, 0, 0, 0, 0, x[1]])).some(x => /PSYCHIC/.test(x[6] || ''));
+  return !!t && ((t.wp || []).some(x => /PSYCHIC/.test(x[6] || '')) || (t.ab || []).some(x => /PSYCHIC\./.test(x[1])));
 };
 const isPsyW = w => !!w && ((w.x || []).includes('PSYCHIC') || !!(w.r || {}).psy);
 /* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (x.any: always, x.m 's' or 'f': only this kind of attack): hooks react and click; also needs SWAP[n] */

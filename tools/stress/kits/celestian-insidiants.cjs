@@ -6,6 +6,7 @@ const AoD = 'angel-of-death',
   SD = 'Staff of declamation',
   XV = ['xv26-stealth-battlesuits', 'pathfinders', 'farstalker-kinband', 'vespid-stingwings', 'canoptek-circle', 'hierotek-circle'],
   IMP = [AoD, 'death-korps', 'kasrkin', 'deathwatch'];
+const { PSYKER } = require('../psyker.cjs');
 module.exports = ({ both }) => ({
   name: 'Celestian Insidiants',
   /* Inspiring: before a Charge, or by incapacitating an enemy operative with a Wounds stat of 6 or more */
@@ -13,6 +14,7 @@ module.exports = ({ both }) => ({
     if (!o.dead && x.foe.dead && x.it.op.w >= 6) o.tok.ciin = 1;
   },
   always: {
+    'Anti-PSYKER': x => (x.w.x || []).includes('Anti-PSYKER') && (x.att || x.fight) && PSYKER.test(x.foeOp || '') && { rules: { lethal: 5 } },
     Inspiration: x => (x.st || {}).ciin && (x.att || x.fight) && { rules: { severe: 1 } },
     'Weapons of the Witch Hunters': x => (x.def || x.fight) && { psyNull: 1 },
     Shield: x => x.op === 'ciab' && x.fight && /defensive/.test(x.w.n) && { blockTwo: 1 },

@@ -7,9 +7,11 @@ const AoD = 'angel-of-death',
 /* Absolution Through Destruction: a free Fight right after a Fight, not more than two in succession */
 const twin = (x, k) => x.op.k === 'nvpe' && k === 'fgt' && x.last === 'fgt' && x.done.filter(y => y === 'fgt').length === 1;
 
+const { PSYKER } = require('../psyker.cjs');
 module.exports = ({ both }) => ({
   name: 'Novitiates',
   always: {
+    'Anti-PSYKER': x => (x.w.x || []).includes('Anti-PSYKER') && (x.att || x.fight) && PSYKER.test(x.foeOp || '') && { dmg: 1, rules: { lethal: 5 } },
     Riposte: x => x.op === 'nvdu' && x.fight && x.w.n === 'Duelling blades' && { riposte: 1 },
     'Null Rod': x => x.op === 'nvco' && (x.def || x.fight) && { psyNull: 1 },
     'Zealous Rage': x => x.op === 'nvpe' && x.fight && !x.def && { rules: { ceaseless: 1 } },

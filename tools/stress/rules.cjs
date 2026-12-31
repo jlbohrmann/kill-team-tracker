@@ -277,7 +277,7 @@ function coverOf(def, c, r, noDice) {
     high = c.vantage > 0 && light; // the shooter is on Vantage terrain at least 2" higher: Light terrain gives no protection from being selected
   let valid = !(c.conceal && inCover && !seek && !high);
   if (has(def, 'hide') && c.conceal && inCover) valid = false;
-  if (has(def, 'unseen') && c.conceal && !c.near) valid = false;
+  if (has(def, 'unseen') && c.conceal && !c.near && !c.zone) valid = false;
   let n = 0,
     k = 0; // cover saves: normal, critical
   if (inCover && (!r.saturate || has(def, 'noSaturate'))) {
@@ -312,6 +312,8 @@ function shoot(s, q) {
   q = q || {};
   /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
   if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate|Skytorch)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }, (s.att.w.x || []).includes('Detonate') ? { conceal: 0 } : {}) }); // Detonate selects no target
+  /* Burn hits everybody in its zone: nobody is selected or in cover, but obscured counts */
+  if ((s.att.w.x || []).includes('Burn')) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', zone: 1 }) });
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
@@ -401,7 +403,7 @@ function shoot(s, q) {
     const i = hits.reduce((b, h, j) => (b < 0 || h[1] > hits[b][1] ? j : b), -1);
     if (i >= 0) hits[i] = [hits[i][0], has(def, 'anyLess') ? Math.max(0, hits[i][1] - 1) : hits[i][1] > 2 ? Math.max(2, Math.ceil(hits[i][1] / 2)) : hits[i][1]];
   }
-  const less = resistance(def, s.dice.resist, q);
+  const less = resistance(def, s.dice.resist);
   let dmg = hits.reduce((n, h) => n + less(h[1], h[0] === 'c'), 0) + (q.resistDev && r.devastating ? A.C * less(r.devastating) : A.dev);
   dmg += rolled.filter(rot).length;
   if (has(def, 'cap')) dmg = Math.min(dmg, pick(def, 'cap'));

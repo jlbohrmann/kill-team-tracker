@@ -342,7 +342,7 @@ addTeam('xv26-stealth-battlesuits', {
         log('The Ambush marker is removed');
       }
     },
-    hide: c => (!FRM && isXv(D().ds) && isTeamOp(dOp(1) || {}) && c.tord === 'C' && !c.near2 && !dOpt(1).xv3 && !atkFar() && !areaOn() ? ['Stealth Fields', 'With a Conceal order it is not visible to enemy operatives more than 3" away'] : null),
+    hide: c => (!FRM && isXv(D().ds) && isTeamOp(dOp(1) || {}) && c.tord === 'C' && !c.near2 && !dOpt(1).xv3 && !atkFar() && !areaOn() && !(D().aw.x || []).includes('Burn') ? ['Stealth Fields', 'With a Conceal order it is not visible to enemy operatives more than 3" away'] : null),
     cost: (a, k) => (k === 'xvsj' ? [actOp() && actOp().order === 'C' ? 2 : 1] : null),
     less: (a, o, k, c) => (isXv(a.s) && isTeamOp(o) && k === 'fb' && o.order === 'C' ? [Math.max(0, c - 1)] : null),
     noApl: (a, o) => !!a && isXv(a.s) && !!a.xvB && a.id == o.id,
