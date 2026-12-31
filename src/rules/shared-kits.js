@@ -142,3 +142,52 @@ function opNew(s, k, x) {
 const smallHide = (is, f, n) => c => (!FRM && dOp(1) && is(D().ds) && isTeamOp(dOp(1)) && f(dOp(1)) && c.tord === 'C' && c.cover !== 'none' && !c.near2 && !atkFar() && !areaOn() ? [n, 'With a Conceal order and in cover it is never a valid target (except within 2")'] : null);
 /* the shot going on is made with Blast or Torrent: no other operative can become the target */
 const isBlastNow = () => D().mode === 'shoot' && !!(rl(D().aw, 'blast') || rl(D().aw, 'tor'));
+/* reason against a ploy with which side v strikes once more before it is removed: '' = this strike incapacitates its operative (f(o) is true) and it has successes left */
+function lastStk(f, t) {
+  const F = (D().res || {}).f,
+    v = F ? 1 - F.turn : 0,
+    x = F && F.tok[F.turn][F.pick];
+  if (!x || (f && !f(dOp(v)))) return t || 'Only for one of your operatives';
+  return strikeDm(F, F.turn, x).dm >= [+D().aW, +D().dW][v] - F.dmg[v] && F.tok[v].some(y => !y.u) ? '' : 'Only when it is incapacitated and has unresolved successes';
+}
+/* the operative can use psychic weapons or actions (keyword PSYKER, taken from its datacard) */
+const isPsyk = (s, o) => {
+  const t = o && !o.nem && !o.dc && tplOf(s, o);
+  return !!t && (t.wp || []).concat((t.ab || []).map(x => [0, 0, 0, 0, 0, 0, x[1]])).some(x => /PSYCHIC/.test(x[6] || ''));
+};
+const isPsyW = w => !!w && ((w.x || []).includes('PSYCHIC') || !!(w.r || {}).psy);
+/* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (Holy Defender): hooks react and click; also needs SWAP[n] */
+const guardSwap = (is, tpl, n, k, t) => ({
+  react: a => {
+    const s = D().ds;
+    return a.st === 'target' && !a.swap && is(s) && dOp(1) && isTeamOp(dOp(1)) && dOp(1).tpl !== tpl && opTpl(s, tpl) && onceTP(s, k) !== g().tp && !isBlastNow()
+      ? [{ s, n, h: `<h3>${esc(pname(s))}: use ${esc(n)}?${nib(n, s)}</h3><p class="sm">${esc(t)}</p><div class="row"><button class="pri" data-a="f:${k}" data-s="${s}">Use ${esc(n)}</button></div>` }]
+      : [];
+  },
+  click: (x, b) => {
+    const s = +b.dataset.s;
+    if (x !== k || !atkNow() || !is(s)) return false;
+    push();
+    onceDo(s, k);
+    Object.assign(atkNow(), { sw: n, st: 'swap' });
+    return true;
+  },
+});
+/* several sets of hooks as one: react and other lists add up, otherwise the first answer counts */
+const kits = (...L) =>
+  L.reduce((R, H) => {
+    Object.entries(H).forEach(([k, f]) => {
+      const e = R[k];
+      R[k] = !e ? f : (...a) => {
+        const x = e(...a);
+        if (Array.isArray(x) && k === 'react') return x.concat(f(...a) || []);
+        return x || f(...a);
+      };
+    });
+    return R;
+  }, {});
+/* the success that is resolved now is a critical one */
+const critNow = () => {
+  const F = (D().res || {}).f;
+  return !!F && F.pick != null && F.tok[F.turn][F.pick].k === 'c';
+};

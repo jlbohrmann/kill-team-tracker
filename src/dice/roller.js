@@ -485,6 +485,19 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
+  /* Saintly Relics: a D6 (or more) for each dice, a 6 ignores its damage, no more than one */
+  const g6 = rVal(1, 'ign6');
+  let ig6 = 0;
+  if (g6) {
+    const dd = (d.res && d.res.dr) || [];
+    inst = inst.map((v, i) => {
+      if (ig6 || !v || !dd.slice(8 + i * g6, 8 + (i + 1) * g6).includes(6)) return v;
+      ig6 = 1;
+      L.push(`${rName(1, 'ign6')}: a 6, the ${v} damage of one attack dice is ignored`);
+      return 0;
+    });
+    if (!ig6 && inst.some(Boolean)) L.push(`${rName(1, 'ign6')}: no 6, no effect`);
+  }
   /* All Is Dust, Arcane Robes, Shield Flare: one dice inflicts 1 damage, Normal instead of Critical Dmg, or nothing */
   const ct = rCut(1),
     cn = best.remC - noC,
@@ -528,7 +541,7 @@ function resolveShot(A, ds, P) {
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift(`${c5 === 'Hardy' ? 'Hardy (Chapter Tactic)' : c5}: critical save on 5+`);
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : rName(1, 'sv') || 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
+  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, ig6, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -1112,6 +1125,16 @@ function onDiceClick(a, t) {
         const r = d6();
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
+      }
+      const g6 = dm > 0 && !(F.ig6 || [])[o] ? rVal(o, 'ign6') : 0;
+      if (g6) {
+        const l = [...Array(g6)].map(() => d6()),
+          ok = l.includes(6);
+        rem.push(`${rName(o, 'ign6')}: D6 ${l.join(', ')}, ${ok ? 'the damage is ignored' : 'no effect'}.`);
+        if (ok) {
+          dm = 0;
+          (F.ig6 = F.ig6 || [0, 0])[o] = 1;
+        }
       }
       /* All Is Dust, Arcane Robes (F.ct = used for this strike) */
       const ct = F.ct || (FRM && !(F.ctu || [])[o] && rCut(o));
