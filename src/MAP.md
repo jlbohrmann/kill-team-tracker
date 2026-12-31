@@ -20,7 +20,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/teams.js | 66 | The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser |
 | data/packs.js | 160 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
-| core/state.js | 100 | State S, save/load, undo history, helpers |
+| core/state.js | 101 | State S, save/load, undo history, helpers |
 | core/history.js | 160 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 366 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 238 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
@@ -47,7 +47,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 80 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 242 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
-| rules/equipment-info.js | 258 | Long equipment explanations |
+| rules/equipment-info.js | 259 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 60 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
@@ -74,14 +74,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 846 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/side-panels.js | 307 | Operatives, scoring, ploys and rules tabs; objective marker states |
+| ui/ops-free.js | 60 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup |
+| ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/marker-claims.js | 300 | Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point |
 | ui/loadouts.js | 170 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
-| ui/setup.js | 213 | Setup screen and master render |
-| core/events.js | 698 | Click and input handling |
+| ui/setup.js | 214 | Setup screen and master render |
+| core/events.js | 705 | Click and input handling |
 | dice/roller.js | 1344 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |

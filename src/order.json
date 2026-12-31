@@ -68,6 +68,7 @@
     "nemesis/events",
     "tutorial/chapters",
     "tutorial/pack-chapters",
+    "ui/ops-free",
     "ui/side-panels",
     "ui/marker-claims",
     "ui/loadouts",

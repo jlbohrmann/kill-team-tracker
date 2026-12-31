@@ -173,6 +173,7 @@ document.addEventListener('click', e => {
 });
 /* ================= MASTER RENDER ================= */
 function render() {
+  if (OFM) return void (OFDRAW = true); // ofRun draws
   renderTop();
   renderScore();
   ssScoreApply();

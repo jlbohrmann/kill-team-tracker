@@ -57,6 +57,7 @@ function cfgNext() {
   Object.assign(S.cfg, { crit: '', npo: [], p: [defP(0), defP(1)] });
 }
 function save() {
+  if (OFM) return; // ofRun saves
   ls.set(SK, S);
 }
 function favTap(k) {
@@ -67,7 +68,7 @@ function saveLib(i) {
   const p = S.cfg.p[i];
   if (!p.team || p.team === 'custom') return;
   LIB[p.team] = { roster: p.roster, ploys: p.ploys, free0: p.free0 };
-  ls.set(LK, LIB);
+  if (!OFM) ls.set(LK, LIB);
 }
 
 const $ = i => document.getElementById(i);
