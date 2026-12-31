@@ -535,13 +535,14 @@ function flowRender() {
   diceSeen();
 }
 /* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
-function usePloy(s, id, wid) {
+function usePloy(s, id, wid, go) {
   const G = g(),
     pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id),
     w = wid ? ployWays(s, pl).find(x => wayId(x) === wid) : null;
   if (!pl || (wid && !w) || ployWhy(s, pl, w) || (id !== 'cr' && G.used[s][id])) return;
   const fr = w ? '' : freeP(s, pl),
     cost = w ? w.c : fr ? 0 : +pl.c || 0;
+  if (cost && !go && id !== 'cr' && tmPloyAsk(s, pl, cost, wid)) return;
   G.cp[s] -= cost;
   if (fr === 'sc') G.freeP[s] = false;
   G.used[s][id] = (G.used[s][id] || 0) + 1;

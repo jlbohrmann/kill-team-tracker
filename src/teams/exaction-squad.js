@@ -204,7 +204,7 @@ addTeam('exaction-squad', {
     { n: 'Execution Order', if: a => !!a.amb && !a.amb.ok, t: a => `it has to shoot or fight ${opAt(a.amb.s, a.amb.id).name} first. If that is not possible, end the activation: it does not count.` },
   ],
   hooks: {
-    noApl: (a, o) => isEx(a.s) && isTeamOp(o) && (o.tpl === 'exca' || eqHas(a.s, 'Reinforced Mirror-Visor')),
+    noApl: (a, o) => isTeamOp(o) && (o.tpl === 'exca' || (isEx(a.s) && eqHas(a.s, 'Reinforced Mirror-Visor'))),
     shtCr: (a, o) => o.tpl === 'exvi' && !didAct(a, 'chg'),
     injIgn: (s, o) => (o.tpl === 'exca' ? 'Engendered Focus' : ''),
     mvUp: (s, o) => (hasTok(o, 'exps') && o.tpl === 'exdo' ? 2 : 0),

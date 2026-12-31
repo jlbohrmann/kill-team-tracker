@@ -130,7 +130,7 @@ addTeam('celestian-insidiants', {
     { n: 'Null Field', key: 'cinf', m: 's', r: 'd', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
     { n: 'Null Field', key: 'cinf', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), self: ['cice'], ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
     { n: 'Zealous Ultimatum', m: 'f', r: 'ad', op: ['cimo'], wp: 'broadsword', if: c => c.o.ciP || (ciZ(c.s)[1] === 'a' && ciZ(c.s)[0] === (c.x || {}).id), fx: { atk: 1, max: 5 } },
-    { n: 'Zealous Ultimatum', m: 'f', r: 'ad', if: c => ciZ(c.s)[1] === 'd' && ciZ(c.s)[0] === (c.x || {}).id, fx: { fatk: 1 } },
+    { n: 'Zealous Ultimatum', m: 'f', r: 'ad', if: c => ciZ(c.s)[1] === 'd' && ciZ(c.s)[0] === (c.x || {}).id, fx: { fatk: -1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['cimo'], fx: { bs: 1 } },
     { n: 'Inspired Strikes', m: 's', r: 'a', op: ['ciwa'], if: c => ciI(c.o) && onCard(c), fx: { dmg: [0, 1] } },
     { n: 'Inspired Strikes', m: 'f', r: 'ad', op: ['ciwa'], if: c => ciI(c.o) && onCard(c), fx: { dmg: [0, 1] } },

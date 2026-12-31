@@ -63,10 +63,10 @@ function tdRoster(i) {
     cap = nCap(i),
     nm = nem() && nemOn(i);
   const info =
-    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+    `Selected: <b style="color:${n === (cap || tdSize(i)) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || tdSize(i)}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
   return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
-   .filter(o => !o.noSel || p.roster.some(r => r.tpl === o.k))
+   .filter(o => (!o.noSel && (!td.show || td.show(o, i))) || p.roster.some(r => r.tpl === o.k))
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;

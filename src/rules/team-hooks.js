@@ -46,6 +46,8 @@ const tmGambit = s => hookS('gambit', s);
 const tmRun = (k, ...a) => (TMH[k] || []).forEach(f => f(...a));
 const tmAsk = (a, o) => hook1('ask', a, o);
 const tmActWhy = (a, o, k) => hook1('actWhy', a, o, k);
+/* a rule of the opponent can stop this ploy (hook ployAsk = true: it has asked its question and uses the ploy afterwards, if it is not stopped) */
+const tmPloyAsk = (s, x, cost, wid) => hook1('ployAsk', s, x, cost, wid);
 /* AP of an action after the rules of its team */
 const tmCost = (a, o, k, c) => (TMH.less || []).reduce((n, f) => (f(a, o, k, n) || [n])[0], c);
 /* a rule of the team that re-rolls the own dice of the initiative roll-off, once per battle and before any initiative card. G.hs[s] = used */

@@ -130,6 +130,7 @@
     "teams/exaction-squad",
     "teams/blooded",
     "teams/imperial-navy-breacher",
+    "teams/inquisitorial-agent",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

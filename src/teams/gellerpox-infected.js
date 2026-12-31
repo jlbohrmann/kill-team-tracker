@@ -117,7 +117,7 @@ addTeam('gellerpox-infected', {
   },
   FREEFX: { Engineered: Object.fromEntries(Object.entries(GXEN).map(([k, x]) => [k, [['f', 'ad', x[0]]]])) },
   rules: [
-    { n: 'Barrelwarp', m: 's', r: 'd', if: c => gxHas(c, 'Barrelwarp'), ask: 'the enemy operative is within 2" of one of your operatives, 3" of a Glitchling', fx: { fatk: 1 } },
+    { n: 'Barrelwarp', m: 's', r: 'd', if: c => gxHas(c, 'Barrelwarp'), ask: 'the enemy operative is within 2" of one of your operatives, 3" of a Glitchling', fx: { fatk: -1 } },
     { n: 'Screaming Rustspikes', m: 'f', r: 'ad', if: c => gxHas(c, 'Screaming Rustspikes'), self: GXHU.concat('gxgl', 'gxmu'), ask: 'the enemy operative is within control range of another operative (no Mutoid Vermin) of yours', fx: { cut1: 1 } },
     { n: 'Spread the Glorious Gifts', m: 'f', r: 'ad', if: c => !!(g().gxS || [])[c.s] && gxHas(c, 'Screaming Rustspikes'), ask: 'the marker with the Techno-curse token is within control range of the enemy operative', fx: { cut1: 1 } },
     { n: 'Engineered', m: 'f', r: 'ad', op: ['gxvu'], if: c => !!GXEN[opX(c.o, 'e1')], fx: c => GXEN[opX(c.o, 'e1')][0] },

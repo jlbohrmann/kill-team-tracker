@@ -415,7 +415,7 @@ function resolveShot(A, ds, P) {
   const sv = abSv();
   const rot = ds.filter(x => cursed('d', x)).length,
     k = ds.map(x => (cursed('d', x) ? 'f' : clsSave(x.v, sv, c5))),
-    tr = dFx('trans') ? k.indexOf('n') : -1,
+    tr = dFx('trans') || rVal(1, 'd2c') ? k.indexOf('n') : -1,
     ind = indomOn() && sealFits(k.filter(x => x === 'f').length, rot) ? 1 : 0;
   if (tr >= 0) k[tr] = 'c';
   /* Fickle Fates: with a critical save one fail becomes a normal one */
@@ -423,7 +423,8 @@ function resolveShot(A, ds, P) {
   /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
   const w1 = rVal(1, 'f1n') && k.filter(x => x !== 'f').length < 2 && k.filter(x => x === 'f').length - ind > rot ? 1 : 0;
   /* one result of 3 counts as a normal save */
-  const n3 = rVal(1, 'n3') && ds.some((x, i) => x.v === 3 && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
+  const n3v = rVal(1, 'n3'),
+    n3 = n3v && ds.some((x, i) => (n3v === 'any' || x.v === (n3v > 1 ? n3v : 3)) && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
   let CS = k.filter(x => x === 'c').length + P.cc,
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored,
@@ -451,9 +452,9 @@ function resolveShot(A, ds, P) {
   best.remC -= out[0];
   best.remN -= out[1];
   const L = [];
-  if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : 'Transhuman Physiology') + ': one normal save counts as critical');
+  if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : dFx('trans') ? 'Transhuman Physiology' : rName(1, 'd2c')) + ': one normal save counts as critical');
   if (w1) L.push(rName(1, 'f1n') + ': one fail counts as a normal save');
-  if (n3) L.push(rName(1, 'n3') + ': one result of 3 counts as a normal save');
+  if (n3) L.push(rName(1, 'n3') + `: ${n3v === 'any' ? 'one fail' : 'one result of ' + (n3v > 1 ? n3v : 3)} counts as a normal save`);
   if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');

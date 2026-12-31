@@ -211,20 +211,19 @@ addTeam('imperial-navy-breacher', {
       return a.nbso && /^(door|breach)$/.test(k) ? [Math.max(0, c - 1)] : null;
     },
     did: (a, o, k) => {
+      if (k === 'chg' && o.tpl === 'nbax') tokGive(o, 'nbem');
       if (!isNb(a.s) || !isTeamOp(o)) return;
       if (/^(sht|fgt)$/.test(k)) tpAdd(a.s, 'nbsf');
-      if (k === 'chg' && o.tpl === 'nbax') tokGive(o, 'nbem');
       if (a.nbso && /^(door|breach)$/.test(k)) {
         onceDo(a.s, 'nbso');
         a.nbso = 0;
       }
     },
     actWhy: (a, o, k) => {
-      if (!isNb(a.s)) return '';
       if (o.tpl === 'nbca') return !/^(chg|dash|fb|rep|ua:nbsp)$/.test(k) ? 'Machine: it cannot perform this action' : a.cr === 1 ? 'Machine: no action within enemy control range' : '';
       return o.tpl === 'nbgh' && !/^(chg|dash|fb|rep|ua:nbbo)$/.test(k) ? 'Machine: it cannot perform this action' : '';
     },
-    pickWhy: (s, o) => (isNb(s) && o.tpl === 'nbca' && !opTpl(s, 'nbsu') ? 'Machine: no Surveyor in the killzone' : ''),
+    pickWhy: (s, o) => (o.tpl === 'nbca' && !opTpl(s, 'nbsu') ? 'Machine: no Surveyor in the killzone' : ''),
     only: a => (a && a.atk && a.atk.k === 'sht' && nbDet() && opTpl(a.s, 'nbgh') && !(a.atk.hit || []).length ? [a.s, opTpl(a.s, 'nbgh').id] : null),
     wpWhy: (a, o, x) => (/^Gheistskull detonator/.test(x[0]) && !opTpl(a.s, 'nbgh') ? 'no Gheistskull in the killzone' : ''),
     d3: d3Hook({

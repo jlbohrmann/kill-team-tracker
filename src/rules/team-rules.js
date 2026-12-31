@@ -7,7 +7,7 @@
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
              noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
-             n2c so many normal successes become critical ones, f2s one fail becomes a normal success (2, 3 = only with so many fails, a second one is discarded), ign6 so many D6 for each dice with damage: a 6 ignores it, once per attack, f2c with three successes a fail is discarded and a normal success becomes critical, no3 the enemy cannot retain results of 3, n3 one save of 3 counts, fwr { weapon rule: value } for the weapon of the enemy, nosho Shock has no effect on it, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
+             n2c so many normal successes become critical ones, f2s one fail becomes a normal success (2, 3 = only with so many fails, a second one is discarded), ign6 so many D6 for each dice with damage: a 6 ignores it, once per attack, f2c with three successes a fail is discarded and a normal success becomes critical, no3 the enemy cannot retain results of 3, n3 one save of 3 counts (4: one of 4, 'any': one fail), d2c one normal save becomes critical, fwr { weapon rule: value } for the weapon of the enemy, nosho Shock has no effect on it, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
              f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage (value: only from this Normal Dmg), nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once ('c' = after its first critical strike), agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light; noblk it cannot block in a fight, hol the attacker discards one success (not cumulative with obscured), noobd no success is discarded for an obscured target, cut1 each fail of the enemy inflicts 1 damage on the enemy in a fight, hdy critical successes of the enemy inflict Normal Dmg }, t text instead of the automatic one }
@@ -43,7 +43,7 @@ const rFpKey = (side, n) => `p:${side}:${n}`;
 function rFits(e, c) {
   const G = g();
   if (!e.m.includes(c.shoot ? 's' : 'f') || !e.r.includes(c.side ? 'd' : 'a')) return false;
-  if (e.op && !(c.o && e.op.includes(c.o.tpl))) return false;
+  if (e.op && !(c.o && e.op.includes(c.o.tpl) && c.o.chas !== e.n)) return false;
   if (e.ploy && !ployOn(c.s, e.n)) return false;
   if (e.eq && !eqHas(c.s, e.n)) return false;
   if (e.act && !c.side && caNow()) return false;
@@ -102,7 +102,8 @@ function rNotes(side, o, w) {
     if (f.f2s) by.push(f.f2s > 1 ? `With ${f.f2s === 2 ? 'two' : 'three'} or more fails, one is discarded and another one becomes a normal success` : 'One fail becomes a normal success');
     if (f.fwr) by.push('The weapon of the enemy has ' + Object.entries(f.fwr).map(([k, v]) => rname(k, v)).join(' and '));
     if (f.no3) by.push('Results of 3 are fails for the enemy');
-    if (f.n3) by.push('One defence dice with a 3 is a normal success');
+    if (f.n3) by.push(f.n3 === 'any' ? 'One failed save becomes a normal success' : `One defence dice with a ${f.n3 > 1 ? f.n3 : 3} is a normal success`);
+    if (f.d2c) by.push('One normal save becomes critical');
     if (f.f2c) by.push('With three or more successes, one fail is discarded and a normal success becomes critical');
     if (f.ign6) by.push(`${f.ign6 > 1 ? f.ign6 + ' D6' : 'A D6'} for each attack dice that inflicts damage: a 6 ignores the damage of one`);
     if (f.nosho) by.push('Not affected by Shock');
@@ -265,7 +266,7 @@ function rGambit(s) {
     .join('');
 }
 /* ---------- buttons and reminders in an activation ---------- */
-const btnOk = (e, s, a, o) => (e.foe || !e.op || e.op.includes(o.tpl)) && !usedUp(e, s, a, o) && (!e.if || e.if(a, o, s));
+const btnOk = (e, s, a, o) => (e.foe || !e.op || (e.op.includes(o.tpl) && o.chas !== e.n)) && !usedUp(e, s, a, o) && (!e.if || e.if(a, o, s));
 function btnHtml(e, s, a, o) {
   if (rqOn(e.k, s)) return rqHtml(e, s, 'abt', rqOn(e.k, s));
   const P = e.pick ? e.pick(a, o, s) : null,

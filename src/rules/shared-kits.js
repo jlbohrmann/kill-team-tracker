@@ -191,3 +191,21 @@ const critNow = () => {
   const F = (D().res || {}).f;
   return !!F && F.pick != null && F.tok[F.turn][F.pick].k === 'c';
 };
+/* Pistol Barrage: a unique action that gives two free Shoot actions, one with each of two weapons (A, B: regular expressions, t their names). Hooks, and the entry in UAX */
+const barrage = (tpl, A, B, t) => {
+  const on = a => ownAct(a) && a.barr,
+    n = a => a.acts.filter(x => x[0] === 'sht').length;
+  return {
+    ua: { why: (a, o) => (o.order === 'C' ? 'not with a Conceal order' : n(a) ? 'not after a Shoot action' : ''), do: a => ((a.barr = 1), `two free Shoot actions: ${t}`) },
+    hooks: {
+      less: (a, o, k) => (k === 'sht' && o.tpl === tpl && on(a) && n(a) < 2 ? [0] : null),
+      twice: (a, o, k) => k === 'sht' && o.tpl === tpl && on(a) && n(a) < 2,
+      actWhy: (a, o, k) => (k === 'sht' && o.tpl === tpl && on(a) && n(a) > 1 ? 'both Shoot actions are used' : ''),
+      wpWhy: (a, o, x) => {
+        if (o.tpl !== tpl || !on(a)) return '';
+        const w = (a.acts.find(y => y[0] === 'sht') || [])[6];
+        return (!w || w === x[0] ? new RegExp(`${A}|${B}`, 'i') : new RegExp(new RegExp(A, 'i').test(w) ? B : A, 'i')).test(x[0]) ? '' : `only ${t}, one action with each`;
+      },
+    },
+  };
+};
