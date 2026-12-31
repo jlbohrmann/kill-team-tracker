@@ -62,27 +62,13 @@ function abActHtml(a, o) {
     h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
   return h;
 }
-/* abilities of enemy operatives that act on the active one, whoever it is: also NPOs and Nemeses */
-function foeActHtml(a, o) {
-  return foeSides(a.s, a.ctrl)
-    .filter(s => isT(s, 'sanctifiers'))
-    .map(s => {
-      const has = k => alive(s).find(x => x.tpl === k),
-        cf = has('conf');
-      return (
-        (cf && !tokUsed(cf, 'decl') ? `<div class="row nwr" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button>${nib('Commanding Declamation', s)}</div>` : '') +
-        (has('drill') && !o.nem && frApl(a, o) > o.apl ? '<p class="hint"><b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.</p>' : '')
-      );
-    })
-    .join('');
-}
 function abOptHtml(w) {
   const d = D(),
     shoot = d.mode === 'shoot',
     o = dOp(w),
     s = w ? d.ds : d.as,
     O = dOpt(w);
-  if (noFac(w) || (!o && !isT(s, 'sanctifiers'))) return '';
+  if (noFac(w)) return '';
   const it = [];
   /* the guided attack asks for it when the damage is known (ABRX in ui/activation) */
   if (o && IHN[o.tpl] && !o.ihU && !atkNow())
@@ -90,27 +76,14 @@ function abOptHtml(w) {
       'ih',
       IHN[o.tpl] + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
     ]);
-  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
-  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
-  if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
-    it.push(['cvf', `Conversion Field: shooter more than 6" away${o && o.tpl === 'salv' ? '' : ', target within 6" of the Salvationist'} (Save improved by 1)`]);
-  if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
-    it.push(['sch', 'Within 6" of the Drill Abbot: ignore injury']);
+  it.push(...hookL('box', w, o, s));
   let h = it.length
     ? `<div class="row" style="margin-top:6px">${it.map(([k, l]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>`
     : '';
   const n = [];
-  if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
-  if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
   if (o && MIRK[o.tpl] && !o.mir) n.push(`<b>${MIRK[o.tpl][0]}:</b> the first time it would be incapacitated it stays with 1 wound.`);
-  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
-  if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
-  if (o && o.tpl === 'cher' && w && shoot && !atkFar())
-    n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
-  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
+  if (o) n.push(...hookL('boxSay', w, o, s));
   if (o && o.tpl === 'dkbr' && !shoot) n.push('<b>Bruiser:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
-  if (o && o.tpl === 'pers' && !shoot)
-    n.push('<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   return h;
 }

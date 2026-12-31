@@ -30,6 +30,17 @@ let S = defS(),
   LIB = {},
   /* favourite kill teams (keys), on this device: they stay with "New game" */
   FAVS = [];
+/* the device does not take the game (storage full or blocked): a message that stays until it works again or is closed */
+let NOSAVE = false;
+function noSave(bad) {
+  if (bad === NOSAVE) return;
+  NOSAVE = bad;
+  const el = $('nosave');
+  el.hidden = !bad;
+  el.innerHTML = bad
+    ? `<span><b>The game is not being saved.</b> The storage of this device is full or blocked. Keep this page open${$('x-file') ? ' and save a backup in the Menu' : ''}.</span><button data-a="nosave" aria-label="Close the message">OK</button>`
+    : '';
+}
 const ls = {
   get(k) {
     try {
@@ -41,7 +52,10 @@ const ls = {
   set(k, v) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
-    } catch (e) {}
+      noSave(false);
+    } catch (e) {
+      noSave(true);
+    }
   },
 };
 /* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */

@@ -2,7 +2,7 @@
 /* ================= RENDER: STEP ================= */
 function ck(items) {
   const G = g();
-  return `<ol class="ck">${items.map((t, i) => t && `<li data-a="ck" data-i="${i}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
+  return `<ol class="ck" role="group" aria-label="Checklist">${items.map((t, i) => t && `<li data-a="ck" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${!!G.ck[i]}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
 }
 function sideBtns(act, cur, label) {
   return `<div class="seg" role="group">${[0, 1].map(s => `<button data-a="${act}" data-s="${s}" class="${cur === s ? 'on' : ''}">${esc(pname(s))}</button>`).join('')}</div>`;

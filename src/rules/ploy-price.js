@@ -24,30 +24,9 @@ const ployC = (s, x) => (freeP(s, x) ? 0 : +x.c || 0) + ployUp(s, x);
 /* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
    {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
 function ployWays(s, x) {
-  const G = g(),
-    a = G && G.act,
-    L = [];
-  if (!G || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
-  const has = k => alive(s).some(o => o.tpl === k),
-    own = !!a && a.s === s;
-  if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });
-  L.push(...hookL('ways', s, x));
-  if (!isT(s, 'angel-of-death')) return L;
-  const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
-  if (x.n === 'Combat Doctrine') {
-    /* Doctrine Warfare: each of these doctrines once per battle for 0CP */
-    const free = [...new Set((has('asg') ? ['Assault', 'Tactical'] : []).concat(has('isg') ? ['Devastator', 'Tactical'] : []))].filter(v => !((G.dw || [])[s] || {})[v]);
-    if (G.step === 'gambit') free.forEach(v => L.push({ k: 'dw', v, n: 'Doctrine Warfare: ' + v, c: 0 }));
-    /* Heroic Leader: when an operative is activated */
-    if (G.step === 'fire' && hero && own && !a.ca && !a.acts.length)
-      ['Devastator', 'Tactical', 'Assault'].forEach(v => L.push({ k: 'hl', v, n: v, c: free.includes(v) ? 0 : +x.c }));
-  } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
-    const n = x.n + ': Heroic Leader';
-    if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
-    else if (own ? G.ops[s].find(o => o.id == a.id).tpl === 'cap' : a.atk && !a.atk.hand && (dOp(1) || {}).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
-    else if (!own && a.atk && a.atk.hand) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
-  }
-  return L;
+  const G = g();
+  if (!G || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return [];
+  return hookL('ways', s, x);
 }
 /* can this ploy be used now, for its price or in one of these ways? */
 const ployOpen = (s, x) => [null, ...ployWays(s, x)].some(w => !ployWhy(s, x, w));
@@ -56,7 +35,7 @@ const wayBtns = (s, x) =>
   ployWays(s, x)
     .map(w => {
       const why = ployWhy(s, x, w);
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>${nib({ dw: 'Doctrine Warfare', hl: 'Heroic Leader', cmn: 'Commune', tv: 'Tempestus Veteran' }[w.k] || x.n, s)}</span>`;
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${why === NOCP ? 'needs ' : ''}${w.c}CP</i></button>${nib({ dw: 'Doctrine Warfare', hl: 'Heroic Leader', cmn: 'Commune', tv: 'Tempestus Veteran' }[w.k] || x.n, s)}</span>`;
     })
     .join('');
 /* the ploy was used in this way (on) or is taken back */

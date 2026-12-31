@@ -275,7 +275,7 @@ function rGambit(s) {
       if (gone) return '';
       if (!now && rqOn(e.k, s)) return rqHtml(e, s, 'gmb', rqOn(e.k, s));
       const P = !now && e.pick ? e.pick(s) : null,
-        b = (v, n, i, q) => pwI(q, n, `<button data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
+        b = (v, n, i, q) => pwI(q, n, `<button${i && i.length > 30 ? ' class="wide"' : ''} data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
       return `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${now ? `<p class="sm">${esc(e.did ? rTxt(e.did, s) : 'Used in this Turning Point.')}</p>` : `<p class="sm">${esc((e.per === 'battle' ? 'Once per battle: ' : '') + rTxt(e.t, s))}</p>${P ? `<div class="acts">${P.map(x => b(...x)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div>` : `<div class="row">${b('', e.lab)}</div>`}`}</div>`;
     })
     .join('');

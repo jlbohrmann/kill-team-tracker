@@ -161,6 +161,9 @@ document.addEventListener('click', function onDocClick(e) {
     case 'map-chg':
       onMapClick(a, t.dataset.v);
       break;
+    case 'nosave':
+      $('nosave').hidden = true;
+      return;
     case 'ck':
       push();
       G.ck[t.dataset.i] = !G.ck[t.dataset.i];

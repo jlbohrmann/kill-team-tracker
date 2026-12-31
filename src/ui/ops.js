@@ -230,13 +230,7 @@ function rdItems() {
     order = G.init ? [1, 0] : [0, 1];
   order.forEach(s => {
     if (gbNpo(s)) return;
-    const o = isT(s, 'sanctifiers') && eqHas(s, 'Ecclesiarchy Texts') && frOrator(s);
-    if (o) L.push({ k: 'tx' + s, s, n: 'Ecclesiarchy Texts', info: 'fe|sanctifiers|Ecclesiarchy Texts', o });
     L.push(...hookL('rd', s));
-    if (isT(s, 'goremonger') && eqHas(s, 'Bloody Cadaver')) {
-      const l = alive(s).filter(x => x.gore != null && (x.gore < 2 || R['cad' + s] === x.id));
-      if (l.length) L.push({ k: 'cad' + s, s, n: 'Bloody Cadaver', info: 'fe|goremonger|Bloody Cadaver', l });
-    }
   });
   const D = opCrit();
   if (D && D.ready === 'align' && G.tp > 1) opAll().forEach(i => L.push({ k: 'al' + i, i, n: 'Align Data-Spirits' }));

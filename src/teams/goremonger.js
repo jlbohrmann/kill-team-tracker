@@ -335,4 +335,85 @@ addTeam('goremonger', {
     Brutish: [['s', 'd', { 'op:sk': 1 }], ['f', 'ad', { 'op:sk': 1 }]],
     'Rooftop Stalker': [['f', 'a', { wr: { rel: 1 } }]],
   },
+  hooks: {
+    active: sangHtml,
+    why: (a, o) => frWhy(a, o),
+    slain: frGoreKill,
+    options: rageHtml,
+    rule: (side, o, k, w) => (k === 'sev' && goreFuel(o, w) ? 1 : 0),
+    notes: (side, o, w) => [
+      D().mode === 'fight' && !side && frRage() && ['Rage (Sanguavitae)', '+1 Atk for this Fight action'],
+      goreFuel(o, w) && !w.r.sev && ['Gore-Fuel', 'Fleshskewer has Severe'],
+    ].filter(Boolean),
+    tick: (s, w, shoot) => (shoot && w && isT(s, 'goremonger') ? [['cap8', 'Runes of Khorne: max. 8 damage per shot']] : []),
+    rd(s) {
+      if (!isT(s, 'goremonger') || !eqHas(s, 'Bloody Cadaver')) return [];
+      const R = (g().rd || {})[g().tp] || {},
+        l = alive(s).filter(x => x.gore != null && (x.gore < 2 || R['cad' + s] === x.id));
+      return l.length ? [{ k: 'cad' + s, s, n: 'Bloody Cadaver', info: 'fe|goremonger|Bloody Cadaver', l }] : [];
+    },
+  },
 });
+const SGV = [
+  ['rej', 'Rejuvenate', 'Regain up to D3+1 lost wounds.', 1],
+  ['man', 'Mania', '+1 APL until the start of its next activation.', 0],
+  ['fur', 'Fury', 'Two Fight actions this activation, the second one is free.', 0],
+  ['rak', 'Rake', 'When it finishes the Charge move, inflict D3 damage on one enemy operative within its control range.', 0],
+  ['sur', 'Surge', '+1" Move for this Charge or Reposition action.', 1],
+  ['rag', 'Rage', '+1 Atk for its melee weapons for this Fight action.', 1],
+];
+function sgvWhy(a, o, k) {
+  const u = a.sgv || [];
+  if (!o.gore) return 'Gore Tank empty';
+  if (u.includes(k)) return 'Already used this activation';
+  if (u.length >= 2) return 'Max. two per activation';
+  if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
+  if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
+    return 'Mania and Fury cannot be used in the same activation';
+  /* they belong to the move that was just made; a.obl = number of actions when Obsessive Bloodlust allowed a free Charge */
+  const last = (a.acts[a.acts.length - 1] || [])[0];
+  if (k === 'rak' && last !== 'chg' && !(a.obl && a.obl === a.acts.length)) return 'Right after the Charge action';
+  if (k === 'sur' && !/^(chg|rep)$/.test(last)) return 'With the Charge or Reposition action';
+  return '';
+}
+/* Sanguavitae rules that are impossible now, for the "Why not?" list */
+const frWhy = (a, o) =>
+  !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
+    ? []
+    : SGV.map(([k, n]) => ({ k, n, c: 0, p: 'sv:', w: sgvWhy(a, o, k) })).filter(x => x.w);
+function frGoreKill(k, v, s) {
+  if (k && v && v.inc && !k.inc && isT(s, 'goremonger') && k.gore != null && k.gore < 2) {
+    k.gore++;
+    log(k.name + ': Gore Tank increases');
+  }
+}
+function frRage() {
+  const d = D(),
+    a = frActOf();
+  return d.mode === 'fight' && !!(a && a.rage);
+}
+/* the first strike against this side in a fight is halved */
+const goryOn = side => ployDice(side, 'goremonger', 'Gory Tenacity');
+/* Sanguavitae: the box in the activation, and Rage in the dice helper */
+function sangHtml(a, o) {
+  const s = a.s;
+  let h = '';
+  if (isT(s, 'goremonger') && o.gore != null) {
+    const G = g(),
+      bl = foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed));
+    const kf = o.tpl === 'her' && !a.ca;
+    h += `<div class="box" style="margin-bottom:8px"><h3>Sanguavitae${ib('kw|sang', 'Sanguavitae explain')}</h3><p class="sm" style="margin:0 0 4px">${o.gore ? 'Each one decreases the Gore Tank by one level.' : 'The Gore Tank is empty.'}</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+      .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
+      .join('')}${kf && !o.gore && !a.kf ? `<span class="pw"><button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour<i>Gore Tank +1</i></button>${nib('Khorne’s Favour', s)}</span>` : ''}${o.gore < 2 ? bl.map(x => `<span class="pw"><button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}<i>Gore Tank +1</i></button>${ib('kw|bleed', 'Bleeding explain')}</span>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+  }
+  return h;
+}
+function rageHtml(w) {
+  const d = D(),
+    a = frActOf(),
+    o = a && g().ops[a.s].find(x => x.id == a.id);
+  if (w || noFac(w) || d.mode === 'shoot' || !isT(d.as, 'goremonger') || !o || o.gore == null || a.rage) return '';
+  const why = sgvWhy(a, o, 'rag');
+  return `<div class="row" style="margin-top:6px"><button data-a="f:sv" data-k="rag" ${why ? 'disabled' : ''} title="${esc(why)}">Use Rage (Gore Tank −1): +1 Atk</button></div>`;
+}
+const goreFuel = (o, w) => !!o && !!o.gf && /fleshskewer/i.test(w.n || '');

@@ -366,10 +366,13 @@ const K = (() => {
       bb: bb(vpAt(q, 0, 0), vpAt(q, V.sz[0], V.sz[1])),
     };
   }
+  let built = null;
   function build(id) {
+    if (id === true) built = null;
     const L = typeof id === 'string' ? offLay(id) : curLay();
-    pieces = L.p.map(q => (L.placed ? pinst(q) : rinst(q, L.g))).filter(Boolean);
-    dirty = true;
+    if (L !== built) pieces = L.p.map(q => (L.placed ? pinst(q) : rinst(q, L.g))).filter(Boolean);
+    built = L; // the same map keeps its terrain, also in the memory of the graphics chip
+    touch();
   }
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -1065,7 +1068,7 @@ const K = (() => {
     C0 = cam();
     OMc = ortho ? OM() : null;
     const M = PL.M;
-    dirty = true;
+    touch();
     if (M.wall) {
       const P = plSnap(0, 0, ortho ? PL.lv : null, (p, R) => {
         const q = proj([p.x, p.y, R.z + (ortho ? 0 : 1.6)]),
@@ -1099,7 +1102,7 @@ const K = (() => {
     PL.x = plR2(clamp(x, -b[0], BW() - b[2]));
     PL.y = plR2(clamp(y, -b[1], BH() - b[3]));
     PL.z = PL.fz != null ? PL.fz : plLevel(PL.x, PL.y, z, PL.M);
-    dirty = true;
+    touch();
   }
   /* direction on the board, along its edges, that an arrow button means in this view */
   function plDir(k) {
@@ -1150,7 +1153,7 @@ const K = (() => {
       ortho = true;
       btn();
     }
-    dirty = true;
+    touch();
     info();
     /* a view that was moved or zoomed may not show it */
     C0 = cam();
@@ -1346,7 +1349,7 @@ const K = (() => {
     /* simple boxes (killzones without detailed pieces) are sent each time */
     pieces.forEach(p => p.boxes.forEach(b => b.f || boxFaces(b, p.id, sel === p.id)));
   }
-  GLV.redraw(() => (dirty = true));
+  GLV.redraw(touch);
   function draw() {
     if (!cv.isConnected || $('p-kz').hidden) return;
     C0 = cam();
@@ -1632,12 +1635,42 @@ const K = (() => {
     dpr = Math.min(2, window.devicePixelRatio || 1) * (VPLOD.min ? 0.5 : 1);
     W = r.width;
     H = r.height;
-    cv.width = W * dpr;
-    cv.height = H * dpr;
-    dirty = true;
+    const w = Math.floor(W * dpr),
+      h = Math.floor(H * dpr);
+    if (cv.width === w && cv.height === h) return;
+    cv.width = w;
+    cv.height = h;
+    touch();
   }
   const speed = vpSpeed();
+  /* The drawing loop only runs while the map is on the screen (or nearly) and something moves or has changed. touch() = draw again */
+  let seen = false,
+    run = false,
+    calm = 0;
+  function wake() {
+    calm = 0;
+    if (run || !seen) return;
+    run = true;
+    last = 0;
+    requestAnimationFrame(loop);
+  }
+  function touch() {
+    dirty = true;
+    wake();
+  }
+  new IntersectionObserver(
+    l => {
+      seen = l[l.length - 1].isIntersecting;
+      if (seen) wake();
+    },
+    { rootMargin: '200px' },
+  ).observe(cv);
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel'].forEach(t => cv.addEventListener(t, wake, { passive: true }));
   function loop(ts) {
+    if (!seen || (!spin && ++calm > 60)) {
+      run = false;
+      return;
+    }
     const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
@@ -1652,16 +1685,17 @@ const K = (() => {
       yaw += dy * k;
       pitch += dp * k;
       dist += dd * k;
-      dirty = true;
+      touch();
     }
     if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 6e-3) {
       PN[0] += (tPN[0] - PN[0]) * k;
       PN[1] += (tPN[1] - PN[1]) * k;
-      dirty = true;
+      touch();
     }
-    if (ortho && MV.step(ease(0.25, dt))) dirty = true;
+    if (ortho && MV.step(ease(0.25, dt))) touch();
     if (speed(ts, dirty && !ortho && !GLV.on())) resize();
     if (dirty) {
+      calm = 0;
       dirty = false;
       draw();
     }
@@ -1808,7 +1842,7 @@ const K = (() => {
           mA = q;
           mB = null;
         } else mB = q;
-        dirty = true;
+        touch();
         info();
       }
       pts.delete(e.pointerId);
@@ -1822,7 +1856,7 @@ const K = (() => {
       const id = pick(sx, sy);
       const door = /^door:/.test(id || '');
       sel = id === sel && !door ? null : id;
-      dirty = true;
+      touch();
       info();
       if (door) popDoor(id);
     }
@@ -1922,7 +1956,7 @@ const K = (() => {
       const dd = mA && mB ? Math.hypot(mB[0] - mA[0], mB[1] - mA[1]) : null;
       el.innerHTML = `<h3>Measure</h3><p class="sm">Tap point A and then point B on the board. A third tap starts a new measurement. The rings around A show 1", 2", 3" and 6". Measurements are horizontal on the floor.</p>${
         dd != null
-          ? `<p style="font-family:var(--hd);font-size:34px;margin:4px 0">${f1(dd)}</p>${CM() ? `<p class="hint" style="margin-top:-2px">= ${fin(dd)} · rules distances stay in inches</p>` : ''}<div class="row">${[
+          ? `<p style="font-family:var(--hd);font-size:30px;margin:4px 0">${f1(dd)}</p>${CM() ? `<p class="hint" style="margin-top:-2px">= ${fin(dd)} · rules distances stay in inches</p>` : ''}<div class="row">${[
               [1, 'Control range'],
               [2, '2"'],
               [3, 'Dash'],
@@ -1969,7 +2003,7 @@ const K = (() => {
         tDist = 40;
         tYaw = Math.round(tYaw / (2 * Math.PI)) * 2 * Math.PI;
       }
-      dirty = true;
+      touch();
     }
     if (c === 'zin' || c === 'zout') {
       const f = c === 'zin' ? 1.4 : 1 / 1.4;
@@ -2047,7 +2081,7 @@ const K = (() => {
         else if (PL.M.wall) Object.assign(PL, (({ x, y, z, r }) => ({ x, y, z, r }))(plSnap(PL.x, PL.y, PL.lv)));
         else PL.z = plLevel(PL.x, PL.y, PL.lv, PL.M);
       }
-      dirty = true;
+      touch();
       if (/^pl-(ok|no|x)$/.test(c)) {
         const q = PL;
         PL = null;
@@ -2066,20 +2100,20 @@ const K = (() => {
       if (c === 'ps-upd') return placeAll(l.filter(x => x.at && x.at.mv).map(x => x.v));
       push();
       l.forEach(x => plSet(x.s, x.v.slice(2), null));
-      dirty = true;
+      touch();
       render();
       return;
     }
     if (c === 'tmk-sel') {
       sel = sel === v ? null : v;
-      dirty = true;
+      touch();
       info();
       return;
     }
     if (c === 'tmk-del') {
       const [s, k] = v.split('|');
       sel = null;
-      dirty = true;
+      touch();
       tmkDel(+s, k);
       render();
       return;
@@ -2092,7 +2126,7 @@ const K = (() => {
       $('kzmeas').classList.toggle('pri', meas);
       info();
     }
-    dirty = true;
+    touch();
   }
   window.KTK = {
     /* tools/test-3d.cjs: the 3D view from a given place; returns the picture and all faces, also those of the terrain */
@@ -2114,7 +2148,7 @@ const K = (() => {
     maps: () => Object.keys(OFFL),
     putAt: (v, x, y, z, r) => {
       tmkPut(+v.split('|')[0], v.split('|')[1], x, y, z, r);
-      dirty = true;
+      touch();
       render();
     },
     pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k, d: PL.M.d && PL.M.d[0] },
@@ -2130,7 +2164,7 @@ const K = (() => {
     sel: () => sel,
     setSel: v => {
       sel = v;
-      dirty = true;
+      touch();
       info();
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
@@ -2141,14 +2175,13 @@ const K = (() => {
     at: (x, y, z) => (ortho ? MV.to(OM(), x, y) : proj([x, y, z || 0])),
   };
   new ResizeObserver(resize).observe(cv);
-  requestAnimationFrame(loop);
   return {
     build,
     resize,
     info,
     cmd,
     redraw: () => {
-      dirty = true;
+      touch();
     },
     btn,
     place,

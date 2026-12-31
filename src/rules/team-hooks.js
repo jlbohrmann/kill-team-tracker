@@ -32,6 +32,9 @@
    wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
    coverAs() = [name, true | false]: the cover save of the target is determined by another rule;   eqMore(i) = more options of equipment;
    silent(a, o, x) = the weapon x is Silent now;   heavy(a, o, x) = the Heavy weapon x allows another action now ('dash', 'rep');   mine(s, o) = 2 D3 for the Mines of player s, or 'no' if they ignore the operative o;
+   say(a, o) = lines in the box of the activation;   why(a, o) = [{k, n, c, p, w}] impossible actions of the team, for “Why not?”;   optTop(w) = lines above the boxes below the dice;   box(w, o, s) = [[key, text]] boxes there, boxSay(w, o, s) = lines there;
+   tick(s, w, shoot) = [[key, text]] boxes for side w, foeTick(s, w) = boxes that the rules of its opponent s give it;   ticked(s, o, O) = boxes O that start ticked;   wpUp(s, L) = weapons L changed by equipment;
+   hitBy(o, s, w) = player s has used the weapon w against o;   slain(k, v, s) = k has fought or shot v, which may be incapacitated now;
    pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};

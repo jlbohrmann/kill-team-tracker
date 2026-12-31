@@ -1098,7 +1098,7 @@ function onDiceClick(a, t) {
       o.w = abMir(o, o.w - X.dmg, X);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
-      frDry(o, d.as, d.aw);
+      tmRun('hitBy', o, d.as, d.aw);
       dkShot(o, d.as, d.aop);
       rvAmbHit();
       if (isRv(d.as)) {
@@ -1114,7 +1114,7 @@ function onDiceClick(a, t) {
       if (o.w === 0) {
         o.inc = true;
         log(o.name + ' incapacitated (' + X.dmg + ' damage)');
-        if (d.aw.thr) frGoreKill(att, o, d.as);
+        if (d.aw.thr) tmRun('slain', att, o, d.as);
         else if (isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
@@ -1328,7 +1328,7 @@ function onDiceClick(a, t) {
         const xs = (s ? d.aw : d.dw).x || [];
         if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
-        frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
+        tmRun('hitBy', o, s ? d.as : d.ds, s ? d.aw : d.dw);
         if (isRv(s ? d.as : d.ds)) {
           if (xs.includes('Poison') && d.ds !== d.as) rvPoison(s ? d.as : d.ds, o, F.cr && F.cr[st]);
         } else if (F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
@@ -1346,8 +1346,8 @@ function onDiceClick(a, t) {
           log(o.name + ' incapacitated in melee');
         } else log(o.name + ' suffers ' + F.dmg[s] + ' damage in melee');
       });
-      frGoreKill(A0, D0, d.as);
-      frGoreKill(D0, A0, d.ds);
+      tmRun('slain', A0, D0, d.as);
+      tmRun('slain', D0, A0, d.ds);
       abAfter(A0, D0, d.as, d.ds, d.aw, F.dmg[1], 0);
       abAfter(D0, A0, d.ds, d.as, d.dw, F.dmg[0], 0);
       tmRun('fought', F, A0, D0);

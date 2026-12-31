@@ -55,6 +55,25 @@ def kz_file(k):
     return p if os.path.exists(P(*p)) else ('archive', 'killzones', k + '.js')
 
 
+def look_check():
+    """One look: only the text sizes and corners listed at the top of src/style.css."""
+    sizes, corners = set('12 13 14 15 16 18 20 22 24 30 40 44'.split()), set('0 2px 4px 6px 8px 10px 12px 16px 99px 50%'.split())
+    bad = []
+    for d, _, fs in os.walk(P('src')):
+        for f in fs:
+            if 'twop' in d or not f.endswith(('.js', '.css', '.html')):
+                continue
+            with open(os.path.join(d, f), encoding='utf-8') as h:
+                for n, line in enumerate(h, 1):
+                    bad += [f'{f}:{n} font-size {v}px' for v in re.findall(r'font-size:\s*([\d.]+)px', line) if v not in sizes]
+                    bad += [f'{f}:{n} border-radius {v}' for v in re.findall(r'border-radius:\s*([^;}"$!]+)', line) if not set(v.split()) <= corners]
+    if bad:
+        sys.exit('Build stopped: text sizes and corners outside the fixed set (top of src/style.css):\n  ' + '\n  '.join(bad[:20]))
+
+
+look_check()
+
+
 def page(app=None):
     """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (Menu, backup, offline); with '__PROTOVER__' also the two-device prototype."""
     two = bool(app and '__PROTOVER__' in app)

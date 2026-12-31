@@ -1,0 +1,33 @@
+# The quick tests run by themselves for every pull request (about 5 minutes). The long ones (stress.cjs, test-ui.cjs ...) are still started by hand, see CLAUDE.md
+name: Quick tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [test, test-flow, test-saves, test-app, test-jump, test-tokens, test-keywords]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/versions/
+            !/2p/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The built page belongs to src/
+        run: python3 tools/build.py && git diff --exit-code --stat -- source/artifact.html src/MAP.md
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node tools/${{ matrix.test }}.cjs

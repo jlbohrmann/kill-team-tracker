@@ -106,7 +106,7 @@ addTeam('hand-of-the-archon', {
     haan: { why: a => (didAct(a, 'ua:haad') ? 'only once in an activation' : ''), do: a => (opsAsk(a.s, 'Administer Drug', { max: 1 }), '') },
     hamr: Object.assign(markUa('hamk', 'Seek Light against it, it cannot be obscured', null), { why: a => (a.acts.filter(x => x[0] === 'sht').length > 1 ? 'not after two Shoot actions' : '') }),
   },
-  LASTACT: { 'Vitalised Surge': { team: 'hand-of-the-archon', live: 1, only: ['dash'], no: [], t: () => 'one free Dash.' } },
+  LASTACT: { 'Vitalised Surge': { team: 'hand-of-the-archon', ploy: 1, live: 1, only: ['dash'], no: [], t: () => 'one free Dash.' } },
   HARM: {
     hatg: { n: 'Torment Grenade', i: 'ta|hand-of-the-archon|hady|0', t: 'The selected enemy operative and each other operative within 1" of it take a poison test: 3+ on the D6, +1 with a Save stat of 4+ or worse.', who: 'all', many: 1, d: 6, act: 1, hit: (p, s, o, r) => (r + (haSv(s, o) >= 4 ? 1 : 0) < 3 ? 'no effect' : (harmAsk('hapt', p.s, opAt(p.s, p.op), { c: [s, o.id], fix: 1 }), 'poisoned')) },
     hapt: { n: 'Torment Grenade', i: 'ta|hand-of-the-archon|hady|0', t: 'It suffers D3 damage and gains a Poison token.', who: 'all', d: 3, hit: (p, s, o, r) => { const w0 = o.w; tokGive(o, s === p.s ? 'hapi' : 'hapo'); const t = harmDo(p, s, o, r); haHurt(p.s, opAt(p.s, p.op), s, o, w0); return t; } },

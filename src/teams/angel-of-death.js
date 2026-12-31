@@ -388,4 +388,147 @@ addTeam('angel-of-death', {
     Grenadier: [['s', 'a', { hit: -1 }]],
     'Camo Cloak': { 'additional cover save': [['s', 'd', { 'op:es': 1, 'ct:Stealthy': 'extra' }]], 'critical cover save': [['s', 'd', { 'op:es': 1, 'ct:Stealthy': 'crit' }]] },
   },
+  hooks: {
+    sel: i => ctSelH(i),
+    selWhy: i => (isT(i, 'angel-of-death') && !(S.cfg.p[i].ct1 && S.cfg.p[i].ct2) ? 'Select the Chapter Tactics for ' + pname(i) + '.' : ctVetWhy(i)),
+    ways: aodWays,
+    gambit: s => (isT(s, 'angel-of-death') && S.cfg.p[s].ct1 ? `<p class="sm">Chapter Tactics: <b>${esc(ctAct(s).join(', '))}</b>${ib('cts|' + s, 'Explain Chapter Tactics')}</p>` : ''),
+    say: (a, o) => [
+      ctO(a.s, o, 'Mobile') && `<b>Mobile:</b> Fall Back costs 1 less AP${o.order === 'C' ? '' : '; can Charge while within control range of an enemy operative'}.`,
+      ctO(a.s, o, 'Resolute') && '<b>Resolute:</b> changes to its APL stat are ignored.',
+    ].filter(Boolean),
+    less: (a, o, k, c) => (k === 'fb' && ctO(a.s, o, 'Mobile') ? [Math.max(0, c - 1)] : null),
+    rule(side, o, k) {
+      const d = D(),
+        s = side ? d.ds : d.as;
+      if (d.mode === 'fight') return k === 'ren' && ctO(s, o, 'Aggressive') ? 1 : 0;
+      return !side && ((k === 'sat' && ctO(s, o, 'Siege Specialist')) || ((k === 'acc' || k === 'sev') && frSharp())) ? 1 : 0;
+    },
+    notes(side, o, w) {
+      const d = D(),
+        s = side ? d.ds : d.as,
+        L = [];
+      if (d.mode === 'fight') {
+        if (ctO(s, o, 'Aggressive') && !w.r.ren) L.push(['Aggressive (Chapter Tactic)', 'Melee weapons have Rending']);
+      } else if (!side) {
+        if (ctO(s, o, 'Siege Specialist') && !w.r.sat) L.push(['Siege Specialist (Chapter Tactic)', 'Ranged weapons have Saturate']);
+        if (frSharp()) L.push(['Sharpshooter (Chapter Tactic)', 'Bolt weapon, no Charge, Fall Back or Reposition: Accurate 1 and Severe']);
+      }
+      return L;
+    },
+    saves: ctStealth,
+    optTop: ctOpt,
+    boxSay: (w, o) => (o.tpl === 'es' && w && D().mode === 'shoot' ? ['<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.'] : []),
+  },
 });
+function ctAct(s) {
+  if (!isT(s, 'angel-of-death')) return [];
+  const p = S.cfg.p[s],
+    G = g();
+  let sec = p.ct2;
+  const tm = G && G.ctTmp && G.ctTmp[s];
+  if (tm && tm.tp === G.tp && tm.v) sec = tm.v;
+  return [p.ct1, sec].filter(Boolean);
+}
+function ctHas(s, k) {
+  if (FRM) return fmL(s, 'ct:' + k).length > 1;
+  return ctAct(s).includes(k);
+}
+/* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran. A Nemesis has no faction keyword */
+function ctO(s, o, k) {
+  if (FRM) return !!fm(s, 'ct:' + k);
+  if (o && !isTeamOp(o)) return false;
+  if (ctHas(s, k)) return true;
+  if (!o || !isT(s, 'angel-of-death')) return false;
+  if (o.tpl === 'es' && k === 'Stealthy') return true;
+  return /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
+}
+/* why Sharpshooter does not apply to this shot, '' = it does */
+function frMoved() {
+  const a = frActOf();
+  if (caNow()) return 'counteracting is no activation';
+  return (a ? a.acts.some(x => /^(chg|fb|rep)$/.test(x[0])) : D().cond.mvd) ? 'Charge, Fall Back or Reposition performed' : '';
+}
+function frSharp() {
+  const d = D();
+  return d.mode === 'shoot' && ctO(d.as, dOp(0), 'Sharpshooter') && /bolt/i.test(d.aw.n || '') && !frMoved();
+}
+/* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
+const ctVet = i => isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
+const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
+function frCtTxt(s) {
+  const c = ctAct(s);
+  return c.length ? ' (selected: ' + c.join(', ') + ')' : '';
+}
+/* the target: two or more fails, one of them becomes a normal success */
+const indomOn = () => ployDice(1, 'angel-of-death', 'Indomitus');
+function ctSelH(i) {
+  const p = S.cfg.p[i];
+  if (!isT(i, 'angel-of-death')) return '';
+  const o = (k, n, info) =>
+    ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`, n, info),
+    all = ib('cts|' + i, 'Explain Chapter Tactics');
+  const vet = ctVet(i),
+    same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
+  return `${o('ct1', 'Primary Chapter Tactic', all)}${o('ct2', 'Secondary Chapter Tactic', all)}${vet ? o('ctv', 'Chapter Veteran (Sergeant only)', nib('Chapter Veteran', i)) : ''}${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
+}
+/* Sharpshooter: applies to this shot, or a box for what it depends on */
+function ctOpt(w) {
+  const d = D(),
+    shoot = d.mode === 'shoot',
+    s = w ? d.ds : d.as,
+    ct = ctAct(s);
+  let h = ct.length ? `<p class="hint">Chapter Tactics: ${ct.map(esc).join(', ')}</p>` : '';
+  if (!w && shoot && ctO(s, dOp(0), 'Sharpshooter') && /bolt/i.test(d.aw.n || '')) {
+    if (frActOf())
+      h += `<p class="hint">Sharpshooter: ${frMoved() ? `not active (${frMoved()})` : 'active'}</p>`;
+    else
+      h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation, or it counteracts (Sharpshooter)</label>`;
+  }
+  return h;
+}
+/* Stealthy, with a Camo Cloak also a critical save */
+function ctStealth(cs, cc, n, vimp) {
+  const d = D(),
+    o = dOp(1);
+  if (d.mode !== 'shoot' || !(cs + cc) || !ctO(d.ds, o, 'Stealthy')) return null;
+  if (vimp) return { cs, cc, l: ['Stealthy (Chapter Tactic)', 'Not cumulative with improved cover saves from Vantage terrain'] };
+  if (abCamo() && ctHas(d.ds, 'Stealthy')) {
+    let a = cs,
+      b = cc;
+    if (a + b < n) a++;
+    if (a > 0) {
+      a--;
+      b++;
+    }
+    return { cs: a, cc: b, l: ['Camo Cloak + Stealthy', 'Two cover saves retained: one normal and one critical success'] };
+  }
+  if (d.cond.stl === 'crit' && cs > 0)
+    return { cs: cs - 1, cc: cc + 1, l: ['Stealthy (Chapter Tactic)', '1 cover save retained as a critical success'] };
+  if (cs + cc < n) return { cs: cs + 1, cc, l: ['Stealthy (Chapter Tactic)', '1 additional cover save'] };
+  return null;
+}
+/* Doctrine Warfare and Heroic Leader: other ways to use a ploy */
+function aodWays(s, x) {
+  if (!isT(s, 'angel-of-death')) return [];
+  const G = g(),
+    a = G.act,
+    L = [],
+    has = k => alive(s).some(o => o.tpl === k),
+    own = !!a && a.s === s;
+  const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
+  if (x.n === 'Combat Doctrine') {
+    /* Doctrine Warfare: each of these doctrines once per battle for 0CP */
+    const free = [...new Set((has('asg') ? ['Assault', 'Tactical'] : []).concat(has('isg') ? ['Devastator', 'Tactical'] : []))].filter(v => !((G.dw || [])[s] || {})[v]);
+    if (G.step === 'gambit') free.forEach(v => L.push({ k: 'dw', v, n: 'Doctrine Warfare: ' + v, c: 0 }));
+    /* Heroic Leader: when an operative is activated */
+    if (G.step === 'fire' && hero && own && !a.ca && !a.acts.length)
+      ['Devastator', 'Tactical', 'Assault'].forEach(v => L.push({ k: 'hl', v, n: v, c: free.includes(v) ? 0 : +x.c }));
+  } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
+    const n = x.n + ': Heroic Leader';
+    if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
+    else if (own ? G.ops[s].find(o => o.id == a.id).tpl === 'cap' : a.atk && !a.atk.hand && (dOp(1) || {}).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+    else if (!own && a.atk && a.atk.hand) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
+  }
+  return L;
+}

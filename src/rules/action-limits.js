@@ -173,7 +173,7 @@ function actsHtml(a, o) {
           ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, x.i, x.n)
           : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, actKey(x.k), x.n);
   return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int || o.ug ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
-    L.filter(x => x.w).concat(frWhy(a, o)),
+    L.filter(x => x.w).concat(hookL('why', a, o)),
     L.some(x => !x.w),
   )}`;
 }

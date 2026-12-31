@@ -398,6 +398,7 @@ void main() { if (w >= 0.0 && fract(w / 0.91) > 0.68) discard; o = k; }`;
     draw(cx, C, F, dist, W, H, dpr, T, faces) {
       const w = cx.canvas.width,
         h = cx.canvas.height;
+      if (!w || !h) return; // the view is hidden at the moment
       if (cv.width !== w || cv.height !== h) {
         cv.width = w;
         cv.height = h;

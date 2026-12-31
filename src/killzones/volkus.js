@@ -20,6 +20,9 @@ KZ.volkus = {
       'Fight against an enemy operative on the killzone floor, within 2" of and on the other side of a door the active operative is touching. For that action, both count as within each other\'s control range. Treated as a Fight action. Not while within control range of an enemy operative.',
     ],
     ['Broken vent and gaps', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
+    ['Stronghold A', 'The three barrels are Blocking and Heavy. The small broken parapets at the edge of the Vantage surface are Insignificant and Exposed; no base can be placed on them.'],
+    ['Stronghold B', 'The gap on the lower Vantage surface is Accessible. Only one friendly operative can be on the highest level, and only on one side of it.'],
+    ['Fire steps', 'The low platforms inside a stronghold are Vantage, Insignificant and Exposed. Climbing on and off costs nothing, and they never give cover or obscure.'],
   ],
 };
 OFFL['ao24-volkus-1'] = {"p":[["A",20.0,13.75,0],["B",9.25,14.75,180],["C",12.75,4.0,0],["D",22.125,4.875,0],["E",4.75,4.75,90],["F",9.75,4.125,270],["G",20.25,6.5,90],["H",14.875,8.5,0],["I",19.5,18.75,0],["J",14.625,20.75,90],["K",18.375,1.0,90],["L",6.25,17.0,90],["M",22.875,15.5,90],["N",12.375,17.5,90]],"mk":[[11.4,14.88,"or"],[18.6,12.68,"or"],[14.95,5.75,"or"]],"dz":["x",6,1]};
