@@ -301,7 +301,7 @@ const traits = {
         ex = '';
       /* the dice of some enemies never show a difference: then another one is taken */
       for (let i = 0; i < (t.quick ? 1 : t.long ? 6 : 2) || (!level && i < 8); i++) {
-        const foe = t.pick(L);
+        const foe = t.pick(L.filter(f => f.op !== 'mdnf'));
         let r;
         try {
           if (e.before || e.mention) r = await offered(t, app, e, foe);
