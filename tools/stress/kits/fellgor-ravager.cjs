@@ -25,6 +25,8 @@ module.exports = ({ both }) => ({
     { rule: 'Reckless Determination', note: 'ready', op: 'fgwa', mode: 'shoot', role: 'def', strat: ['Reckless Determination'], ready: 1, c: { cover: 'none' }, noChange: 1 },
     { rule: 'Gore Marks', op: 'fgwa', w: CV, mode: 'fight', role: 'att', equip: 'Gore Marks', reroll: 'one' },
     { rule: 'Chaos Sigil', op: 'fgwa', mode: 'shoot', role: 'def', equip: 'Chaos Sigil', foeRule: ['piercing'], own: [{ piercing: -1 }], choice: 1 },
+    { rule: 'Mantle of Darkness', op: 'fgwa', with: ['fgsh'], lst: ['fgmd'], mode: 'shoot', role: 'def', order: 'Conceal', c: { cover: 'light', conceal: 1, near: 0, vantage: 2 }, foeRule: ['seek', 'seekLight'], own: [{ hide: 1 }], choice: 1 },
+    { rule: 'Mantle of Darkness', note: 'the Shaman itself', op: 'fgsh', lst: ['fgmd'], mode: 'shoot', role: 'def', order: 'Conceal', c: { cover: 'light', conceal: 1, near: 0, vantage: 2 }, foeRule: ['seek', 'seekLight'], own: [{ hide: 1 }] },
     { rule: 'War Gong', op: 'fgwa', with: ['fgdk'], mode: 'shoot', role: 'def', own: [{ critAsNormal: 1 }], choice: 1 },
     ...both({ rule: 'War Gong', op: 'fgwa', w: CV, with: ['fgdk'], own: [{ critAsNormal: 1 }], choice: 1 }),
     ...both({ rule: 'Whip Control', op: 'fgwa', w: CV, with: ['fghe'], foe: [{ atk: -1 }], choice: 1 }),

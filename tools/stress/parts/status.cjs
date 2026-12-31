@@ -559,7 +559,8 @@ const STATS = [
             const y = await s.op(id),
               inj = w * 2 < o.w,
               /* Spiritual Chirurgy: with a Fangbearer in the kill team being injured changes nothing, except for the wolf */
-              no = l.slice(0, x.size).includes('wffa') && k !== 'wffw';
+              /* Engendered Focus, Chem-mask: changes to its stats are ignored */
+              no = /^(exca|iqpe)$/.test(k) || (l.slice(0, x.size).includes('wffa') && k !== 'wffw');
             /* Drone Controller: +2" for the drones, the Spectre Beacon cannot move */
             const mv = o.mv + (/^pf(rd|gd|sd|kd|pa)$/.test(k) && l.slice(0, x.size).includes('pfdc') ? 2 : 0);
             s.is([y.injured, y.move || 0], [inj, inj && !no && mv ? Math.max(4, mv - 2) : mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);

@@ -141,6 +141,7 @@ addTeam('fellgor-ravager', {
     { n: 'Gore Marks', m: 'f', r: 'ad', eq: 1, if: c => onceLeft(c.s, 'Gore Marks'), fx: { rr: ['fggm', 'one'] } },
     { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => xHas(c, 'prc', 'prcc') && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
     { n: 'War Gong', m: 'sf', r: 'ad', if: c => (!c.shoot || !!c.side) && ownOps(c.s).some(o => o.tpl === 'fgdk' && !fgFr(o)) && !fgFr(c.o), self: ['fgdk'], ask: 'the Deathknell is within 3"', fx: { hdy: 1 } },
+    { n: 'Mantle of Darkness', key: 'fgmd', m: 's', r: 'd', if: c => !!lstE(c.s, 'fgmd') && !!c.o && c.o.order === 'C', self: ['fgsh'], ask: 'it is visible to and within 3" of the Shaman', t: 'It is no valid target in cover, except within 2".', fx: { fgmd: 1 } },
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },
     { n: 'Headtaker', m: 'f', r: 'ad', op: ['fggo'], wp: 'skullcleaver', if: c => c.o.fgC > 0, fx: c => ({ dmg: [0, c.o.fgC || 1] }) },
@@ -161,6 +162,7 @@ addTeam('fellgor-ravager', {
     { n: 'Mantle of Darkness', foe: 1, if: (a, o, s) => !!lstE(s, 'fgmd'), t: 'operatives with a Conceal order in cover within 3" of the Shaman cannot be a target from more than 2" away.' },
   ],
   hooks: {
+    hide: smallHide(s => isFg(s), () => !!rVal(1, 'fgmd'), 'Mantle of Darkness'),
     start: (a, o) => {
       if (!isFg(a.s) || a.ca || a.int) return;
       a.fgo = o.order;
