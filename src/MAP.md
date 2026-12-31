@@ -14,6 +14,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 75 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
+| shared/symbols.js | 28 | Draws the symbols of tokens and orders (24 x 24 SVG) on a canvas, for the map and the example game |
 | core/registries.js | 115 | Lists of game modes and mission packs, kill team list |
 | data/sources.js | 112 | where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links |
 | core/register.js | 52 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
@@ -90,10 +91,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2183 | 3D and top-down map: drawing, input, measuring, placing |
+| map/killzone3d.js | 2159 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 207 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 202 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| ui/example-look.js | 67 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
@@ -128,9 +130,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 485 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 472 | Example game window: CSS, buttons, score cards |
-| example/05-data.js | 268 | Datacards, faction rules, equipment, terrain and marker texts |
+| example/03-draw.js | 484 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 492 | Example game window: CSS, buttons, score cards |
+| example/05-data.js | 266 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 400 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 301 | Steps: setup |
 | example/11-tp1.js | 313 | Steps: Turning Point 1 |
@@ -142,4 +144,4 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/50-ao24.js | 910 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
 | example/60-ao26.js | 583 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
 | example/70-prelim.js | 1250 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
-| example/20-compile.js | 100 | Builds the states from the steps; pop-ups |
+| example/20-compile.js | 106 | Builds the states from the steps; pop-ups |

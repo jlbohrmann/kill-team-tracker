@@ -368,34 +368,33 @@ function draw() {
       o._tag = [x0, y0, w, 20];
       return;
     }
-    const nm = o.sh + (tokStr(o) ? ' ' + tokStr(o) : '');
-    const w = Math.max(46, cx.measureText(nm).width + 26),
+    /* as on the map of the tracker: colour of the side, order, name, wounds as a line; then the symbols of its tokens */
+    const T = (o.tok || []).map(t => [t, KT_UI.tok(t)]).filter(x => x[1]),
+      inj = o.w * 2 < o.mw,
+      w = cx.measureText(o.sh).width + 28 + T.length * 17,
       x0 = q[0] - w / 2,
       y0 = q[1] - 20;
     cx.globalAlpha = o.exp ? 0.62 : 1;
-    cx.fillStyle = 'rgba(18,20,17,.88)';
-    cx.fillRect(x0, y0, w, 26);
-    cx.strokeStyle = o.w * 2 < o.mw ? INJ : SIDE[o.s].c;
-    cx.lineWidth = o.w * 2 < o.mw ? 2 : 1.2;
-    cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 25);
-    /* order token */
-    cx.fillStyle = o.ord === 'E' ? '#e0712c' : '#2f86b8';
-    cx.fillRect(x0 + 2, y0 + 2, 15, 14);
-    cx.fillStyle = '#fff';
-    cx.font = '800 11px Barlow,sans-serif';
-    cx.fillText(o.ord === 'E' ? 'E' : 'C', x0 + 9.5, y0 + 13);
-    cx.font = '700 12px Barlow,sans-serif';
-    cx.fillStyle = '#ece6d6';
+    cx.fillStyle = `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`;
+    cx.fillRect(x0, y0, w, 23);
+    cx.fillStyle = 'rgba(0,0,0,.45)';
+    cx.fillRect(x0, y0 + 20, w, 3);
+    cx.fillStyle = inj ? '#ffd27a' : '#fff';
+    cx.fillRect(x0, y0 + 20, w * Math.max(0, o.w / o.mw), 3);
+    cx.fillStyle = cx.strokeStyle = '#fff';
+    svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
     cx.textAlign = 'left';
-    cx.fillText(nm, x0 + 21, y0 + 13);
-    /* wounds bar */
-    const f = Math.max(0, o.w / o.mw);
-    cx.fillStyle = '#3a3a34';
-    cx.fillRect(x0 + 2, y0 + 19, w - 4, 4);
-    cx.fillStyle = f < 0.5 ? INJ : SIDE[o.s].c;
-    cx.fillRect(x0 + 2, y0 + 19, (w - 4) * f, 4);
+    cx.fillText(o.sh, x0 + 23, y0 + 14.5);
+    T.forEach(([t, { D, v }], i) => {
+      const x = x0 + w - 3 - (T.length - i) * 17;
+      cx.fillStyle = 'rgba(15,17,14,.85)';
+      cx.fillRect(x, y0 + 2, 16, 16);
+      cx.fillStyle = cx.strokeStyle = D.col;
+      const P = svgPaths(D.k + v, KT_UI.TSYM[D.sym], v, D.lv ? D.lv.length - 1 : 1);
+      if (P) svgDraw(cx, P, x + 1, y0 + 3, 14);
+    });
     cx.globalAlpha = 1;
-    o._tag = [x0, y0, w, 26];
+    o._tag = [x0, y0, w, 23];
   });
   const used = tags.map(o => o._tag);
   cx.font = '600 12px Barlow,sans-serif';

@@ -103,7 +103,7 @@ scenario('prelim', {
   mkd: { or: ['Objective marker', 'Placed by the players: the first on the centreline, then one in each territory, within 3" of the centreline. ' + TRANS] },
   ctl: o => DC[o.id].apl + (o.tok.includes('apl') ? 1 : 0) - (o.id === 'scher' || o.tok.includes('stun') ? 1 : 0),
   mkInfo: (m, s) => `<p>${s.tx ? '<b>Transmitting</b> until the start of the next Turning Point. ' : 'Not transmitting. '}${TRANS}</p>`,
-  legend: '✠ ORATOR · ♨ Blaze · ≈ Doused · ●● Gore Tank',
+  legend: 'orator blaze doused g2',
   cp: [2, 2],
 });
 exw(...SNW, ...GMW, ...PRW);

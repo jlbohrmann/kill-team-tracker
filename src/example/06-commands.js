@@ -7,7 +7,7 @@ let CH = [];
    scenario(id, d) starts a new one; the step files that follow it add their steps to it.
    d: n (name in the list), mode (tracker game mode), lay (map), side, ops [id, side, short name, x, y, z, extra],
    mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
-   ctl (control value of an operative), legend, sb (score card line for a side without VP/CP), cp (starting CP). */
+   ctl (control value of an operative), legend (keys of the tokens to explain), sb (score card line for a side without VP/CP), cp (starting CP). */
 const SCN = {},
   SCNL = [];
 let SC = null,
@@ -361,23 +361,23 @@ function chap(n) {
 /* text helpers */
 const P = s => `<p>${s}</p>`;
 const R = (n, s) => `<div class="kx-rule"><b>${n}</b> ${s}</div>`;
-const LK = (k, s) => `<a href="#" data-pk="${k}" onclick="return false" style="color:#ffd27a">${s}</a>`;
-function dspec(s, def) {
+const LK = (k, s) => `<a href="#" data-pk="${k}" onclick="return false">${s}</a>`;
+function dspec(s) {
   return s
     .split(' ')
     .filter(Boolean)
     .map(t => {
-      if (t === 'a') return `<span class="d a" title="automatic normal success">A</span>`;
-      if (t === 'cv') return `<span class="d a" title="cover save">🛡</span>`;
+      if (t === 'a') return `<span class="die n auto" title="automatic normal success">A</span>`;
+      if (t === 'cv') return `<span class="die n auto" title="cover save">🛡</span>`;
       let m = t.match(/^r(\d)>([cnf])(\d)$/);
-      if (m) return `<span class="d ${m[2]}${def ? ' def' : ''}">${m[3]}<sup>${m[1]}↻</sup></span>`;
+      if (m) return `<span class="die ${m[2]} rr" title="re-rolled, was ${m[1]}">${m[3]}<sup>${m[1]}↻</sup></span>`;
       m = t.match(/^([cnf])(\d)$/);
-      return m ? `<span class="d ${m[1]}${def ? ' def' : ''}">${m[2]}</span>` : esc(t);
+      return m ? `<span class="die ${m[1]}">${m[2]}</span>` : esc(t);
     })
     .join('');
 }
 function DI(rows, res) {
-  return `<div class="kx-dice">${rows.map(([l, s, def]) => `<div class="dl">${l}</div><div class="dr">${dspec(s, def)}</div>`).join('')}${res ? `<div class="rs">${res}</div>` : ''}</div>`;
+  return `<div class="res kx-dice">${rows.map(([l, s]) => `<div class="dl">${l}</div><div class="dice">${dspec(s)}</div>`).join('')}${res ? `<div class="rs">${res}</div>` : ''}</div>`;
 }
 /* a fight, one success at a time: FI([attacker, wounds], [defender, wounds], [[who, kind, damage, sentence, wounds regained], ...]), kinds see shared/fight.js */
 function FI(a, b, l) {
@@ -389,7 +389,7 @@ const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const HOWTO = UL([
   '<b>Next</b> (or the → key) moves on by one step. The camera follows the action.',
   '<b>Tap anything</b> on the battlefield: an operative, a marker, a piece of equipment or a terrain piece. A window explains it and what it means right now.',
-  'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
+  'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order (crosshair = Engage, shield = Conceal), name, tokens and the wounds as a line.',
   'One finger moves the map, two fingers zoom, turn and tilt it (mouse: drag, scroll, Shift-drag). "Map view" shows the killzone from above.',
 ]);
 const NAME = {};

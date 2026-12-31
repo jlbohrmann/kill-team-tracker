@@ -24,75 +24,54 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-top{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line,#3d4239);background:var(--pan,#232620);flex-wrap:wrap}
 #kx .kx-top h2{margin:0;font-family:var(--hd);font-size:22px}
 #kx #kx-scn{max-width:min(560px,60vw);min-height:36px}
-#kx .kx-top .ph{font-family:var(--hd);font-size:18px;color:var(--mut,#a7a493);font-weight:600}
 #kx .sp{flex:1}
 #kx button{min-height:40px}
 #kx .kx-main{flex:1;display:flex;min-height:0}
 #kx .kx-stage{position:relative;flex:1.45;min-width:0;min-height:0;background:#1d1f1b}
 #kx canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #kx .kx-side{flex:1;max-width:560px;min-width:330px;display:flex;flex-direction:column;border-left:1px solid var(--line,#3d4239);background:var(--pan,#232620);min-height:0}
-#kx .kx-sb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line,#3d4239)}
-#kx .kx-pl{border:1px solid var(--line,#3d4239);border-top:4px solid var(--c);border-radius:8px;padding:5px 8px;background:var(--pan2,#2c302a)}
-#kx .kx-pl .nm{font-family:var(--hd);font-weight:700;font-size:17px;line-height:1.1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px}
-#kx .kx-pl .nm small{font-weight:600;color:var(--mut,#a7a493);font-size:13px;white-space:nowrap}
-#kx .kx-pl .vc{font-family:var(--hd);font-size:15px;margin:2px 0 3px}
-#kx .kx-pl .vc b{font-size:22px}
-#kx .kx-op{display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.25;cursor:pointer;padding:1px 2px;border-radius:4px}
-#kx .kx-op:hover{background:rgba(255,255,255,.06)}
-#kx .kx-op .o{width:14px;height:14px;border-radius:3px;font-size:10px;font-weight:800;color:#fff;text-align:center;line-height:14px;flex:none}
-#kx .kx-op .n{flex:1}
-#kx .kx-op .tk{white-space:nowrap}
-#kx .kx-op .bar{width:44px;height:6px;background:#3a3a34;border-radius:3px;overflow:hidden;flex:none}
-#kx .kx-op .bar i{display:block;height:100%}
-#kx .kx-op .wv{width:36px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
-#kx .kx-op.x{opacity:.45;text-decoration:line-through}
-#kx .kx-op.e .n{color:var(--mut,#a7a493)}
-#kx .kx-step{flex:1;overflow:auto;padding:10px 14px 14px}
-#kx .kx-step h3{margin:2px 0 6px;font-family:var(--hd);font-size:22px;line-height:1.15}
-#kx .kx-step .who{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+#kx .kx-body{flex:1;overflow:auto;min-height:0}
+#kx .kx-sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 10px;border-bottom:1px solid var(--line,#3d4239)}
+#kx .kx-sb .pl{padding:8px 10px;gap:2px 10px;background:var(--pan2,#2c302a)}#kx .kx-sb .pl .nm{font-size:18px;grid-column:1/-1}#kx .kx-sb .pl .tm{grid-column:1/-1;font-size:13px;min-height:1.3em}#kx .kx-sb .pl .big{font-size:30px}#kx .kx-sb .pl .vpb{grid-row:3;grid-column:1;text-align:left}#kx .kx-sb .pl .cpv{grid-row:3;grid-column:3}
+#kx .kx-npo{grid-column:1/-1;font-size:14px;line-height:1.35}
+#kx .kx-ops{padding:4px 14px 14px;border-top:1px solid var(--line,#3d4239)}#kx .kx-ops h3{margin:12px 0 6px;font-family:var(--hd);font-size:20px}
+#kx .ol{cursor:pointer}#kx .ols{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px}#kx .ols>b{flex:1 1 106px;min-width:106px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}#kx .ol.x>.ols{opacity:.75}#kx .ol.dead>.ols{opacity:.75;filter:grayscale(1)}#kx .ol .hpr{flex:0 0 auto;margin-left:auto}#kx .ol .hpr .hp{flex:none;width:74px;min-width:0}
+#kx .kx-sh{font:700 12px/1 var(--hd);border:1px solid var(--line,#3d4239);border-radius:4px;padding:3px 5px;color:var(--mut,#a7a493)}
+#kx .kx-step{padding:10px 14px 14px}
+#kx .kx-step h3{margin:2px 0 8px;font-family:var(--hd);font-size:26px;line-height:1.1}
+#kx .kx-step .who{font-family:var(--hd);font-size:15px;font-weight:600}
 #kx .kx-step p{margin:6px 0;line-height:1.45}
 #kx .kx-step ul{margin:6px 0;padding-left:20px;line-height:1.45}
-#kx .kx-rule{border-left:3px solid #e9d77a;background:rgba(233,215,122,.07);padding:5px 9px;margin:8px 0;border-radius:0 6px 6px 0;font-size:14px;line-height:1.4}
-#kx .kx-rule b:first-child{color:#e9d77a}
-#kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
+#kx .kx-rule{border:1px solid var(--line,#3d4239);border-radius:10px;padding:8px 12px;margin:10px 0;background:#1d201b;line-height:1.45}
 #kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
-#kx .kx-dice .dr{display:flex;gap:11px 9px;flex-wrap:wrap;align-items:center}
-#kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
-#kx .d.c{background:#f2c94c;border-color:#b8860b}
-#kx .d.n{background:#f4f1e8;border-color:#a9a28c}
-#kx .d.f{background:#5a5a54;border-color:#45453f;color:#e0e0da;text-decoration:line-through}
-#kx .d.a{background:transparent;border-style:dashed;border-color:#e9d77a;color:#e9d77a;font-size:11px}
-#kx .d.def.n{background:#cfe6f5;border-color:#5f8fb0}
-#kx .d.def.c{background:#7cc4f2;border-color:#2f7fb8}
-#kx .d sup{position:absolute;top:-8px;right:-7px;font-size:10px;background:#c0392b;color:#fff;border-radius:7px;padding:0 3px;line-height:13px;text-decoration:none}
+#kx .die{width:40px;height:40px;min-height:40px;font-size:22px}#kx .die.rr::after{content:none}#kx .die sup{position:absolute;top:-8px;right:-9px;font:700 11px/16px Barlow,sans-serif;background:#121411;color:var(--ink,#ece6d6);border:1px solid var(--mut,#a7a493);border-radius:99px;padding:0 4px}#kx .kx-dice .dice{gap:10px;margin:6px 0 10px}
 #kx .kx-dice .rs{font-size:13.5px;margin-top:5px;line-height:1.4}
 #kx .kx-nav{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line,#3d4239)}
 #kx .kx-nav .cnt{flex:1;text-align:center;font-size:13px;color:var(--mut,#a7a493)}
 #kx .kx-nav select{max-width:46%;min-width:0;flex:0 1 auto;min-height:40px}#kx .kx-nav select{width:auto;max-width:46%}.kx-nav .cnt{flex-shrink:0}.kx-nav button{flex-shrink:0}
-#kx .kx-pop{z-index:3;position:absolute;left:10px;top:10px;max-width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:rgba(28,30,26,.97);border:1px solid #6b6a58;border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14px;line-height:1.42}
+#kx .kx-pop{z-index:3;position:absolute;left:10px;top:10px;width:min(440px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;display:flex;flex-direction:column;background:#1a1d18;border:1px solid var(--line,#3d4239);border-radius:14px;padding:16px 18px 18px;box-shadow:0 18px 50px rgba(0,0,0,.5);line-height:1.45}
+#kx .kx-pop>*{flex:none}
 #kx .kx-pop[hidden]{display:none}
-#kx .kx-pop h4{margin:0 26px 2px 0;font-family:var(--hd);font-size:20px}
-#kx .kx-pop .st{font-size:12.5px;color:var(--mut,#a7a493);margin-bottom:6px}
-#kx .kx-pop .x{position:absolute;right:6px;top:6px;min-height:28px;padding:2px 8px}
-#kx .kx-pop .now{border-left:3px solid #e9d77a;background:rgba(233,215,122,.08);padding:5px 8px;margin:7px 0;border-radius:0 6px 6px 0}
-#kx .kx-pop table{border-collapse:collapse;font-size:12.5px;margin:4px 0;width:100%}
-#kx .kx-pop td,#kx .kx-pop th{border-bottom:1px solid #3d4239;padding:2px 4px;text-align:left}
-#kx .kx-pop ul{margin:4px 0;padding-left:18px}
+#kx .kx-pop h4{margin:0 36px 8px 0;font-family:var(--hd);font-size:26px;line-height:1.1}
+#kx .kx-pop .st{order:-1;margin:0 36px 2px 0;font-size:13px;color:var(--mut,#a7a493)}#kx .kx-pop .st:has(.cat){margin-bottom:6px}
+#kx .kx-pop h5{margin:12px 0 4px;font-family:var(--hd);font-size:20px}
+#kx .kx-pop .x{position:absolute;right:10px;top:10px;min-height:40px;width:40px;padding:0;border-radius:99px;z-index:1}
+#kx .kx-pop .now{border:1px solid var(--line,#3d4239);border-radius:10px;background:#232620;padding:8px 12px;margin:8px 0}
+#kx .kx-pop p{margin:6px 0}#kx .kx-pop ul{margin:6px 0;padding-left:18px}#kx .kx-pop .fxr{margin:8px 0}#kx .kx-pop .hpr{margin:2px 0 6px}
 #kx .kx-hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mut,#a7a493);background:rgba(18,20,17,.75);padding:3px 8px;border-radius:6px;pointer-events:none}
 #kx .kx-legend{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:1.5;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:calc(100% - 16px);pointer-events:none}#kx .kx-legend summary{pointer-events:auto;cursor:pointer;list-style:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--mut,#a7a493);background:rgba(18,20,17,.85);font:italic 700 16px/1 Georgia,serif}#kx .kx-legend summary::-webkit-details-marker{display:none}#kx .kx-legend>div{background:rgba(18,20,17,.9);padding:4px 8px;border-radius:6px}
 #kx .kx-mapbtn{display:none}
 #kx .kx-hint{max-width:44%;text-align:right}
 #kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;min-width:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
-#kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:6px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#kx .kx-pc.S{background:rgba(242,181,60,.16);border:1.5px solid #f2b53c;color:#f3e7b0}#kx .kx-pc.S i{background:#f2b53c;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,134,173,.16);border:1.5px solid #ff86ad;color:#ffd3e0}#kx .kx-pc.F i{background:#ff86ad;color:#1a1c19}
-#kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
+#kx .kx-ply{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}#kx .kx-ply button{min-height:36px;font-size:13px;text-align:left;white-space:normal}#kx .kx-ply .kx-fr{padding:2px 10px;border-radius:99px}
+#kx .kx-pc{font-weight:600}#kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
 #kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #f2b53c;border-left:6px solid var(--c);background:rgba(242,181,60,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff86ad;border-left-color:var(--c);background:rgba(255,134,173,.12)}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
-#kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
+#kx a.xw,#kx a[data-pk]:not(.kx-plyb){color:#f0cf86;text-decoration:underline dotted 1.5px;text-underline-offset:3px}
+#kx .kx-step .cat{cursor:pointer;font-weight:600;margin:1px 0}#kx .kx-step .cat .xw,#kx .kx-step .cat .kw{color:inherit;text-decoration-color:var(--s)}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
-#kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+#kx .kx-legend .osym,#kx .kx-legend .tsym,#kx .kx-lt .tsym{width:16px;height:16px;vertical-align:-3px}#kx .kx-lt .tpip{display:none}#kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
 @media(max-width:350px){#kx .kx-top{padding-left:6px;padding-right:6px;gap:5px}#kx .kx-top button{padding:8px;font-size:12px}#kx .kx-nav{gap:5px;padding-left:6px;padding-right:6px}#kx .kx-nav button{padding:8px 10px}}@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
-@media(max-width:900px){#kx .kx-ln,#kx .kx-top .ph{display:none}#kx .kx-op .bar{flex:2}#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
+@media(max-width:900px){#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-body{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-pop{position:fixed;left:0;right:0;top:auto;bottom:60px;width:auto;max-height:50vh;z-index:5;border-radius:16px 16px 0 0}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
 `;
 function build() {
   if ($x('kx')) return;
@@ -108,12 +87,12 @@ function build() {
   d.hidden = true;
   d.setAttribute('role', 'dialog');
   d.setAttribute('aria-label', 'Example game');
-  d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
+  d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
  <details class="kx-legend"><summary aria-label="Explain the colours" title="Explain the colours">i</summary><div id="kx-legend"></div></details>
  <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
- <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
+ <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-body" id="kx-body"><div class="kx-step" id="kx-step" aria-live="polite"></div><div class="kx-ops" id="kx-ops"></div></div>
  <div class="kx-nav"><button id="kx-prev" aria-label="Back">←<span class="kx-bt"> Back</span></button><select id="kx-jump" aria-label="Jump to"></select><span class="cnt" id="kx-cnt"></span><button id="kx-map" class="kx-mapbtn" aria-label="Show map or text">▼ Text</button><button id="kx-next" class="pri">Next →</button></div></div></div>`;
   document.body.appendChild(d);
   cv = $x('kx-cv');
@@ -145,37 +124,35 @@ function build() {
     d.querySelector('.kx-hint').textContent = ortho ? HINT[1] : HINT[0];
     dirty = true;
   });
-  $x('kx-sb').addEventListener('click', e => {
-    const r = e.target.closest('[data-op]');
-    const q2 = e.target.closest('[data-pk]');
-    if (q2 && !r) {
-      const [k, id] = q2.dataset.pk.split(':');
-      sel = { k, id };
+  /* taps in the score cards, the text and the list of operatives: a thing or rule (data-pk), else an operative (data-op) */
+  ['kx-sb', 'kx-step', 'kx-ops'].forEach(id =>
+    $x(id).addEventListener('click', e => {
+      if (e.target.closest('[data-a=info]')) return;
+      const q = e.target.closest('[data-pk]') || (e.target.closest('.cat') || e.target).querySelector('.cat [data-pk],:scope>[data-pk]'),
+        r = e.target.closest('[data-op]');
+      if (q) {
+        const [k, id] = q.dataset.pk.split(':');
+        sel = { k, id };
+      } else if (r) {
+        const o = opById(ST[cur], r.dataset.op);
+        sel = { k: 'op', id: r.dataset.op };
+        if (o && !o.gone) focus({ x: o.x, y: o.y, z: opZ(o), d: 20 });
+      } else return;
+      showPop();
+      dirty = true;
+    }),
+  );
+  $x('kx-pop').addEventListener('click', e => {
+    if (e.target.closest('.x')) {
+      sel = null;
       showPop();
       dirty = true;
       return;
     }
-    if (r) {
-      const S = ST[cur],
-        o = opById(S, r.dataset.op);
-      sel = { k: 'op', id: r.dataset.op };
-      if (o && !o.gone) focus({ x: o.x, y: o.y, z: opZ(o), d: 20 });
-      showPop();
-      dirty = true;
-    }
-  });
-  $x('kx-step').addEventListener('click', e => {
-    const r = e.target.closest('[data-pk]');
-    if (r) {
-      const [k, id] = r.dataset.pk.split(':');
+    const q = e.target.closest('[data-pk]');
+    if (q) {
+      const [k, id] = q.dataset.pk.split(':');
       sel = { k, id };
-      showPop();
-      dirty = true;
-    }
-  });
-  $x('kx-pop').addEventListener('click', e => {
-    if (e.target.closest('.x')) {
-      sel = null;
       showPop();
       dirty = true;
     }
@@ -281,6 +258,9 @@ function build() {
       const p = pickAt(e.clientX - r.left, e.clientY - r.top);
       sel = p && !(sel && p.k === sel.k && p.id === sel.id) ? p : null;
       showPop();
+      /* the click that follows this tap must not hit a word of the box that has just opened under the finger */
+      $x('kx-pop').style.pointerEvents = 'none';
+      setTimeout(() => ($x('kx-pop').style.pointerEvents = ''), 350);
       dirty = true;
     }
     pts.delete(e.pointerId);
@@ -335,7 +315,7 @@ function open(i, id) {
   $x('kx-scn').value = SC.id;
   $x('kx-legend').innerHTML =
     SIDE.map(s => `<i style="background:${s.c}"></i>${esc(s.n)}`).join(' · ') +
-    `<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ${SC.legend ? SC.legend + ' · ' : ''}<i style="background:${INJ}"></i>injured · <i style="background:#5c5c58"></i>incapacitated`;
+    `<br>${KT_UI.ordSym('E')} Engage · ${KT_UI.ordSym('C')} Conceal${(SC.legend || '').split(' ').filter(Boolean).map(c => ` · <span class="kx-lt" style="color:${KT_UI.tok(c).D.col}">${KT_UI.tokInfo(c).svg}</span> ${esc(KT_UI.tok(c).D.n)}`).join('')} · <i style="background:#b3372d"></i>injured`;
   openF = true;
   $x('kx').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -370,22 +350,61 @@ function go(i, force) {
   showPop();
   dirty = true;
 }
+const PKT = c => `data-pk="tok:${c}"`;
+/* one line for each operative, as in the Operatives tab */
 function opRow(o) {
-  const f = Math.max(0, o.w / o.mw),
-    inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ` <span class="tk">${tokStr(o)}</span>` : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? INJ : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  const st = o.inc ? 'incapacitated' : o.exp ? 'expended' : '';
+  return `<div class="ol${o.inc ? ' dead' : o.exp ? ' x' : ''}" style="--c:${SIDE[o.s].c}" data-op="${o.id}"><div class="ols">${o.inc ? '' : KT_UI.ordSym(o.ord)}<b>${esc(o.n)}</b><span class="kx-sh" title="Name on the map">${esc(o.sh)}</span>${st ? `<span class="sm mut">${st}</span>` : ''}<div class="hpr">${KT_UI.hpBar(o)}${o.inc ? '' : KT_UI.tokBar(o.tok || [], PKT)}</div>${o.inc ? '' : fxOf(o)}</div></div>`;
 }
+/* effects that are no tokens in the tracker either: changes to the APL */
+const FXC = { apl: ['R', 'Rule in effect', 'APL +1'], stun: ['W', 'Stun', 'APL −1', 1] };
+const fxOf = o => (o.tok || []).filter(t => FXC[t]).map(t => KT_UI.chip(...FXC[t].concat(FXC[t].length < 4 ? [0] : []), PKT(t))).join('');
+/* score card of a side, as in the tracker */
+function plCard(s) {
+  const S = ST[cur],
+    d = SIDE[s],
+    ply = (S.ply && S.ply[s]) || [];
+  return `<div class="pl" style="--c:${d.c}"><div class="nm">${d.n}</div><div class="tm">${d.npo ? 'No player' : 'Player ' + (s + 1)} ${S.ini === s ? '<span class="ini">Initiative</span>' : ''}</div>${
+    d.npo ? `<div class="kx-npo">${S.sb[s] || '&nbsp;'}</div>` : `<div class="big vpb">${S.vp[s]}<small>VP</small></div><div class="big cpv">${S.cp[s]}<small>CP</small></div>`
+  }<div class="kx-ply">${FAC[s] && FAC[s].length ? `<button type="button" class="tk kx-fr" data-pk="fac:${s}">📜 ${d.npo ? 'NPO rules' : 'Faction rules'}</button>` : ''}${ply
+    .map(p => `<button type="button" class="fxc kx-pc${p.nw ? ' nw' : ''}" style="--s:${KT_UI.col(p.t)}" data-pk="xw:${p.k}">${KT_UI.srcB(p.t)}<span>${esc(p.n)}</span></button>`)
+    .join('')}</div></div>`;
+}
+/* names of ploys, faction rules, abilities and equipment in the text look like the badges of the tracker: the first time in each step, later as usual tappable words */
+function exBadges(root) {
+  const seen = new Set(),
+    S = ST[cur],
+    /* Icon Bearer, Grenadier ...: here usually the operative, not its ability */
+    ops = S.ops.map(o => o.n.toLowerCase()).join('|');
+  root.querySelectorAll('a.xw,.kw,a[data-pk^="eq:"]').forEach(a => {
+    if (a.closest('.cat,summary,h3,h4,button,.kx-plyb,.who')) return;
+    const [k, id] = (a.dataset.pk || '').split(':'),
+      q = k === 'eq' && S.eq.find(x => x.id === id),
+      e = k === 'xw' ? EXWI[id] && EXWI[id][2] : q && EQD[q.k || q.t] && EQD[q.k || q.t][1],
+      c = k ? KT_UI.catOf(e || '') : KT_UI.kind(a.dataset.k),
+      t = a.textContent.toLowerCase();
+    if (!q && ops.includes(t)) return;
+    if (!/^[SFRAE]$/.test(c) || seen.has(t)) return;
+    seen.add(t);
+    const w = document.createElement('span');
+    w.className = 'cat';
+    w.style.setProperty('--s', KT_UI.col(c));
+    w.innerHTML = KT_UI.srcB(c);
+    a.replaceWith(w);
+    w.append(a);
+  });
+}
+/* symbols of tokens in the texts of the steps -> those of the tracker */
+const GLY = { '●●': 'g2', '●○': 'g1', '○○': 'g0', '✠': 'orator', '♨': 'blaze', '≈': 'doused', '✚': 'cad', '☣': 'poison', '♦': 'bleed' };
+const symHtml = h => h.replace(/ \([▲✷]\)/g, '').replace(/●●|●○|○○|[✠♨≈✚☣♦]/g, c => `<span class="kx-lt" style="color:${KT_UI.tok(GLY[c]).D.col}">${KT_UI.tokInfo(GLY[c]).svg}</span>`);
 function renderSide() {
   const S = ST[cur];
-  $x('kx-ph').textContent = S.ph || '';
-  $x('kx-sb').innerHTML = [0, 1]
-    .map(
-      s =>
-        `<div class="kx-pl" style="--c:${SIDE[s].c}"><div class="nm">${SIDE[s].n}<small>${S.ini === s ? 'initiative' : ''}</small></div><div class="vc">${SIDE[s].npo ? S.sb[s] || '&nbsp;' : `<b>${S.vp[s]}</b> VP · <b>${S.cp[s]}</b> CP`}</div>${((S.ply && S.ply[s]) || []).length ? `<div class="kx-ply"><span class="kx-plyl">Ploys this TP</span>${S.ply[s].map(p => `<button class="kx-pc ${p.t}${p.nw ? ' nw' : ''}" data-pk="xw:${p.k}" title="${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}"><i>${p.t === 'S' ? 'S' : 'F'}</i>${esc(p.n)}</button>`).join('')}</div>` : ''}${S.ops
-          .filter(o => o.s === s && !(o.res && o.off))
-          .map(opRow)
-          .join('')}</div>`,
-    )
+  $x('kx-sb').innerHTML = [0, 1].map(plCard).join('');
+  $x('kx-ops').innerHTML = [0, 1]
+    .map(s => {
+      const l = S.ops.filter(o => o.s === s && !(o.res && o.off));
+      return l.length ? `<h3 style="color:${SIDET(s)}">${SIDE[s].n} <span class="sm mut">${l.filter(o => !o.inc).length}/${S.ops.filter(o => o.s === s).length}</span></h3>${l.map(opRow).join('')}` : '';
+    })
     .join('');
   const st = S.step;
   const nwp = [0, 1]
@@ -399,10 +418,11 @@ function renderSide() {
     )
     .join('');
   $x('kx-step').innerHTML =
-    `${st.who != null ? `<div class="who" style="color:${SIDET(st.who)}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
+    `<div class="who">${[S.ph && `<span class="mut">${esc(S.ph)}</span>`, st.who != null && `<span style="color:${SIDET(st.who)}">${SIDE[st.who].n}</span>`].filter(Boolean).join(' · ')}</div><h3>${esc(st.h)}</h3>${nwp}${symHtml(st.b)}`;
   exWrap($x('kx-step'));
   window.KT_KW && KT_KW($x('kx-step'), exCtx());
-  $x('kx-step').scrollTop = 0;
+  exBadges($x('kx-step'));
+  $x('kx-body').scrollTop = 0;
   {
     const m = document.querySelector('#kx .kx-main'),
       sb = $x('kx-sb');
@@ -434,7 +454,7 @@ function showPop() {
     p.hidden = true;
     return;
   }
-  p.innerHTML = `<button class="x" aria-label="Close">✕</button>` + h;
+  p.innerHTML = `<button class="x" aria-label="Close">✕</button>` + symHtml(h);
   p.hidden = false;
   p.scrollTop = 0;
   exWrap(p);

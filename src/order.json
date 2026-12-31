@@ -9,7 +9,8 @@
     "shared/map-view",
     "shared/fingers",
     "shared/fight",
-    "shared/heights"
+    "shared/heights",
+    "shared/symbols"
   ],
   "main": [
     "core/registries",
@@ -88,6 +89,7 @@
     "ui/setup-split",
     "ui/placing",
     "ui/late-selection",
+    "ui/example-look",
     "packs/prelim",
     "packs/ao24",
     "packs/ao25",

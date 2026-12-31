@@ -183,6 +183,29 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   }
   await ev(`S.view = 'game'; S.tab = 'rules'; render()`);
   ok(await ev(`(l => l.length > 6 && l.every(a => /wahapedia/.test(a.href)))([...document.querySelectorAll('#p-rules .rt .isrc a')])`), 'official document linked in a topic of the Rules tab');
+  /* ---- example missions: they look like the tracker (KT_UI in src/ui/example-look.js), in every step and pop-up ---- */
+  const exl = await p.evaluate(async () => {
+    const out = [], x = s => [...document.querySelectorAll('#kx ' + s)], seen = {};
+    let nb = 0;
+    for (const id of [...document.querySelectorAll('#kx-scn option')].map(o => o.value)) {
+      KTEX.open(0, id);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const n = KTEX._KX.compile().length;
+      for (let i = 0; i < n; i++) {
+        KTEX._go(i);
+        const at = id + ' step ' + (i + 1) + ': ', S = KTEX._state();
+        if (x('.kx-sb .pl').length !== 2 || x('.kx-ops .ol').length !== x('.kx-ops .ol .hp').length) out.push(at + 'score card or health bar missing');
+        if (/[●○✠♨≈✚☣▲✷♦]/.test(document.querySelector('#kx-body').textContent)) out.push(at + 'old token symbol');
+        S.ops.filter(o => !o.inc && !(o.res && o.off)).forEach(o => (o.tok || []).forEach(t => { const r = document.querySelector(`#kx-ops [data-op="${o.id}"] [data-pk="tok:${t}"]`); if (!r) out.push(at + 'token ' + t + ' not shown'); else if (!seen[t]) { seen[t] = 1; r.click(); if (document.querySelector('#kx-pop').hidden) out.push(at + 'token ' + t + ' opens nothing'); } }));
+        nb += x('.kx-step .cat .srcb').length;
+        if (x('.kx-step .cat').some(c => !c.querySelector('[data-pk],[data-k]') && c.closest('p,li,.kx-rule'))) out.push(at + 'badge without its rule');
+        if (i === n - 1 || i === 6) x('.kx-ops .ol').forEach(r => { r.click(); if (!document.querySelector('#kx-pop .wt') || !document.querySelector('#kx-pop .hp')) out.push(at + r.dataset.op + ': no datacard'); });
+      }
+    }
+    KTEX.close();
+    return { out: [...new Set(out)].slice(0, 12), nb, tok: Object.keys(seen).length };
+  });
+  ok(!exl.out.length && exl.nb > 100 && exl.tok > 6, 'example missions: ' + JSON.stringify(exl));
   /* ---- fold-out lists: every row has an i with a text; a tap selects and closes the list; every mission says goal, how and end ---- */
   for (const md of ['pvp', 'pve', 'njo', 'nvs'])
     for (const tab of ['gen', 'p0', 'p1']) {

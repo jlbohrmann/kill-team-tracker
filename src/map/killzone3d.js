@@ -815,34 +815,10 @@ const K = (() => {
       else f();
     }
   }
-  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] */
-  const SYP = {};
-  function symPath(k) {
-    const svg = /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k];
-    if (SYP[k] || !svg) return SYP[k];
-    const F = new Path2D(),
-      O = new Path2D();
-    (svg(1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
-      const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
-        p = new Path2D(a('d') || '');
-      if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
-      if (/^<rect/.test(t)) p.rect(+a('x'), +a('y'), +a('width'), +a('height'));
-      O.addPath(p);
-      if (/currentColor/.test(t)) F.addPath(p);
-    });
-    return (SYP[k] = [F, O]);
-  }
+  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] (shared/symbols) */
+  const symPath = k => svgPaths(k, /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k]);
   const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [`rgba(${sideDark(s)},.95)`, '#fff']);
-  function drawSym(P, x, y, b) {
-    cx.save();
-    cx.translate(x, y);
-    cx.scale(b / 24, b / 24);
-    cx.lineWidth = 2.2;
-    cx.lineCap = cx.lineJoin = 'round';
-    cx.fill(P[0]);
-    cx.stroke(P[1]);
-    cx.restore();
-  }
+  const drawSym = (P, x, y, b) => svgDraw(cx, P, x, y, b);
   /* number of an operative: on its base in the map view, above its head in the 3D view */
   function opSym(o) {
     const { m, M, act } = o,
