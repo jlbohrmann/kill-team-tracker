@@ -129,7 +129,7 @@ function killTable(bare) {
   return `<details class="box"><summary><b>Kill grade table (${esc(P.n)})</b>${ib('g|kill', 'Explain Kill Op')}</summary>${tb}<p class="hint">Each new grade scores 1VP; at the end +1VP for the higher grade.</p></details>`;
 }
 /* equipment that is placed before the battle and used later: its state instead of the uses left */
-const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
+const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 1 ? n + ' ready' : n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
@@ -172,7 +172,7 @@ function renderPloy() {
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
             if (once)
               return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
-            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
+            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqMax(s, k) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';

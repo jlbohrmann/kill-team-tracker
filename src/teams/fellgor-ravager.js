@@ -1,5 +1,9 @@
 /* teams/fellgor-ravager: Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack */
 addTeam('fellgor-ravager', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['fgdk'], me: 1 },
+    { n: 'Frenzy', is: (s, o) => fgFr(o) && o.tpl !== 'fgdk', as: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Recon'],

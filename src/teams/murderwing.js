@@ -3,6 +3,7 @@ const MWCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
   MWPF = ['Power fist', 'M', 4, 3, 5, 7, 'Brutal, Shock'],
   MWPW = ['Power weapon', 'M', 5, 3, 4, 6, 'Lethal 5+'];
 addTeam('murderwing', {
+  ctl: [{ n: 'Modified Vox-casters', foe: -1, d: 3, at: s => ctlAt(s, ['mwsh']) }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Chaos Space Marines with jump packs. They leap over the battlefield, strike on the way and look for melee.',

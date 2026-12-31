@@ -135,6 +135,7 @@ function startGame() {
     over: false,
     result: null,
   };
+  S.g.eq.forEach((e, s) => 'ammo' in e && (e.ammo = eqMax(s, 'ammo')));
   histClear();
   S.view = 'game';
   log('Game started: ' + tname(0) + ' vs ' + tname(1));
@@ -203,8 +204,8 @@ function enter(st) {
     G.paid = [{}, {}];
     G.pch = [{}, {}];
     if (G.eq)
-      G.eq.forEach(e => {
-        if ('ammo' in e) e.ammo = 1;
+      G.eq.forEach((e, s) => {
+        if ('ammo' in e) e.ammo = eqMax(s, 'ammo');
       });
   }
   if (st === 'gambit') G.gb = null;

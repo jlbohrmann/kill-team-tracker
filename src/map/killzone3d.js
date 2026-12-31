@@ -801,6 +801,24 @@ const K = (() => {
           });
       });
     }
+    /* walls that a Breach marker makes passable: an orange outline */
+    if (M.brk && !act)
+      late.push(() =>
+        plBreach(m).forEach(([a, b, z0, z1]) => {
+          const P = [[...a, z0], [...b, z0], [...b, z1], [...a, z1]].map(proj);
+          if (P.some(p => !p)) return;
+          cx.beginPath();
+          P.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+          cx.closePath();
+          cx.fillStyle = 'rgba(255,150,40,.28)';
+          cx.fill();
+          cx.strokeStyle = '#ff9628';
+          cx.lineWidth = ortho ? 4 : 2.5;
+          cx.setLineDash([5, 3]);
+          cx.stroke();
+          cx.setLineDash([]);
+        }),
+      );
     /* the area its rule covers; while it is being placed: placeNow */
     if (M.r && !act) {
       const f = () => {

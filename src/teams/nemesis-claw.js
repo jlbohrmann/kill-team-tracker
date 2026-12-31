@@ -2,6 +2,10 @@
 const NCBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
   NCCS = ['Chainsword', 'M', 5, 3, 4, 5, ''];
 addTeam('nemesis-claw', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['ncve'], me: 1 },
+    { n: 'Flay Them Alive', foeTok: 'ncfl', zero: 1 },
+  ],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'Night Lords who fight from the shadows. They are hard to shoot at from a distance and weaken the enemy with fear and dirty tricks.',

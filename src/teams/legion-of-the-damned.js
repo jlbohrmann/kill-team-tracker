@@ -3,6 +3,7 @@ const LDS = ['Spectral weapons', 'M', 4, 3, 3, 4, 'Brutal'],
   LDB = ['Boltgun', 'R', 4, 3, 3, 4, ''],
   LDBOLT = /^bolt ?(gun|pistol)$/i;
 addTeam('legion-of-the-damned', {
+  ctl: [{ n: 'Icon Bearer', op: ['ldan'], me: 1 }],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'Ghostly, burning Space Marines. Most of them appear during the battle near their markers, and they grow stronger with every Turning Point.',

@@ -1,6 +1,7 @@
 /* teams/battleclade: Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana */
 const BCTP = ['bcta', 'bcsu']; // TECH-PRIEST; all others are SERVITORS
 addTeam('battleclade', {
+  ctl: [{ n: 'Prioritised Acquisition', if: s => ployOn(s, 'Prioritised Acquisition'), own: 1, sel: 1 }],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon'],
@@ -66,7 +67,7 @@ addTeam('battleclade', {
     { k: 'bcgz', n: 'Gaze of the Omnissiah', t: 'Seek Light against it, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ff7d72', on: 'foe', tp: 1, c: 'A' },
     eqTok('bcnc', 'Neurocyclic Reserve Cells', 'Ce', '#8fd0ff'),
   ],
-  markers: [{ k: 'bcbk', n: 'Breach Marker', sh: 'Breach', t: 'Operatives within 1" of it treat parts of this terrain feature no more than 1" thick as Accessible.', sym: 'wall', col: '#ffb35a', r: 1, ask: 1, h: 'within control range of the Breacher, close to a terrain feature', on: s => !!((g() || {}).bcK || [])[s], info: 'ta|battleclade|bcbr|0' }],
+  markers: [{ k: 'bcbk', brk: 1, n: 'Breach Marker', sh: 'Breach', t: 'Operatives within 1" of it treat parts of this terrain feature no more than 1" thick as Accessible (outlined in orange on the map).', sym: 'wall', col: '#ffb35a', r: 1, ask: 1, h: 'within control range of the Breacher, close to a terrain feature', on: s => !!((g() || {}).bcK || [])[s], info: 'ta|battleclade|bcbr|0' }],
   MOM: {
     'System Exorcism': { at: 'pick' },
     'Remote Access': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : BCTP.includes(o.tpl) ? '' : 'Only for a Tech-Priest') },

@@ -2,6 +2,10 @@
 const NBDR = ['nbca', 'nbgh'],
   NBSG = '^navis (heavy )?shotgun';
 addTeam('imperial-navy-breacher', {
+  ctl: [
+    { n: 'Machine', op: ['nbca', 'nbgh'], me: -1 },
+    { n: 'Lock It Down', if: s => alive(s).some(o => hasTok(o, 'nblk')), tok: 'nblk', me: 1, sel: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],
@@ -115,7 +119,7 @@ addTeam('imperial-navy-breacher', {
     { k: 'nbat', n: 'Attack Order Marker', sh: 'Attack', t: 'Your operatives within 3" of it have Ceaseless.', sym: 'blade', col: '#ff9a4d', r: 3, tp: 1, ask: 1, on: s => nbOrd(s) === 'a', info: 'tp|imperial-navy-breacher|Attack Order' },
     { k: 'nbde', n: 'Defence Order Marker', sh: 'Defence', t: 'Your operatives within 3" of it can re-roll all defence dice with the same result.', sym: 'shield', col: '#7fb6ff', r: 3, tp: 1, ask: 1, on: s => nbOrd(s) === 'd', info: 'tp|imperial-navy-breacher|Defence Order' },
   ].concat(
-    [1, 2, 3].map(i => ({ k: 'nbb' + i, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible.', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Hatchcutter, as close as possible to the terrain feature', on: s => (((g() || {}).nbB || [])[s] || 0) >= i, info: 'ta|imperial-navy-breacher|nbha|1' })),
+    [1, 2, 3].map(i => ({ k: 'nbb' + i, brk: 1, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible (outlined in orange on the map).', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Hatchcutter, as close as possible to the terrain feature', on: s => (((g() || {}).nbB || [])[s] || 0) >= i, info: 'ta|imperial-navy-breacher|nbha|1' })),
     { k: 'nbws', n: 'Weld Shut Marker', sh: 'Welded', t: 'Opening this hatchway costs 1 additional AP, except for the Hatchcutter.', sym: 'wall', col: '#c9d6e0', ask: 1, h: 'at the hatchway', on: s => !!((g() || {}).nbW || [])[s], info: 'ta|imperial-navy-breacher|nbha|0' },
   ),
   MOM: {

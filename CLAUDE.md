@@ -48,6 +48,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
    EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`
    (2 min, `--only TEXT`, `--part 1/3`, `--shots DIR`). Operatives on the map (voluntary; base sizes, places, "moved"): `src/rules/positions.js`, `--only operatives`. Which maps a mode offers, drop zones and the small pictures: `src/map/mini-map.js`.
+   Measuring on the map (both operatives stand on it): distances, visible, cover, obscured and the conditions of the rules in words (`ask`): `src/rules/measure.js`, lines of sight
+   `src/shared/sight.js`; who controls a marker with every rule that changes it: `src/rules/control.js`, one list `ctl` per team; without places on the map the app asks as before.
+   Breach markers (`brk`, walls outlined by `plBreach`): `src/rules/placing.js`; they change movement, never lines of sight. `node tools/test-measure.cjs` (20 s, `--only TEXT`, `--shots DIR`,
+   `--list` shows the conditions that the map cannot answer).
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.

@@ -1,5 +1,6 @@
 /* teams/hand-of-the-archon: Hand of the Archon: datacards, ploys, equipment; Pain tokens and invigorations, Combat Drugs, Poison, Devious Scheme, Cunning */
 addTeam('hand-of-the-archon', {
+  ctl: [{ n: 'Brutal Display', foeTok: 'habd', zero: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v72 · 1798719604-b614 · 2026-12-31">
+<meta name="kt-app-version" content="v73 · 1798720339-47fa · 2026-12-31">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -438,6 +438,9 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 /* fold-out lists with an i on every row (ui/pick-list) */
 .pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
 .ofc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+/* answers from the map (rules/measure, rules/control) */
+.mpl{margin:0 0 8px}.mno{color:var(--redt)}.mpt{color:var(--mut);font-size:13px;white-space:nowrap;margin:0 6px}.mnd{margin:6px 0}.mnd>summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}.ctl{margin:6px 0}.ctl ul{margin:2px 0 6px}
+.ckl+.box{margin-top:12px}
 /* only in the standalone app: safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -464,8 +467,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v72</p>
-    <p>Claude 1798719604-b614 · Build 2026-12-31</p>
+    <p class="vv">Version v73</p>
+    <p>Claude 1798720339-47fa · Build 2026-12-31</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2277,6 +2280,61 @@ function vpPaint(cx, D, proj, F, col) {
     cx.stroke();
   });
 }
+/* shared/sight: Does a straight line hit a Volkus piece? The shapes with their windows, gaps and broken edges come from volkus-pieces.js. Used by the map (rules/measure) and by tools/los.cjs */
+/* board point -> point of the piece */
+const vpBack = (q, x, y) => {
+  const [w, d] = VPC[q.id].sz,
+    a = x - q.x,
+    b = y - q.y,
+    k = (((Math.round((q.r || 0) / 90) % 4) + 4) % 4);
+  const [u, v] = [[a, b], [b, -a], [-a, -b], [-b, a]][k];
+  return [u + w / 2, v + d / 2];
+};
+/* does the line a-b (points of the piece, [x, y, z]) hit part p? for control range doors do not hide anybody (x = 1), nor do parts of a stronghold that are less than 2" high (x = 2) */
+function vpHit(p, a, b, x) {
+  if (x > 1 && !p.fl && (p.k === 'w' ? Math.max(...p.o.map(v => v[1])) : p.z[1]) < 2) return false;
+  const X = p.k === 'w' ? (p.ax === 'x' ? 0 : 1) : -1;
+  const lo = X < 0 ? [0, 0, p.z[0]] : null,
+    clip = (k, l, h, t) => {
+      const d = b[k] - a[k];
+      if (Math.abs(d) < 1e-9) return a[k] > l && a[k] < h ? t : null;
+      let u = (l - a[k]) / d,
+        v = (h - a[k]) / d;
+      if (u > v) [u, v] = [v, u];
+      const r = [Math.max(t[0], u), Math.min(t[1], v)];
+      return r[0] < r[1] ? r : null;
+    };
+  const t = X < 0 ? clip(2, lo[2], p.z[1], [0, 1]) : clip(1 - X, p.a[0], p.a[1], [0, 1]);
+  if (!t) return false;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * (t[1] - t[0]),
+    n = Math.max(3, Math.min(200, Math.ceil(len / 0.04)));
+  for (let i = 0; i <= n; i++) {
+    const s = t[0] + ((t[1] - t[0]) * i) / n,
+      c = [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * s);
+    if (X < 0) {
+      const f = (c[2] - p.z[0]) / (p.z[1] - p.z[0]);
+      if (vpIn(c[0], c[1], p.b.map((v, j) => [v[0] + (p.t[j][0] - v[0]) * f, v[1] + (p.t[j][1] - v[1]) * f]))) return true;
+    } else {
+      const u = c[X],
+        z = c[2];
+      if (x && p.gate && u > p.gate[0] && u < p.gate[2] && z < p.gate[3]) continue;
+      if (vpIn(u, z, p.o) && !p.h.some(h => vpIn(u, z, h))) return true;
+      if (Math.abs(c[1 - X] - (p.a[0] + p.a[1]) / 2) < 0.04 && p.b.some(r => u > r[0] && u < r[2] && z > r[1] && z < r[3])) return true;
+    }
+  }
+  return false;
+}
+/* the letter of the first placed piece that the line a-b crosses, null = free. P = [{id, x, y, r, z}] */
+function vpBlocked(P, a, b, x) {
+  for (const q of P) {
+    const A = [...vpBack(q, a[0], a[1]), a[2] - q.z],
+      B = [...vpBack(q, b[0], b[1]), b[2] - q.z],
+      [w, d] = VPC[q.id].sz;
+    if (Math.max(A[0], B[0]) < -0.1 || Math.min(A[0], B[0]) > w + 0.1 || Math.max(A[1], B[1]) < -0.1 || Math.min(A[1], B[1]) > d + 0.1) continue;
+    if (VPC[q.id].parts.some(p => vpHit(p, A, B, x && (/[AB]/.test(q.id) ? 2 : 1)))) return q.id;
+  }
+  return null;
+}
 /* shared/gl-view: the solid shapes of the 3D views (killzone tab and example game), drawn by the graphics chip (WebGL 2) with a depth for every pixel,
    so that nothing shows through a wall and nothing jumps while the view turns. The picture is put onto the 2D canvas between the ground and the names.
    Terrain is worked out once (glTerrain) and stays in the memory of the chip; markers, equipment and operatives are sent each time (faces of the view).
@@ -3215,7 +3273,7 @@ const CLASSIFIED = [
      rules, gambits, OPSQ, btns, hints, UAX lists that need no code of their own (rules/team-rules)
      hooks                            functions that the engine calls at certain moments (TMH, rules/team-hooks) */
 const teamTables = () => ({
-  byTeam: { data: TD, tokens: TOKT, markers: TMKT, PLOYX, MOM, FEX, UACTT, rules: RULES, OPSQ, gambits: GAMB, btns: ABTN, hints: HINT },
+  byTeam: { data: TD, tokens: TOKT, markers: TMKT, PLOYX, MOM, FEX, UACTT, rules: RULES, OPSQ, gambits: GAMB, btns: ABTN, hints: HINT, ctl: MCTL },
   byName: { PICK, SPCOND, SPTXT, UACT, UTX, HARM, LASTACT, APE, XR, RRPLOY, FREEFX, UAX, IHN, IHP, GRENS, SWAP, MEDK, UAC },
 });
 /* a mission pack. sh = short name for its maps, hidden = not in the list; its maps belong to the killzone (OFFL, src/killzones) */
@@ -4003,6 +4061,7 @@ function startGame() {
     over: false,
     result: null,
   };
+  S.g.eq.forEach((e, s) => 'ammo' in e && (e.ammo = eqMax(s, 'ammo')));
   histClear();
   S.view = 'game';
   log('Game started: ' + tname(0) + ' vs ' + tname(1));
@@ -4071,8 +4130,8 @@ function enter(st) {
     G.paid = [{}, {}];
     G.pch = [{}, {}];
     if (G.eq)
-      G.eq.forEach(e => {
-        if ('ammo' in e) e.ammo = 1;
+      G.eq.forEach((e, s) => {
+        if ('ammo' in e) e.ammo = eqMax(s, 'ammo');
       });
   }
   if (st === 'gambit') G.gb = null;
@@ -7867,7 +7926,7 @@ function rList(side, asked) {
     T = !FRM && g() && RULES[teamOf(s)];
   if (!T || noFac(side)) return [];
   const c = rCtx(side);
-  return T.filter(e => rFits(e, c) && (asked || !(e.vars || rAsk(e, c)) || dOpt(side)[rKey(T, e)]));
+  return T.filter(e => rFits(e, c) && (asked || (e.vars ? dOpt(side)[rKey(T, e)] : !rAsk(e, c) || mTick(dOpt(side)[rKey(T, e)], rAsk(e, c), c))));
 }
 /* entries with the same key share one box (kn = its name) */
 const rKey = (T, e) => e.key || 'r' + T.indexOf(e);
@@ -7992,13 +8051,13 @@ function rOptHtml(w) {
       })
       .join('');
   if (!L.length && !sel) return '';
-  return `<div class="row" style="margin-top:6px">${sel}${L.map(e => {
-    const k = rKey(T, e),
-      t = e.key || e.n + rAsk(e, c);
-    if (seen[t]) return '';
-    seen[t] = 1;
-    return `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${esc(e.kn || e.n)}: ${esc(rAsk(e, c))} ${nib(e.kn || e.n, c.s)}</label>`;
-  }).join('')}</div>`;
+  return `<div class="row" style="margin-top:6px">${sel}${mBoxes(
+    L.filter(e => {
+      const t = e.key || e.n + rAsk(e, c);
+      return seen[t] ? false : (seen[t] = 1);
+    }).map(e => ({ k: `opt.${w}.${rKey(T, e)}`, v: dOpt(w)[rKey(T, e)], n: e.kn || e.n, t: rAsk(e, c), i: nib(e.kn || e.n, c.s) })),
+    c,
+  )}</div>`;
 }
 /* what the list of Strategy Ploys says about a ploy with entries here, '' = there are none */
 function rPloy(n, side) {
@@ -8042,7 +8101,7 @@ const opTpl = (s, ...k) => alive(s).find(o => isTeamOp(o) && inKz(o) && k.includ
 /* its operatives in the killzone, and all enemies there */
 const ownOps = s => alive(s).filter(o => isTeamOp(o) && inKz(o));
 const foeOps = (s, ctrl) => foeSides(s, ctrl).flatMap(f => g().ops[f].filter(inKz));
-const opPick = L => L.map(o => [o.id, o.name, `${o.w}/${o.mw} W`]);
+const opPick = L => L.map(o => [o.id, o.name, `${o.w}/${o.mw} W${mTag(o)}`]);
 /* ---------- STRATEGIC GAMBITS ---------- */
 const gambL = s => (GAMB[teamOf(s)] || []).filter(e => (!e.op || opTpl(s, ...e.op)) && (!e.tp || e.tp.includes(g().tp)) && (!e.if || e.if(s)));
 /* a dice that a rule asks for: G.rq = { k rule, s, v selection, id active operative } */
@@ -8318,7 +8377,7 @@ function opsHtml(p, i) {
   const c = p.cur && g().ops.flat().find(x => x.id == p.cur);
   if (c) return `${h}<h4 class="ask">${esc(c.name)}: what does it do?</h4><div class="acts">${E.opts(p.s, c).map(([v, t]) => b(esc(v), esc(t))).join('')}</div>`;
   const L = (E.who === 'foe' ? foeOps(p.s) : E.who === 'any' ? foeOps(p.s).concat(ownOps(p.s)) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o, p)));
-  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
+  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}${esc(mTag(o, p.op && opAt(p.s, p.op)))}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
 }
 /* the button was tapped; the question is already taken out of G.pend and comes back while something is left */
 function opsDo(p, v) {
@@ -8429,7 +8488,7 @@ Object.entries({
           (t.rn = t.rn || []).push(side + e.k);
           useUp(e, c.s, a, c.o || {});
         }
-        if (e.on) e.on(c, dOpt(side)[rKey(RULES[teamOf(c.s)], e)], t);
+        if (e.on) e.on(c, e.vars ? dOpt(side)[rKey(RULES[teamOf(c.s)], e)] : 1, t);
         log(`${pname(c.s)}: ${e.n}`);
       });
     });
@@ -9287,6 +9346,7 @@ function eaHas(s, o, X) {
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
+  if (k === 'pbar' && (tmkGet(a.s, 'pbar') || {}).gone) return 'it was removed from the killzone';
   if (k === 'pbar') return actWhy(a, o, 'rep', apOf(a, X.c), apl);
   if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
@@ -10565,7 +10625,7 @@ function atkEval() {
    rg    [inches, text]: distance of its rule, only shown while it is being placed
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
-   set   placed before the battle */
+   set   placed before the battle;  x2 = operative whose kill team sets up a second one (Well Stocked);  brk = opens thin walls close to it (plBreach) */
 const PLR = 0.4,
   PLM = 0.79;
 /* Sizes of the plastic pieces, no official numbers exist. Herbert's list (25 Dec 2026), the same within 1-4 mm in the listing of a maker of copies
@@ -10573,7 +10633,7 @@ const PLR = 0.4,
    Herbert's list only: light barricade 50 x 10 x 25 high, ammo cache 25 x 13, mines 30 x 13, smoke 36 x 18.
    Estimated from the photos: depth of the heavy barricade 13 mm, heights of ammo cache and mines; Comms Device = a 20 mm marker */
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
+  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', x2: 'rtsm', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
   comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own', rg: [1, 'Control range: an operative this close can control the Comms Device'] },
   mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', rg: [1, 'Control range: the first operative this close sets the Mines off'], on: s => mineOn(s) },
   razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2', rg: [1, 'Crossing the wire this close to it counts as 1" more'] },
@@ -10615,12 +10675,15 @@ const plMany = (D, k, x) => {
   const n = D.x || 1;
   return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
 };
+/* how many of an equipment that is placed: number, and uses of one that is used later */
+const eqTwo = (s, k) => ((PLEQ[k] || {}).x2 && isT(s, 'ratlings') && ((g() || {}).ops || [])[s] && g().ops[s].some(o => o.tpl === PLEQ[k].x2) ? 1 : 0);
+const eqMax = (s, k) => eqUses(k, S.cfg.p[s].equip || {}) + eqTwo(s, k);
 function plEq(s) {
   if (s && pve()) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
-    .flatMap(k => plMany(PLEQ[k], k, { set: 1, eq: k, info: 'eq|' + k }));
+    .flatMap(k => plMany(eqTwo(s, k) ? { ...PLEQ[k], x: 2 } : PLEQ[k], k, { set: 1, eq: k, info: 'eq|' + k }));
 }
 function plOps(s) {
   const G = g(),
@@ -10680,6 +10743,36 @@ function tmkOn() {
   if (!l.length) return [];
   const D = {};
   return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
+}
+/* Breach marker: the walls of the closest terrain feature that are at most 1" thick and within 1" of the marker (Accessible while an operative is within 1" of it).
+   [[from, to, height of the ground, height up to which it is drawn]], from and to = points on the board in the middle of the wall. Lines of sight stay as they are */
+function plBreach(m) {
+  const z = m.z || 0,
+    L = (curLay().p || [])
+      .filter(q => !q.h && VPC[q.id])
+      .flatMap(q =>
+        VPC[q.id].parts
+          .filter(p => p.k === 'w' && p.a[1] - p.a[0] <= 1)
+          .map(p => {
+            const [u, v] = vpBack(q, m.x, m.y),
+              X = p.ax === 'x',
+              us = p.o.map(e => e[0]),
+              zs = p.o.map(e => e[1] + (q.z || 0)),
+              [c, a] = X ? [u, v] : [v, u],
+              off = Math.max(0, p.a[0] - a, a - p.a[1]) - PLR,
+              lo = Math.min(...us),
+              hi = Math.max(...us),
+              gap = Math.max(0, Math.hypot(Math.max(0, off), Math.max(0, lo - c, c - hi) - (off > 0 ? 0 : PLR))),
+              half = Math.sqrt(Math.max(0, (1 + PLR) ** 2 - (off + PLR) ** 2)),
+              am = (p.a[0] + p.a[1]) / 2,
+              at = e => (X ? vpAt(q, e, am) : vpAt(q, am, e)),
+              z0 = Math.max(z, Math.min(...zs));
+            return { q, gap, l: [at(Math.max(lo, c - half)), at(Math.min(hi, c + half)), z0, Math.min(Math.max(...zs), z0 + 2)], ok: gap <= 1 && Math.min(hi, c + half) - Math.max(lo, c - half) > 0.1 && Math.max(...zs) > z + 0.3 && Math.min(...zs) < z + 1 };
+          }),
+      )
+      .filter(x => x.ok)
+      .sort((a, b) => a.gap - b.gap);
+  return L.filter(x => x.q === L[0].q).map(x => x.l);
 }
 /* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
 const plQuiet = (s, M) => !M.eq && !M.ploy && !M.ask && (TMKT[teamOf(s)] || []).some(x => x.k === M.k);
@@ -11375,6 +11468,496 @@ function posMissing() {
   const l = [0, 1, 2].flatMap(posList).map(x => x.o.at);
   return l.some(Boolean) ? l.filter(a => !a || a.mv).length : 0;
 }
+/* rules/measure: Distances and lines of sight between operatives that stand on the map: the app answers "within 6 inches?" and "visible?" itself.
+   Only for places that are up to date: who has moved since (o.at.mv) or does not stand on the map is asked about as before. Every answer can be changed by hand */
+/* A place: { o operative, s player, A footprint (rules/placing), z, h height of the model }, or a marker { m, n name, A, z, R } */
+const mUp = o => !!(o && o.at && !o.at.mv && inKz(o));
+const mPl = o => {
+  if (!mUp(o)) return null;
+  const s = sideOf(o),
+    M = s < 0 ? null : posM(s, { o, i: 0 });
+  return M && { o, s, A: Object.assign(plFoot(M, o.at), { z1: o.at.z || 0 }), z: o.at.z || 0, h: M.tall, R: M.R };
+};
+/* everything the answers depend on */
+let MCA = { k: '' };
+function mCache() {
+  const G = g(),
+    k = G ? JSON.stringify([G.id, S.cfg.layout, G.nm, G.tp, G.dzo, (G.tmk || []).length, G.tmk, G.ops.map(l => l.map(o => (inKz(o) ? [o.id, o.at, o.bs] : 0)))]) : '';
+  if (MCA.k !== k) MCA = { k, v: {} };
+  return MCA.v;
+}
+const mMemo = (k, f) => {
+  const c = mCache();
+  return k in c ? c[k] : (c[k] = f());
+};
+const mOn = () => !!g() && !FRM && plMap() && posCan();
+/* ---------- distance ---------- */
+const mGap = (P, Q) => plGap(P.A, Q.A);
+/* in inches from base to base, null = one of them has no place that is up to date */
+const mDist = (a, b) => {
+  const P = mPl(a),
+    Q = mPl(b);
+  return P && Q ? mGap(P, Q) : null;
+};
+const mNum = d => (Math.round(d * 10) / 10).toFixed(1) + '"';
+/* ---------- visible: from the head of one to any part of the other, bases do not count ---------- */
+const mPieces = () => mMemo('pcs', () => curLay().p.filter(q => !q.h && VPC[q.id]).map(q => ({ id: q.id, x: q.x, y: q.y, r: q.r || 0, z: q.z || 0 })));
+/* barricades: { P corners, z0, z1, t light | heavy, k, port } */
+const MBAR = { lbar: 'light', hbar: 'heavy', pbar: 'light' };
+const mBars = () => mMemo('bars', () => tmkOn().filter(({ M }) => MBAR[M.eq] && M.b).map(({ m, M }) => Object.assign(plFoot(M, m), { t: MBAR[M.eq], id: m.s + M.k, port: M.eq === 'pbar' ? 1 : 0 })));
+/* the parts t0-t1 of the line p-q (0..1) inside the outline P */
+function mIn(p, q, P) {
+  const dx = q[0] - p[0],
+    dy = q[1] - p[1],
+    T = [0, 1];
+  plEdges(P).forEach(([a, b]) => {
+    const ex = b[0] - a[0],
+      ey = b[1] - a[1],
+      k = dx * ey - dy * ex;
+    if (Math.abs(k) < 1e-9) return;
+    const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / k,
+      u = ((a[0] - p[0]) * dy - (a[1] - p[1]) * dx) / k;
+    if (t > 0 && t < 1 && u >= 0 && u <= 1) T.push(t);
+  });
+  T.sort((a, b) => a - b);
+  const out = [];
+  for (let i = 1; i < T.length; i++) {
+    const m = (T[i - 1] + T[i]) / 2;
+    if (T[i] - T[i - 1] > 1e-6 && vpIn(p[0] + dx * m, p[1] + dy * m, P)) out.push([T[i - 1], T[i]]);
+  }
+  return out;
+}
+const mBarHit = (a, b, bars) =>
+  bars.some(B => mIn(a, b, B.P).some(([t0, t1]) => {
+    const z = [t0, t1].map(t => a[2] + (b[2] - a[2]) * t);
+    return Math.min(...z) < B.z1 && Math.max(...z) > B.z0;
+  }));
+/* points of the target: its body, or the surface of a marker */
+const mPts = Q =>
+  Q.h
+    ? [[0.95, 0.3], [0.6, 0.6], [0.3, 0.55]].flatMap(([f, r]) => [[0, 0]].concat(Array.from({ length: 10 }, (_, i) => [Math.cos((i * Math.PI) / 5), Math.sin((i * Math.PI) / 5)])).map(([u, v]) => [Q.o.at.x + u * r * Q.R, Q.o.at.y + v * r * Q.R, Q.z + 0.14 + (Q.h - 0.14) * f]))
+    : plOut(Q.A).map(p => [...p, Q.z + 0.1]).concat([[...plBox(Q.A).slice(0, 2).map((v, i) => (v + plBox(Q.A)[i + 2]) / 2), Q.z + 0.1]]);
+/* true, false, or null = so little can be seen that it has to be checked on the table; ctl = for control range (doors do not count) */
+function mSee(P, Q, ctl) {
+  if (P.o && P.o === Q.o) return true;
+  const e = [P.o.at.x, P.o.at.y, P.z + P.h - 0.1],
+    pcs = mPieces(),
+    bars = mBars();
+  let n = 0;
+  for (const q of mPts(Q))
+    if (!mBarHit(e, q, bars) && !vpBlocked(pcs, e, q, ctl) && ++n > 2) return true;
+  return n ? null : false;
+}
+const mVis = (a, b) => {
+  const P = mPl(a),
+    Q = mPl(b);
+  return P && Q ? mMemo(`v${a.id}|${b.id}`, () => mSee(P, Q)) : null;
+};
+/* within control range: 1" and visible to one of the two */
+const mCtl = (P, Q) => {
+  if (mGap(P, Q) > 1.005) return false;
+  const v = mMemo(`c${P.o.id}|${Q.o ? Q.o.id : Q.m}`, () => mSee(P, Q, 1));
+  return v || !Q.o ? v : mSee(Q, P, 1) || v;
+};
+/* ---------- cover and obscured: targeting lines from the point of its base that suits the shooter best to the facing side of the target ---------- */
+/* what a Volkus part counts as; fire steps never give cover. The parapet on top of a large ruin is Light */
+const MLIGHT = /[IJK]/,
+  MNONE = /[LMN]/;
+const mSolids = () =>
+  mMemo('sol', () => {
+    const G = plGeo(),
+      par = f => /[CD]/.test(f.id) && G.F.some(s => s.id === f.id && s.z1 > 1 && f.z0 > s.z1 - 0.15);
+    return [...G.W, ...G.D, ...G.F]
+      .filter(f => !MNONE.test(f.id))
+      .map(f => ({ P: f.P, B: f.B, z0: f.z0, z1: f.z1, id: f.id, t: MLIGHT.test(f.id) || par(f) ? 'light' : 'heavy' }))
+      .concat(mBars().map(b => Object.assign({ B: plBB(b.P) }, b)));
+  });
+const mPtD = (x, y, z, P) => plGap({ c: [x, y], r: 0, z0: z, z1: z }, P.A);
+/* what one targeting line crosses: into C (cover: feature -> type) and O (features that obscure) */
+function mLine(p, q, P, Q, near, C, O) {
+  const flat = Math.abs(p[2] - q[2]) < 0.8,
+    lo = Math.min(p[2], q[2]),
+    bb = [Math.min(p[0], q[0]) - 0.01, Math.min(p[1], q[1]) - 0.01, Math.max(p[0], q[0]) + 0.01, Math.max(p[1], q[1]) + 0.01];
+  near.forEach(f => {
+    if (!plNear(bb, f.B)) return;
+    if (flat && (f.z0 > lo + 1.2 || f.z1 < lo + 0.15)) return;
+    mIn(p, q, f.P).forEach(([a, b]) => {
+      if (!flat) {
+        const dz = q[2] - p[2],
+          u = [(f.z0 - p[2]) / dz, (f.z1 - p[2]) / dz].sort((x, y) => x - y);
+        a = Math.max(a, u[0]);
+        b = Math.min(b, u[1]);
+        if (b - a < 1e-4) return;
+      }
+      const at = t => [0, 1, 2].map(i => p[i] + (q[i] - p[i]) * t);
+      /* cover: the part closest to the target is within its control range; a portable barricade only covers who is connected to it */
+      const e = at(b);
+      if (mPtD(...e, Q) <= (f.port ? 0.15 : 1.005) && C[f.id] !== 'heavy') C[f.id] = f.t;
+      if (f.t === 'heavy' && !O[f.id]) for (let i = 0; i <= 6; i++) {
+        const m = at(a + ((b - a) * i) / 6);
+        if (mPtD(...m, P) > 1.005 && mPtD(...m, Q) > 1.005) {
+          O[f.id] = 1;
+          break;
+        }
+      }
+    });
+  });
+}
+/* { cover, obs, one: 1 = cover and obscured come from the same terrain feature, only one of them counts } */
+function mCover(a, b) {
+  const P = mPl(a),
+    Q = mPl(b);
+  if (!P || !Q) return null;
+  return mMemo(`k${a.id}|${b.id}`, () => {
+    const c = [Q.o.at.x, Q.o.at.y],
+      out = plOut(Q.A),
+      B = [plBox(P.A), plBox(Q.A)],
+      box = [Math.min(B[0][0], B[1][0]), Math.min(B[0][1], B[1][1]), Math.max(B[0][2], B[1][2]), Math.max(B[0][3], B[1][3])],
+      near = mSolids().filter(f => plNear(box, f.B));
+    let best = null;
+    for (const [x, y] of [[P.o.at.x, P.o.at.y], ...plOut(P.A)]) {
+      const C = {},
+        O = {},
+        /* the side of the base that faces this point */
+        T = out.filter(([u, v]) => (u - c[0]) * (x - c[0]) + (v - c[1]) * (y - c[1]) >= -0.02 * Q.R).map(([u, v]) => [c[0] + (u - c[0]) * 0.97, c[1] + (v - c[1]) * 0.97]);
+      T.forEach(t => mLine([x, y, P.z + 0.05], [...t, Q.z + 0.05], P, Q, near, C, O));
+      const cv = Object.values(C),
+        ob = Object.keys(O),
+        cover = cv.includes('heavy') ? 'heavy' : cv.length ? 'light' : 'none',
+        one = cv.length && ob.length && !Object.keys(C).some(i => ob.some(j => j !== i)) ? 1 : 0,
+        r = { cover, obs: ob.length > 0, one, w: (cover === 'none' ? 0 : cover === 'light' ? 2 : 2.5) + (ob.length ? 1 : 0) - (one ? 1 : 0) };
+      if (!best || r.w < best.w) best = r;
+      if (!r.w) break;
+    }
+    return best;
+  });
+}
+/* ---------- the conditions of a shot ---------- */
+/* boxes that the files of the teams draw themselves (dOpt): [team, key, attack s / f / '' = both, side 0 roller of the attack dice / 1 / 2 = both, condition in words or as a function (own operative, the other one, context)];
+   a team with ! in front is the team of the opponent of this side */
+const mTpl = (s, k) => alive(s).filter(o => o.tpl === k && inKz(o));
+const mNear = (l, o, n) => mAny(l.filter(x => x !== o).map(x => (mUp(x) ? mDist(x, o) <= n + 0.005 : null)));
+const mNot = v => (v == null ? null : !v);
+const MHAND = [
+  ['death-korps', 'terr', 'f', 0, 'it is wholly within your territory'],
+  ['death-korps', 'prm', '', 2, (o, x, c) => mNear(mTpl(c.s, 'dkze'), o, 3)],
+  ['death-korps', 'spt', 's', 0, (o, x, c) => mNear(mTpl(c.s, 'dksp'), o, 3)],
+  ['vespid-stingwings', 'oc1', 's', 0, (o, x) => (o.at.z || 0) - (x.at.z || 0) >= 0.95],
+  ['vespid-stingwings', 'gr6', 's', 1, (o, x) => mDist(o, x) <= 6.005],
+  ['vespid-stingwings', 'aeg', 's', 0, (o, x, c) => mAny(mTpl(c.s, 'vsdr').map(q => (mUp(q) ? mAll([mDist(q, o) <= 6.005, mVis(q, o), mVis(q, x), mNot(mAny(foeOps(c.s).map(y => (mUp(y) ? mCtl(mPl(q), mPl(y)) : null))))]) : null)))],
+  ['!raveners', 'crest', '', 2, (o, x, c) => mNear(mTpl(sideOf(x), 'rvpr'), o, 3)],
+  ['xv26-stealth-battlesuits', 'xv3', 's', 1, (o, x) => mDist(o, x) <= 3.005],
+  ['sanctifiers', 'stw', '', 2, (o, x, c) => mNot(mNear(alive(c.s).filter(inKz), o, 6))],
+  ['sanctifiers', 'cvf', 's', 1, (o, x, c) => mAll([mDist(o, x) > 6.005, o.tpl === 'salv' || mNear(mTpl(c.s, 'salv'), o, 6)])],
+  ['sanctifiers', 'sch', '', 2, (o, x, c) => o.tpl === 'drill' || mNear(mTpl(c.s, 'drill'), o, 6)],
+  ['!plague-marines', 'cont', '', 2, (o, x) => mNear(alive(sideOf(x)).filter(y => inKz(y) && isTeamOp(y) && ((o.tok || {}).poison || y.tpl === 'icon')), o, 3)],
+];
+function mHand(w) {
+  const d = D(),
+    c = rCtx(w),
+    o = dOp(w),
+    x = dOp(1 - w);
+  MHAND.forEach(([t, k, m, sd, f]) => {
+    const foe = t[0] === '!';
+    if (teamOf(sideOf(foe ? x : o)) !== t.slice(foe ? 1 : 0) || (m && m !== d.mode[0]) || (sd < 2 && sd !== w)) return;
+    const v = typeof f === 'string' ? (mSay(f, c) || { ok: null }).ok : f(o, x, c);
+    if (v != null) dOpt(w)[k] = v;
+  });
+}
+/* filled in once for each target and each change on the map; what the player changes afterwards stays */
+function mFill() {
+  const d = D(),
+    c = d.cond,
+    a = dOp(0),
+    b = dOp(1);
+  if (!mOn() || !mUp(a) || !mUp(b)) return;
+  const k = [d.mode, a.id, b.id, JSON.stringify([a.at, b.at, (g().tmk || []).filter(m => /bar/.test(m.k))])].join('|');
+  if (c.mq === k) return;
+  c.mq = k;
+  /* boxes ticked for another target are measured again */
+  [0, 1].forEach(w => {
+    const T = RULES[teamOf(w ? d.ds : d.as)] || [],
+      x = rCtx(w);
+    rList(w, 1).forEach(e => !e.vars && rAsk(e, x) && mSay(rAsk(e, x), x) && delete dOpt(w)[rKey(T, e)]);
+  });
+  mHand(0);
+  mHand(1);
+  if (d.mode !== 'shoot') return;
+  const v = mCover(a, b),
+    h = (a.at.z || 0) - (b.at.z || 0);
+  Object.assign(c, { cover: v.cover, obs: v.obs && !v.one, near2: mDist(a, b) <= 2.005, van: h >= 3.95 ? 2 : h >= 1.95 ? 1 : 0 });
+}
+/* Range of a weapon, 0 = no limit */
+const mRng = w => +((/^Range (\d+)/.exec((w.x || []).find(x => /^Range /.test(x)) || '') || [])[1] || (w.r || {}).rng || 0);
+/* what the map says about the target, above the conditions */
+function mShotHtml() {
+  const a = dOp(0),
+    b = dOp(1);
+  if (!mOn() || !a || !b || (!a.at && !b.at)) return '';
+  const old = [a, b].filter(o => !mUp(o));
+  if (old.length) return `<p class="hint">${old.map(o => esc(o.name) + (o.at ? ' has moved since it was placed' : ' is not on the map')).join(', ')}: the map cannot answer.</p>${mAgain(old[0])}`;
+  const v = mVis(a, b),
+    c = mCover(a, b),
+    r = mRng(D().aw),
+    n = mDist(a, b);
+  return `<p class="sm mpl"><b>From the map:</b> ${mNum(n)} away${r ? (n > r + 0.005 ? `, <b class="mno">out of Range ${r}"</b>` : `, within Range ${r}"`) : ''}, ${v ? 'visible' : v === false ? '<b class="mno">not visible</b>' : 'hardly visible, check it on the table'}. Cover, obscured and Vantage are filled in below; you can change them.${c.one ? ' The same terrain feature gives cover and obscures: the defender can choose obscured instead.' : ''}</p>`;
+}
+const mAgain = o => `<button type="button" class="mini" data-a="pl-go" data-v="${esc(sideOf(o) + '|' + POSK + o.id)}">Place ${esc(o.name)} on the map</button>`;
+/* short text behind a name in a list of operatives: the distance to the active one (or to `from`) */
+function mTag(o, from) {
+  const a = from || (mOn() && g().act ? actOp() : null);
+  if (!mOn() || !a || a === o) return '';
+  const d = mDist(a, o);
+  return d == null ? '' : ` · ${mNum(d)}${mVis(a, o) === false ? ', not visible' : ''}`;
+}
+/* ---------- conditions in words: "the target is within 6\"", "it is visible to and within 3\" of the Icon Bearer" ---------- */
+/* markers of player s by name; objective: the objective markers */
+const mMk = (m, n, R, k) => ({ m: k, n, A: plFoot(R ? { R } : { R: PLR }, m), z: m.z || 0 });
+const mObj = () => mkNow().filter(m => !m.off).map(m => mMk(m, m.n, PLM, 'obj' + m.i));
+const mOwnMk = (s, ok) => tmkOn().filter(({ m, M }) => m.s === s && !M.b && ok(M)).map(({ m, M }) => Object.assign(mMk(m, M.n, 0, s + m.k), { A: plFoot(M, m) }));
+/* yes, no or null of several answers */
+const mAny = l => (l.includes(true) ? true : l.includes(null) ? null : false);
+const mAll = l => (l.includes(false) ? false : l.includes(null) ? null : true);
+/* what a name in a condition means: { l places, miss: 1 = somebody it could mean has no place }, null = not understood */
+function mRef(t, c) {
+  const S0 = l => ({ l: l.map(mPl).filter(Boolean), miss: l.some(o => !mUp(o)) }),
+    own = alive(c.s).filter(inKz);
+  if (/^(it|its position)$/.test(t)) return c.o ? S0([c.o]) : null;
+  if (t === 'the target') return S0([dOp(1)].filter(Boolean));
+  if (t === 'the shooter' || t === 'the operative that shoots') return S0([dOp(0)].filter(Boolean));
+  if (t === 'the enemy operative') return c.x ? S0([c.x]) : null;
+  if (/^(your other operatives|another operative|one of your other operatives)$/.test(t)) return S0(own.filter(o => o !== c.o));
+  if (t === 'one of your operatives') return S0(own);
+  if (/^(all |an )?enemy operatives?$/.test(t)) return S0(foeOps(c.s));
+  if (t === 'an objective marker') return { l: mObj() };
+  if (t === 'an objective/mission marker') return { l: mObj().concat(mOwnMk(c.s, M => !!M.ev)) };
+  /* the marker that a ploy has selected (rules/control) */
+  if (t === 'the selected marker') {
+    const l = mObj().filter(q => ctlL(c.s).some(e => e.sel && ctlSel(c.s, e, q)));
+    return l.length ? { l } : null;
+  }
+  if (t === 'another operative (no drone)') return S0(own.filter(o => o !== c.o && !isDrone(c.s, o)));
+  if (/^(all |the )?enemy operatives it is visible to$/.test(t)) return S0(foeOps(c.s).filter(o => !mUp(o) || mVis(o, c.o) !== false));
+  const mk = /^(?:the|your|a) (?:selected )?(.+) marker$/.exec(t);
+  if (mk) {
+    const l = mOwnMk(c.s, M => M.n.toLowerCase().replace(/ marker.*$/, '') === mk[1]);
+    return l.length ? { l } : null;
+  }
+  const n = /^(?:the |an? friendly |another friendly |one of your |your |an? )?([^"(),]+?)( operatives)?$/.exec(t);
+  if (!n) return null;
+  const w = n[1].replace(/s$/, ''),
+    l = own.filter(o => (/^another/.test(t) ? o !== c.o : true) && [(tplOf(c.s, o) || {}).n || '', o.name].some(x => new RegExp('(^|[ -])' + w.replace(/[^a-z -]/g, '.') + '($|[ -])').test(x.toLowerCase())));
+  return l.length ? S0(l) : null;
+}
+/* one plain condition: { ok, d: the distance it depends on }, null = the map cannot tell */
+function mOne(t, c) {
+  let m;
+  if ((m = /^(it|the target|the enemy operative) contests (an objective marker|an objective\/mission marker)$/.exec(t))) {
+    const A = mRef(m[1], c),
+      B = mRef(m[2], c);
+    return A && B && !A.miss && A.l.length ? { ok: mAny(B.l.map(q => mCtl(A.l[0], q))) } : null;
+  }
+  if ((m = /^(it|the target|the enemy operative) is (?:wholly within|in) (your territory|the territory of your opponent|(?:the )?opponent's territory|enemy territory)$/.exec(t))) {
+    const A = mRef(m[1], c),
+      z = c.s < 2 && plZone(m[2] === 'your territory' ? c.s : 1 - c.s);
+    return A && !A.miss && A.l.length && z ? { ok: plWithin(A.l[0].A, z, 0) } : null;
+  }
+  if ((m = /^(it|the enemy operative) is at least (\d+)" (higher|lower) than (the killzone floor|it)$/.exec(t))) {
+    const A = mRef(m[1], c),
+      B = m[4] === 'it' ? mRef('it', c) : { l: [{ z: 0 }] };
+    if (!A || !B || A.miss || B.miss || !A.l.length || !B.l.length) return null;
+    const h = (A.l[0].z - B.l[0].z) * (m[3] === 'lower' ? -1 : 1);
+    return { ok: h >= m[2] - 0.05 };
+  }
+  if (/^(it is|the target is) in cover from the perspective of the target$/.test(t)) {
+    const v = dOp(1) && mCover(dOp(1), c.o);
+    return v ? { ok: v.cover !== 'none' && mDist(dOp(1), c.o) > 2.005 } : null;
+  }
+  if (/^light or heavy terrain is within control range of it$/.test(t)) {
+    const A = mPl(c.o);
+    return A ? { ok: mSolids().some(f => plGap(A.A, f) <= 1.005) } : null;
+  }
+  if (/^a part of the base of the target is underneath vantage terrain$/.test(t)) {
+    const A = dOp(1) && mPl(dOp(1));
+    return A ? { ok: plGeo().F.some(f => f.z0 > A.z + 1 && plOut(A.A).some(p => vpIn(p[0], p[1], f.P))) } : null;
+  }
+  if (!(m = /^(.+?) is (visible to and )?(within|more than) (?:(\d+)"|control range)(?: (?:of|from) (.+)| away)?$/.exec(t))) return null;
+  const A = mRef(m[1], c),
+    one = /^(it|the target|the shooter|the enemy operative)$/.test(m[1]),
+    /* without a second name: to the other operative of the attack */
+    B = m[5] ? mRef(m[5], c) : c.o && c.x ? mRef(one && m[1] !== 'it' ? (mRef(m[1], c) || { l: [] }).l.some(p => p.o === c.o) ? 'the enemy operative' : 'it' : one ? 'the enemy operative' : 'it', c) : null;
+  if (!A || !B || !A.l.length || A.miss) return null;
+  const P = A.l[0],
+    n = +m[4] || 1,
+    more = m[3] === 'more than',
+    L = B.l.map(Q => {
+      const d = P.o && P.o === Q.o ? 0 : mGap(P, Q);
+      if (more) return [d > n + 0.005, d];
+      if (!m[4]) return [P.o ? mCtl(P, Q) : Q.o ? mCtl(Q, P) : null, d];
+      return [d <= n + 0.005 && (!m[2] || (Q.o ? mSeeM(Q, P) : null)), d];
+    }),
+    ok = more ? mAll(L.map(x => x[0]).concat(B.miss ? null : [])) : mAny(L.map(x => x[0]).concat(B.miss ? null : []));
+  if (!L.length) return B.miss ? null : { ok: more };
+  /* the closest one, or the closest one that fulfils it */
+  const s = L.filter(x => x[0] === ok).sort((x, y) => x[1] - y[1])[0];
+  return ok == null || !s ? null : { ok, d: s[1], n };
+}
+const mSeeM = (Q, P) => mMemo(`v${Q.o.id}|${P.o ? P.o.id : P.m}`, () => mSee(Q, P));
+/* a condition as the rules lists write it (ask); c = rCtx(side). "a or b": the second half can leave out the subject */
+function mSay(txt, c) {
+  if (!mOn() || !c.o) return null;
+  const t = txt
+    .toLowerCase()
+    .replace(/ \((ceaseless|injured has no effect|5 tokens: seek|cover save)\)$/, '')
+    .replace(/an objective marker or (your|one of your) mission markers?/, 'an objective/mission marker')
+    .replace('within its control range', 'within control range of it');
+  if (/, |^use|once per/.test(t)) return null;
+  return mMemo(`t${c.o.id}|${c.x ? c.x.id : ''}|${c.side}|${dOp(0) ? dOp(0).id : ''}|${t}`, () => {
+    const all = mOne(t, c);
+    if (all || !/ or | and /.test(t)) return all;
+    const both = / and (?!within)/.test(t.replace(/visible to and /g, '')),
+      p = t.split(both ? / and (?!within)/ : ' or '),
+      sj = /^(it|the target|the enemy operative|the shooter) (is|contests)/.exec(p[0]) || /^(it|the target)$/.exec(p[0]);
+    if (p.length !== 2 || !sj) return null;
+    const verb = /^.+? contests .+$/.exec(p[1]) ? p[1].replace(/^.+? contests/, 'contests') : '',
+      a = sj[2] ? p[0] : verb && `${p[0]} ${verb}`,
+      b = /^(it|the target|the enemy operative|the shooter) /.test(p[1]) ? p[1] : /^(within|more than|wholly|in |visible)/.test(p[1]) ? `${sj[1]} is ${p[1]}` : sj[2] === 'contests' ? `${sj[1]} contests ${p[1]}` : p[0].replace(/ (of|from) .+$/, (_, w) => ` ${w} ${p[1]}`);
+    if (!a) return null;
+    const R = [mOne(a, c), mOne(b, c)],
+      ok = (both ? mAll : mAny)(R.map(r => (r ? r.ok : null)));
+    return ok == null ? null : Object.assign({}, R.find(r => r && r.ok === ok), { ok });
+  });
+}
+/* ---------- boxes ---------- */
+/* is the box of this condition ticked? What the player taps wins over the map; v = value of the box, undefined = not touched */
+const mTick = (v, txt, c) => (v != null ? !!v : ((txt && mSay(txt, c)) || {}).ok === true);
+const mWhy = r => (r && r.d != null ? `${mNum(r.d)}${Math.abs(r.d - r.n) < 0.15 ? ', close: check it on the table' : ''}` : r ? 'from the map' : '');
+/* L = [{ k name of the field, v value, n rule, t condition, i its info button }]: open boxes for what applies or cannot be measured, one folded line for the rest */
+function mBoxes(L, c) {
+  const h = [],
+    no = [];
+  L.forEach(e => {
+    const r = mSay(e.t, c),
+      x = `<label class="ckl"><input type="checkbox" data-df="${e.k}" ${mTick(e.v, e.t, c) ? 'checked' : ''}> ${esc(e.n)}: ${esc(e.t)}${r ? ` <span class="mpt">${mWhy(r)}</span>` : ''} ${e.i || ''}</label>`;
+    (r && !r.ok && !e.v ? no : h).push(x);
+  });
+  return h.join('') + (no.length ? `<details class="mnd" data-k="mno" ${OPEN.has('mno') ? 'open' : ''}><summary>${no.length} rule${no.length > 1 ? 's do' : ' does'} not apply according to the map</summary>${no.join('')}</details>` : '');
+}
+/* rules/control: Who controls a marker? Worked out from the operatives on the map: total APL of those that contest it (within control range), with every rule that counts there.
+   The rules of a team stand in its file as `ctl` (addTeam), a list of { n name of the rule, if(s) condition and one of these:
+     op [keys], me +1 or -1: APL of these operatives, as: value instead of their APL (max: 1 = only if that is more), no: 1 = they never contest, win: 1 = they control whatever they contest
+     foe -1: total APL of the enemy, if one of the enemies that contest it is within d inches of one of its places at(s)
+     own +1: total APL of the own operatives, if one of them contests it and the marker is within d inches of one of its places at(s)
+     sel 1: only at the marker that the rule has selected; it is chosen in the box of the marker, G.ctm[s][name] = 'obj1', or mk = team marker standing on it
+     far 1: the operative with the rule contests the selected marker from any distance with an APL of 1 and controls it as long as the enemy does not
+     node(s) places that count like an operative with the APL apl; apl 0 = they only control what no enemy contests }
+   tok: name of a token instead of op. Against an enemy operative: foeTok (its token) or foeIs(s, o) with me, or zero: 1 = it cannot control markers */
+const MCTL = {};
+const ctlOps = (s, k) => alive(s).filter(o => isTeamOp(o) && inKz(o) && k.includes(o.tpl));
+/* places of operatives (their keys) and of team markers, to measure from */
+const ctlAt = (s, k) => ctlOps(s, k).map(mPl).filter(Boolean);
+const ctlMk = (s, re) => mOwnMk(s, M => re.test(M.k));
+const ctlL = s => (MCTL[teamOf(s)] || []).filter(e => s < 2 && !gbNpo(s) && (!e.if || e.if(s)));
+const ctlIs = (e, o) => (e.op ? e.op.includes(o.tpl) : e.tok ? hasTok(o, e.tok) : !!e.is && e.is(sideOf(o), o));
+/* is marker Q the one that the rule has selected? */
+function ctlSel(s, e, Q) {
+  const l = e.mk ? ctlMk(s, e.mk) : [];
+  return l.length ? l.some(m => mGap(m, Q) < 0.3) : (((g().ctm || [])[s] || {})[e.n] || '') === Q.m;
+}
+const ctlHere = (s, e, Q) => !e.sel || ctlSel(s, e, Q);
+/* the objective marker i now: { t: [total of each player], w: 0 | 1 | 2 = nobody | null = not certain, l: [[player, line]], old: operatives without a current place } */
+function ctlOf(i) {
+  if (!mOn()) return null;
+  const Q = mObj().find(q => q.m === 'obj' + i),
+    m = mkNow()[i],
+    S3 = [0, 1, 2].filter(s => (g().ops[s] || []).length);
+  if (m && m.c) return { t: [0, 1, 2].map(s => (sideOf(m.c) === s ? 1 : 0)), w: sideOf(m.c), l: [[sideOf(m.c), `${m.c.name} carries it`]], old: [] };
+  if (!Q || !posOn().length) return null;
+  return mMemo('ctl' + i + JSON.stringify([g().ctm, g().hkF, g().xvJ, S3.map(s => g().ops[s].map(o => [o.tok, o.w]))]), () => {
+    const all = S3.flatMap(s => g().ops[s].filter(inKz).map(o => ({ s, o, P: mPl(o) }))),
+      old = all.filter(x => !x.P).map(x => x.o),
+      l = [],
+      t = [0, 0, 0],
+      win = [];
+    let sure = !old.length;
+    const C = [0, 1, 2].map(s =>
+      all.filter(x => {
+        if (x.s !== s || !x.P || mGap(x.P, Q) > 1.005 || (isTeamOp(x.o) && ctlL(s).some(e => e.no && ctlIs(e, x.o)))) return false;
+        const v = mCtl(x.P, Q);
+        if (v == null) sure = false;
+        return v !== false;
+      }),
+    );
+    C.forEach((L, s) => {
+      const R = ctlL(s);
+      L.forEach(({ o }) => {
+        const mine = isTeamOp(o) ? R.filter(e => (e.me || e.as != null || e.win) && ctlIs(e, o) && ctlHere(s, e, Q)) : [],
+          mod = mine.filter(e => e.me).concat([0, 1].filter(f => f !== s).flatMap(f => ctlL(f).filter(e => (e.foeTok && hasTok(o, e.foeTok)) || (e.foeIs && e.foeIs(f, o))))),
+          fix = mine.find(e => e.as != null && !(e.max && aplOf(s, o) + sum(mod.map(y => y.me || 0)) >= e.as)),
+          v = mod.some(e => e.zero) ? 0 : fix ? fix.as : Math.max(0, aplOf(s, o) + sum(mod.map(e => e.me)));
+        t[s] += v;
+        l.push([s, `${o.name} ${v}${mod.length || fix ? ` (${[...(fix ? [fix.n] : []), ...mod.filter(e => !fix || e.zero).map(e => e.n + (e.zero ? '' : e.me > 0 ? ' +1' : ' −1'))].join(', ')})` : ''}`]);
+        if (mine.some(e => e.win)) win.push(s);
+      });
+      R.filter(e => e.node && e.apl).forEach(e =>
+        e.node(s).filter(q => mGap(q, Q) <= 1.005).forEach(q => {
+          t[s] += e.apl;
+          l.push([s, `${q.n} ${e.apl} (${e.n})`]);
+        }),
+      );
+    });
+    /* rules about the total */
+    const tot = (s, n, v) => {
+      t[s] = Math.max(0, t[s] + v);
+      l.push([s, `${n} ${v > 0 ? '+' : '−'}${Math.abs(v)}`]);
+    };
+    [0, 1].forEach(s =>
+      ctlL(s).forEach(e => {
+        if (!ctlHere(s, e, Q)) return;
+        if (e.own && C[s].some(x => isTeamOp(x.o)) && (!e.at || e.at(s).some(p => mGap(p, Q) <= e.d + 0.005))) tot(s, e.n, e.own);
+        if (e.foe) foeSides(s).forEach(f => C[f] && C[f].some(x => e.at(s).some(p => mGap(p, x.P) <= e.d + 0.005)) && tot(f, e.n, e.foe));
+      }),
+    );
+    let w = [0, 1, 2].find(s => t[s] > sum([0, 1, 2].filter(f => f !== s && foeSides(s).includes(f)).map(f => t[f])));
+    /* Obelisk Nodes: they control what no enemy contests */
+    const nd = [0, 1].filter(s => ctlL(s).some(e => e.node && !e.apl && e.node(s).some(q => mGap(q, Q) <= 1.005)) && !foeSides(s).some(f => (C[f] || []).length));
+    if (nd.length === 1 && w !== nd[0]) {
+      w = nd[0];
+      l.push([w, ctlL(w).find(e => e.node && !e.apl).n]);
+    }
+    /* Sow the Seeds: from any distance, until an enemy operative controls it */
+    [0, 1].forEach(s =>
+      ctlL(s).filter(e => e.far && ctlSel(s, e, Q)).forEach(e => {
+        t[s] += 1;
+        l.push([s, `${e.n} 1`]);
+        if (w == null || !foeSides(s).includes(w) || t[s] >= t[w]) w = s;
+      }),
+    );
+    if (win.length && new Set(win).size === 1) w = win[0];
+    return { t, w: !sure ? null : w == null ? 2 : w, np: w === 2, l, old };
+  });
+}
+/* rules whose marker is not known yet: buttons in the box of a marker */
+const ctlSels = i => [0, 1].flatMap(s => ctlL(s).filter(e => e.sel && !(e.mk && ctlMk(s, e.mk).length)).map(e => ({ s, e, on: (((g().ctm || [])[s] || {})[e.n] || '') === 'obj' + i })));
+function ctlSelDo(s, n, i) {
+  const G = g(),
+    c = ((G.ctm = G.ctm || [{}, {}])[s] = Object.assign({}, G.ctm[s])),
+    on = c[n] === 'obj' + i;
+  if (on) delete c[n];
+  else c[n] = 'obj' + i;
+  log(`${pname(s)}: ${n}, ${on ? 'no marker selected' : mcMk(i)}`);
+}
+function ctlHtml(i) {
+  const r = ctlOf(i);
+  if (!mOn()) return '';
+  const S1 = ctlSels(i),
+    b = S1.length ? `<h4 class="ask">Is this the marker selected for one of these rules?</h4><div class="acts">${S1.map(x => `<button data-a="mc:sel" data-i="${i}" data-s="${x.s}" data-n="${esc(x.e.n)}" class="${x.on ? 'on' : ''}" aria-pressed="${x.on}">${esc(x.e.n)}<i>${esc(pname(x.s))}</i></button>`).join('')}</div>` : '';
+  if (!r) return b;
+  const n = s => (s === 2 ? 'NPOs' : pname(s)),
+    L = [0, 1, 2].filter(s => r.l.some(x => x[0] === s)),
+    m = r.old.length;
+  return `<div class="ctl"><p class="sm"><b>From the map:</b> ${r.w == null ? 'not certain' : r.w === 2 && !r.np ? 'nobody controls it' : `${esc(n(r.w))} control${r.w === 2 ? '' : 's'} it`}</p>${L.length ? `<ul class="sm rl">${L.map(s => `<li><b style="color:${col(s)}">${esc(n(s))}: ${r.t[s]}</b> ${esc(r.l.filter(x => x[0] === s).map(x => x[1]).join('; '))}</li>`).join('')}</ul>` : ''}${m ? `<p class="hint">${m === 1 ? esc(r.old[0].name) + ' has' : m + ' operatives have'} no current place on the map, so this may be incomplete.</p>` : ''}</div>${b}`;
+}
 /* rules/effects: Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move */
 /* kind of source: [name, colour, how long it lasts, examples]. The letter is shown with the colour, so nobody has to rely on the colour alone. */
 const SRC = {
@@ -11571,7 +12154,7 @@ function fxInfo(k) {
       s: 'Colours of the active effects',
       h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects, in the dice helper and in titles.</p><dl class="srcl">${Object.entries(SRC)
         .map(([c, x]) => `<dt>${catL(c, x[0])}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
-        .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. The tracker does not know distances: check conditions such as “within 3"” on the table.</p>`,
+        .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. Conditions such as “within 3"” are answered by the map if both operatives stand on it, otherwise check them on the table.</p>`,
     };
   const r = k.split('|'),
     G = g(),
@@ -18990,7 +19573,7 @@ function killTable(bare) {
   return `<details class="box"><summary><b>Kill grade table (${esc(P.n)})</b>${ib('g|kill', 'Explain Kill Op')}</summary>${tb}<p class="hint">Each new grade scores 1VP; at the end +1VP for the higher grade.</p></details>`;
 }
 /* equipment that is placed before the battle and used later: its state instead of the uses left */
-const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
+const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 1 ? n + ' ready' : n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
@@ -19033,7 +19616,7 @@ function renderPloy() {
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
             if (once)
               return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
-            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
+            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqMax(s, k) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
@@ -19181,7 +19764,7 @@ const mcCtl = i => {
   const G = g();
   if (!G) return null;
   const v = opOn() ? opAns(G.tp, 'ctl' + i) : null;
-  return v != null ? v : ((G.mc || {})[G.tp] || {})[i] != null ? G.mc[G.tp][i] : null;
+  return v != null ? v : ((G.mc || {})[G.tp] || {})[i] != null ? G.mc[G.tp][i] : (ctlOf(i) || { w: null }).w;
 };
 /* does control matter in this game, and is it set here? Ops entered by hand have their own lists */
 const mcCtlOn = () => !!g() && (!!opCrit() || (nem() && !njo()) || (nem() && /^jo[1-4]$/.test(g().nm)));
@@ -19191,7 +19774,9 @@ function mcPrefill() {
     c = (G.mc || {})[G.tp] || {};
   opQs().forEach(q => {
     const m = /^ctl(\d+)$/.exec(q.k);
-    if (m && c[m[1]] != null) G.oq[G.tp].a[q.k] = c[m[1]];
+    if (!m) return;
+    const v = c[m[1]] != null ? c[m[1]] : (ctlOf(+m[1]) || {}).w;
+    if (v != null) G.oq[G.tp].a[q.k] = v;
   });
 }
 /* something changed after the VP were confirmed */
@@ -19369,7 +19954,7 @@ function mcPanel(i) {
   let h = '';
   if (mcCtlOn()) {
     const b = (v, n) => `<button data-a="mc:ctl" data-i="${i}" data-v="${v}" class="${c === v ? 'on' : ''}" aria-pressed="${c === v}">${n}</button>`;
-    h += `<h4 class="ask">Who controls it now?</h4><div class="seg mcs">${[0, 1].map(s => b(s, esc(pname(s)))).join('')}${b(2, 'Nobody')}</div>${opCrit() ? '<p class="hint">Used for scoring at the end of this Turning Point; you can change it there.</p>' : ''}`;
+    h += `<h4 class="ask">Who controls it now?</h4><div class="seg mcs">${[0, 1].map(s => b(s, esc(pname(s)))).join('')}${b(2, 'Nobody')}</div>${ctlHtml(i)}${opCrit() ? '<p class="hint">Used for scoring at the end of this Turning Point; you can change it there.</p>' : ''}`;
   }
   if (!opOn() || opCrit()) h += '';
   else h += `<h4 class="ask">Its state</h4>${mksRow(i)}`;
@@ -19428,6 +20013,10 @@ function onMcClick(k, t) {
       return true;
     case 'x':
       MCQ = { any: MCQ.any, i: MCQ.i };
+      return true;
+    case 'sel':
+      push();
+      ctlSelDo(+t.dataset.s, t.dataset.n, i);
       return true;
     case 'ctl': {
       push();
@@ -20740,7 +21329,7 @@ document.addEventListener('change', function onDocChange(e) {
       k = t.value;
     const C0 = S.cfg.p[sd];
     const l = k.split('+');
-    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 }))))));
+    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 })))) + eqTwo(sd, x)));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));
@@ -21483,7 +22072,7 @@ function condHtml() {
     const cov = c.cover !== 'none' && !c.near2;
     return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">As for the primary target: <b>${cov ? 'in cover (' + (c.cover === 'light' ? 'Light' : 'Heavy') + ' terrain)' : 'not in cover'}, ${obsNow() && !noObs() ? 'obscured' : 'not obscured'}</b>.${c.tord === 'C' && cov ? ' Its Conceal order does not protect it.' : ''}</p>${c.tord === 'E' ? van : ''}${cov && atkNow().imp ? imp : ''}${strgHtml()}</div>`;
   }
-  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}<div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   ${van}</div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${(dOp(1) || {}).lnd ? '<p class="hint">Obscured after landing: the tracker counts it.</p>' : ''}${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
@@ -22555,7 +23144,7 @@ const atkFar = () => {
   return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
 };
 /* nothing is known about the target yet */
-const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '' };
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '' };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
@@ -22853,6 +23442,7 @@ function atkHtml(a, o) {
   if (t.hand)
     return `<div class="box" id="atk"><h3>${fight ? 'Fight' : 'Shoot'}: resolved by hand</h3><p class="sm">Use the Dice tab, or real dice and the wounds on the cards.</p><div class="row"><button class="pri" data-a="at-done">Attack finished</button><button data-tab="dice">Go to the Dice tab</button></div></div>`;
   syncDice();
+  if (t.st === 'aim' && !atkFar()) mFill();
   const L = fight ? ['Target', 'Roll', 'Resolve'] : ['Target', 'Attack', 'Defence', 'Damage'],
     x = dOp(1);
   let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
@@ -22884,7 +23474,7 @@ function atkFxHtml() {
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
 const atkTgHtml = l =>
-  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W${esc(mTag(o, D().ds === s && g().act.atk.st === 'swap' ? dOp(1) : 0))}</i></button>`).join('')}</div>`;
 function atkStage(t, d, fight) {
   const x = dOp(1),
     nm = x ? esc(x.name) : '';
@@ -24642,6 +25232,24 @@ const K = (() => {
           });
       });
     }
+    /* walls that a Breach marker makes passable: an orange outline */
+    if (M.brk && !act)
+      late.push(() =>
+        plBreach(m).forEach(([a, b, z0, z1]) => {
+          const P = [[...a, z0], [...b, z0], [...b, z1], [...a, z1]].map(proj);
+          if (P.some(p => !p)) return;
+          cx.beginPath();
+          P.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+          cx.closePath();
+          cx.fillStyle = 'rgba(255,150,40,.28)';
+          cx.fill();
+          cx.strokeStyle = '#ff9628';
+          cx.lineWidth = ortho ? 4 : 2.5;
+          cx.setLineDash([5, 3]);
+          cx.stroke();
+          cx.setLineDash([]);
+        }),
+      );
     /* the area its rule covers; while it is being placed: placeNow */
     if (M.r && !act) {
       const f = () => {
@@ -28715,6 +29323,7 @@ function aodWays(s, x) {
 }
 /* teams/plague-marines: Plague Marines: datacards, ploys, equipment, Poison and what the app does with them */
 addTeam('plague-marines', {
+  ctl: [{ n: 'Icon Bearer', op: ['icon'], me: 1 }],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'Slow, very resilient Space Marines of Nurgle. They shrug off part of the damage, wear enemies down with Poison and are strongest at close range.',
@@ -29502,6 +30111,10 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
   GB = ['Gun butt', 'M', 3, 4, 2, 3, ''],
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
 addTeam('sanctifiers', {
+  ctl: [
+    { n: 'Cherub', op: ['cher'], me: -1 },
+    { n: 'Cult Icon', own: 1, d: 4, at: s => ctlAt(s, ['reli']) },
+  ],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'A crowd of zealots of the Ecclesiarchy with fire and blades. They fight best close to their preaching ORATOR and set enemies ablaze.',
@@ -30028,6 +30641,7 @@ const SANSAY = {
 const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
   ST = ['Scything talons', 'M', 5, 3, 4, 5, ''];
 addTeam('raveners', {
+  ctl: [{ n: 'Neuropredatory Crest', foe: -1, d: 3, at: s => ctlAt(s, ['rvpr']) }],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'Five large Tyranid melee beasts. They move underground through their own Tunnel, come up beside the enemy and fight twice.',
@@ -31432,6 +32046,7 @@ const AQF = ['Fists', 'M', 3, 4, 2, 3, ''],
   AQP = ['Hot-shot laspistol', 'R', 4, 3, 3, 4, 'Range 8"'],
   AQC = ['Hot-shot lascarbine', 'R', 4, 3, 3, 4, ''];
 addTeam('tempestus-aquilons', {
+  ctl: [{ n: 'Drop and Secure', if: s => ployOn(s, 'Drop and Secure'), own: 1, sel: 1, mk: /^dsec$/ }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Elite Imperial paratroopers. Part of the team waits above and lands where it is needed, with strong weapons at short distance.',
@@ -32271,6 +32886,7 @@ function aqClick(k, t) {
 /* teams/vespid-stingwings: Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout */
 const VSC = ['Claws', 'M', 3, 4, 3, 4, ''];
 addTeam('vespid-stingwings', {
+  ctl: [{ n: 'Evasive Drone', op: ['vsdr'], me: -1 }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Winged insect warriors who fight for the T’au. Very mobile thanks to FLY, with neutron weapons that pierce armour; Communion points keep them under control.',
@@ -33535,6 +34151,7 @@ const LDS = ['Spectral weapons', 'M', 4, 3, 3, 4, 'Brutal'],
   LDB = ['Boltgun', 'R', 4, 3, 3, 4, ''],
   LDBOLT = /^bolt ?(gun|pistol)$/i;
 addTeam('legion-of-the-damned', {
+  ctl: [{ n: 'Icon Bearer', op: ['ldan'], me: 1 }],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'Ghostly, burning Space Marines. Most of them appear during the battle near their markers, and they grow stronger with every Turning Point.',
@@ -34052,6 +34669,7 @@ const PHMB = ['Marksman bolt carbine', 'R', 4, 3, 3, 4, 'Lethal 5+'],
   PHSGT = ['phis', 'phcs', 'phrs'],
   PHCU = { Balanced: { bal: 1 }, 'Lethal 5+': { leth: 5 }, 'Piercing Crits 1': { prcc: 1 }, Rending: { ren: 1 }, Saturate: { sat: 1 } };
 addTeam('phobos-strike-team', {
+  ctl: [{ n: 'Terror', foe: -1, d: 3, at: s => ctlAt(s, ['phrs', 'phrw']) }],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'Space Marines for covert missions. They jam enemy operatives, spread terror around markers, and their Incursors shoot at enemies that would be obscured for others.',
@@ -35487,6 +36105,10 @@ const LGMK = ['Khorne', 'Nurgle', 'Slaanesh', 'Tzeentch', 'Undivided'],
 const LGMT = ['Wrathful Onslaught: melee weapons have Severe.', 'Disgusting Vigour: Normal Dmg of 3 or more inflicts 1 less on a 5+.', 'Unnatural Agility: +1" Move.', 'Empyreal Guidance: ranged weapons have Severe.', 'Vicious Reavers: Ceaseless against enemy operatives within 6".'];
 OPTX.legionary = Object.fromEntries(LGMK.map((m, i) => [m, ['Mark of Chaos', LGMT[i]]]));
 addTeam('legionary', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['lgic'], me: 1 },
+    { n: 'Grisly Mark', foe: -1, d: 3, at: s => ctlMk(s, /^lggri$/) },
+  ],
   data: {
     arch: ['Security', 'Seek & Destroy'],
     about: 'Chaos Space Marines, versatile and dangerous. A Mark of Chaos for each operative decides whether it is faster, tougher or deadlier.',
@@ -36103,6 +36725,10 @@ function lgTaint(s) {
 const NCBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
   NCCS = ['Chainsword', 'M', 5, 3, 4, 5, ''];
 addTeam('nemesis-claw', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['ncve'], me: 1 },
+    { n: 'Flay Them Alive', foeTok: 'ncfl', zero: 1 },
+  ],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'Night Lords who fight from the shadows. They are hard to shoot at from a distance and weaken the enemy with fear and dirty tricks.',
@@ -36693,6 +37319,7 @@ const MWCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
   MWPF = ['Power fist', 'M', 4, 3, 5, 7, 'Brutal, Shock'],
   MWPW = ['Power weapon', 'M', 5, 3, 4, 6, 'Lethal 5+'];
 addTeam('murderwing', {
+  ctl: [{ n: 'Modified Vox-casters', foe: -1, d: 3, at: s => ctlAt(s, ['mwsh']) }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Chaos Space Marines with jump packs. They leap over the battlefield, strike on the way and look for melee.',
@@ -37376,6 +38003,10 @@ const WCPF = ['Force stave', 'M', 4, 3, 4, 6, 'PSYCHIC, Shock'],
   WCLO = [[['Inferno bolt pistol', 'Prosperine khopesh', 'Warpflame pistol']]];
 const wcOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 32, ab: [] }, x);
 addTeam('warpcoven', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['wcri', 'wcti'], me: 1 },
+    { n: 'Ravage Destiny', foeIs: (f, o) => !!lstOn('wcrd', o), me: -1 },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Sorcerers of the Thousand Sons with Rubric Marines and Tzaangors. Their psychic powers and Boons of Tzeentch allow many combinations, but need some practice.',
@@ -37624,7 +38255,7 @@ addTeam('warpcoven', {
     { n: 'Slow and Purposeful', m: 's', r: 'a', op: ['wcrw'], if: c => !c.a || c.a.ca || !(didAct(c.a, 'chg') || didAct(c.a, 'rep')), fx: { wr: { cea: 1 } } },
     { n: 'Shield', m: 's', r: 'd', op: ['wctw'], if: c => loHas(c.o).includes('Tzaangor blade & shield'), fx: { sv: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['wctw'], wp: '^Tzaangor blade & shield', fx: { bl2: 1 } },
-    { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
+    { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Tzaangor Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
     { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && lstE(c.s, 'wcpf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
     { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
     { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
@@ -37936,6 +38567,10 @@ const CNTAIL = ['Claws & tail', 'M', 4, 4, 3, 4, ''],
   CNNEAR = 'Not within control range of an enemy operative.';
 const cnOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 28, ab: [] }, x);
 addTeam('canoptek-circle', {
+  ctl: [
+    { n: 'Steadfast', op: ['cntc'], as: 3, max: 1 },
+    { n: 'Obelisk Node Matrix', node: s => (cnNodes(s) ? ctlMk(s, /^cnn/) : []) },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Necron constructs led by a Geomancer. They are strongest inside the Matrix between their three Obelisk Nodes, so placing the nodes is the key.',
@@ -38381,6 +39016,11 @@ const HKAW2 = Object.keys(HKAW).flatMap((a, i, L) => L.slice(i + 1).map(b => [a,
 const hkOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 32, ab: [] }, x);
 const hkMk = (k, n, sh, t, x) => Object.assign({ k, n, sh, t, sym: 'eye', ask: 1 }, x);
 addTeam('hierotek-circle', {
+  ctl: [
+    { n: 'Steadfast', op: HKIM, as: 3, max: 1 },
+    { n: 'Reanimated Function', apl: 1, node: s => (hkFun(s) ? ctlMk(s, new RegExp('^hkr' + g().ops[s].findIndex(o => o.id === hkFun(s)) + '$')) : []) },
+    { n: 'Despair marker', foe: -1, d: 2, at: s => ctlMk(s, /^hkdp$/) },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'A Necron Cryptek with its court. The operatives repair themselves and can rise again after they were incapacitated, which makes them hard to wear down.',
@@ -39037,6 +39677,7 @@ const hsOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 5, sv: 3, w:
 /* bolter or ion blaster */
 const hsBI = (k, n, ab, x) => hsOp(k, n, [HSB, HSI, HSF], ab, Object.assign({ lo: HSLO }, x));
 addTeam('hearthkyn-salvager', {
+  ctl: [{ n: 'Need Keeps', if: s => ployOn(s, 'Need Keeps'), own: 1, sel: 1, mk: /^hsnk$/ }],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Well-armoured specialists of the Leagues of Votann. Enemies that kill one of them gain Grudge tokens, which make later attacks against them deadlier.',
@@ -39531,6 +40172,7 @@ const wyNe = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 6, sv: 5, w:
 const wyAg = (k, n, wp, ab) => ({ k, n, apl: 3, mv: 6, sv: 4, w: 9, base: 32, wp, ab });
 const WYSOUL = 'One enemy operative visible to it gains your Soulsight token, until the end of the battle or until this action is performed again. ';
 addTeam('wyrmblade', {
+  ctl: [{ n: 'Icon Bearer', op: ['wyic'], me: 1 }],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'A Genestealer Cult ambush force: many fragile Neophytes, some of them hidden at the start, and up to two deadly Cult Agents. Strongest when it changes from Conceal to Engage.',
@@ -40040,6 +40682,7 @@ const BBCOV = ['bbma', 'bbpa', 'bbpr'],
 const bbOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 6, sv: 5, w: 7, base: 25, wp, ab }, x);
 const bbCv = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 3, mv: 6, sv: 4, w: 9, base: 32, wp, ab }, x);
 addTeam('brood-brother', {
+  ctl: [{ n: 'Cult Icon', own: 1, d: 4, at: s => ctlAt(s, ['bbic']) }],
   data: {
     arch: ['Infiltration', 'Security'],
     about: 'Soldiers corrupted by a Genestealer Cult. They mark enemies with Crossfire tokens for later re-rolls, and can bring a Magus, a Primus or even the Patriarch.',
@@ -41072,6 +41715,7 @@ const PFML = ['pfsu', 'pfag', 'pfbl', 'pfco', 'pfdc', 'pfmd', 'pfsl', 'pfti'],
 const pfOp = (k, n, wp, ab, x) => Object.assign({ k, n: n + ' Pathfinder', apl: 2, mv: 6, sv: 5, w: 7, base: 25, wp, ab: ab.concat(PFML.includes(k) ? [PFMLT] : []) }, x);
 const pfDr = (k, n, wp, ab, L, x) => Object.assign({ k, n: n + ' Drone', apl: 2, mv: 6, sv: 4, w: 7, base: 32, solo: 1, drone: 1, wp: wp.concat([PFRAM]), ab: ab.concat([droneAb(L)]) }, x);
 addTeam('pathfinders', {
+  ctl: [{ n: 'Drone', is: isDrone, me: -1 }],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'T’au scouts with drones. Their Markerlight tokens make the shots of the whole kill team more accurate and take away the cover of the target.',
@@ -41530,6 +42174,10 @@ const xvOp = (k, n, ab, x, more) =>
   Object.assign({ k, n: 'XV26 ' + n, apl: 3, mv: 6, sv: 3, w: 12, base: 32, wp: XVBC.concat(XVFB, more || [], x && x.lead ? [] : [XVFI]), lo: [[['Burst cannon', 'Fusion blaster']]], ab }, x);
 const xvDr = (k, n, wp, ab, L) => ({ k, n: n + ' Drone', apl: 2, mv: 6, sv: 4, w: 7, base: 28, solo: 1, drone: 1, noKill: 1, must: 1, wp: wp.concat([XVRAM]), ab: ab.concat([droneAb(L)]) });
 addTeam('xv26-stealth-battlesuits', {
+  ctl: [
+    { n: 'Drone', is: isDrone, me: -1 },
+    { n: 'Counter-network Jammers', if: s => !!((g().xvJ || [])[s]), foe: -1, d: 3, sel: 1, at: s => ownOps(s).map(mPl).filter(Boolean) },
+  ],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'Five nearly invisible T’au battlesuits and two drones. With a Conceal order they cannot be seen from more than 3" away, and they shoot better the closer the enemy comes to their territory.',
@@ -42785,7 +43433,7 @@ addTeam('wrecka-krew', {
   markers: [
     { k: 'wkpm', n: 'Pulsa Marker', sh: 'Pulsa', t: 'Operatives within as many inches as it has points: −2" Move, Hit 1 worse. It loses 1 point in each Ready step.', sym: 'splash', col: '#7fe0ff', r: 3, ask: 1, h: 'visible to the Rokkiteer, or on Vantage terrain of a terrain feature visible to it', on: s => wkP(s) > 0, info: 'ta|wrecka-krew|wkro|1' },
     { k: 'wkdm', n: 'Demolition Marker', sh: 'Demolition', t: 'Against operatives within 3" of it 1 Wrecka point can be spent for free. Removed in the next Ready step.', sym: 'mine', col: '#ff7d5c', r: 3, ask: 1, h: 'within control range of the target', on: s => !!((g() || {}).wkD || [])[s] },
-    ...[1, 2, 3].map(i => ({ k: 'wkb' + i, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible.', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Fighter, as close as possible to the terrain feature', on: s => (((g() || {}).wkB || [])[s] || 0) >= i, info: 'ta|wrecka-krew|wkfi|0' })),
+    ...[1, 2, 3].map(i => ({ k: 'wkb' + i, brk: 1, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible (outlined in orange on the map).', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Fighter, as close as possible to the terrain feature', on: s => (((g() || {}).wkB || [])[s] || 0) >= i, info: 'ta|wrecka-krew|wkfi|0' })),
   ],
   MOM: {
     'Just a Scratch': orkScratch(['wksq']),
@@ -43008,12 +43656,32 @@ addTeam('wrecka-krew', {
       wkbs: {
         h: (p, b) => `<h3 style="color:${col(p.s)}">Break Stuff${nib(p.n, p.s)}</h3><p class="sm">Which terrain feature within its control range?</p><div class="acts">${(((g().wkB || [])[p.s] || 0) < 3 ? b('m', 'Killzone terrain: place a Breach marker', 'pri') : '') + b('e', 'Equipment (barricade, ladder ...): remove it')}</div>`,
         do: (p, v) => {
-          const G = g();
+          const G = g(),
+            l = v === 'e' && plMap() ? tmkOn().filter(x => x.M.eq && x.M.b) : [];
+          if (l.length) return tmAskQ(p.s, 'wkbe', 'Break Stuff', { op: p.op });
           if (v === 'm') {
             G.wkB = (G.wkB || [0, 0]).slice();
             G.wkB[p.s]++;
           }
           log(`Break Stuff: ${v === 'm' ? 'a Breach marker is placed' : 'the equipment is removed from the killzone'}`);
+        },
+      },
+      /* which piece of equipment is broken: it leaves the map and no longer gives cover */
+      wkbe: {
+        h: (p, b) => {
+          const o = opAt(p.s, p.op),
+            P = o && mPl(o),
+            l = tmkOn()
+              .filter(x => x.M.eq && x.M.b)
+              .map(x => ({ v: x.m.s + '|' + x.m.k, n: plName(x.m.s, x.M), d: P ? plGap(P.A, plFoot(x.M, x.m)) : null }))
+              .sort((x, y) => x.d - y.d);
+          return `<h3 style="color:${col(p.s)}">Break Stuff${nib(p.n, p.s)}</h3><p class="sm">Which equipment is removed from the killzone? It has to be within control range of ${esc(o ? o.name : 'the operative')}.</p><div class="acts">${l.map(x => b(x.v, esc(x.n) + (x.d == null ? '' : ` · ${mNum(x.d)}`), x.d != null && x.d <= 1.005 ? 'pri' : '')).join('')}${b('-', 'One that is not on the map')}</div>`;
+        },
+        do: (p, v) => {
+          const [s, k] = v.split('|'),
+            M = k && plDef(+s, k);
+          if (M) plSet(+s, k, { gone: 1 });
+          log(`Break Stuff: ${M ? plName(+s, M) : 'the equipment'} is removed from the killzone`);
         },
       },
       wkpu: {
@@ -44176,6 +44844,7 @@ function mdClick(k, t) {
 }
 /* teams/hand-of-the-archon: Hand of the Archon: datacards, ploys, equipment; Pain tokens and invigorations, Combat Drugs, Poison, Devious Scheme, Cunning */
 addTeam('hand-of-the-archon', {
+  ctl: [{ n: 'Brutal Display', foeTok: 'habd', zero: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],
@@ -44491,6 +45160,7 @@ const EDUP = {
 };
 const EDUN = { edcl: 'Clanblade', edle: 'Leystalker', edst: 'Stonesinger' };
 addTeam('exodite-dragon-masters', {
+  ctl: [{ n: 'Sow the Seeds', if: s => ctlOps(s, ['edst']).some(o => hasTok(o, 'edse')), sel: 1, far: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],
@@ -45177,6 +45847,7 @@ const NVACT = [
 ];
 const NVGL = 'autogun|autopistol|relic bol';
 addTeam('novitiates', {
+  ctl: [{ n: 'Icon Bearer', op: ['nvre'], me: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Security'],
@@ -45509,6 +46180,7 @@ const HCTP = ['Targeting Protocol', 'If it has not moved in this activation, or 
   HCSI = ['Signal (1AP)', 'SUPPORT. One other of your operatives visible to and within 6" of it has +1 APL until the end of its next activation. Not within enemy control range.'],
   HCSP = ['Spot (1AP)', 'SUPPORT. Select an enemy operative visible to it. Until the end of the Turning Point it cannot be obscured when your operatives within 3" of this one shoot it. Not within enemy control range.'];
 addTeam('hunter-clade', {
+  ctl: [{ n: 'Scrapcode Overload', foe: -1, d: 3, at: s => alive(s).filter(o => hasTok(o, 'hcso')).map(mPl).filter(Boolean) }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],
@@ -46038,6 +46710,7 @@ function esHlp(c) {
 /* teams/spectre-squad: Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine */
 const SPLA = [[['Lascarbine', 'Lasrifle']]];
 addTeam('spectre-squad', {
+  ctl: [{ n: 'Expendable', op: ['spbe'], no: 1 }],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon'],
@@ -46481,6 +47154,10 @@ const rtSi = () => !FRM && dFx('rtsi') === rtBl() + 1;
 /* teams/celestian-insidiants: Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum */
 const CIBN = { a: ['Ardour', '+1 APL for the battle'], w: ['Wrath', 'Ceaseless for the battle'], r: ['Restoration', 'regains D3+2 wounds'], x: ['Exigence', 'free Dash, or free Charge of no more than 3"'] };
 addTeam('celestian-insidiants', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['cice'], me: 1 },
+    { n: 'Icon Bearer', foe: -1, d: 3, at: s => ctlAt(s, ['cire']) },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],
@@ -46708,6 +47385,7 @@ function ciHate(c) {
 /* teams/battleclade: Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana */
 const BCTP = ['bcta', 'bcsu']; // TECH-PRIEST; all others are SERVITORS
 addTeam('battleclade', {
+  ctl: [{ n: 'Prioritised Acquisition', if: s => ployOn(s, 'Prioritised Acquisition'), own: 1, sel: 1 }],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon'],
@@ -46773,7 +47451,7 @@ addTeam('battleclade', {
     { k: 'bcgz', n: 'Gaze of the Omnissiah', t: 'Seek Light against it, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ff7d72', on: 'foe', tp: 1, c: 'A' },
     eqTok('bcnc', 'Neurocyclic Reserve Cells', 'Ce', '#8fd0ff'),
   ],
-  markers: [{ k: 'bcbk', n: 'Breach Marker', sh: 'Breach', t: 'Operatives within 1" of it treat parts of this terrain feature no more than 1" thick as Accessible.', sym: 'wall', col: '#ffb35a', r: 1, ask: 1, h: 'within control range of the Breacher, close to a terrain feature', on: s => !!((g() || {}).bcK || [])[s], info: 'ta|battleclade|bcbr|0' }],
+  markers: [{ k: 'bcbk', brk: 1, n: 'Breach Marker', sh: 'Breach', t: 'Operatives within 1" of it treat parts of this terrain feature no more than 1" thick as Accessible (outlined in orange on the map).', sym: 'wall', col: '#ffb35a', r: 1, ask: 1, h: 'within control range of the Breacher, close to a terrain feature', on: s => !!((g() || {}).bcK || [])[s], info: 'ta|battleclade|bcbr|0' }],
   MOM: {
     'System Exorcism': { at: 'pick' },
     'Remote Access': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : BCTP.includes(o.tpl) ? '' : 'Only for a Tech-Priest') },
@@ -46910,6 +47588,10 @@ const GXHU = ['gxvu', 'gxbl', 'gxfl', 'gxlu'], // NIGHTMARE HULK
   GXVE = ['gxcu', 'gxey', 'gxsl']; // MUTOID VERMIN
 const GXGA = ['Group Activation', 'After its activation another ready Mutoid Vermin is activated before your opponent, but never more than two in succession.'];
 addTeam('gellerpox-infected', {
+  ctl: [
+    { n: 'Mutoid Vermin', op: ['gxcu', 'gxey', 'gxsl'], no: 1 },
+    { n: 'Horrifying Shrieking', foe: -1, d: 3, at: s => ctlAt(s, ['gxfl']) },
+  ],
   brief: 1,
   data: {
     arch: ['Security', 'Seek & Destroy'],
@@ -47114,6 +47796,10 @@ const gxSw = a => {
 const gxFo = a => fpOn(a, 'Frightening Onslaught') && a.acts.length > 0 && a.acts.filter(x => x[0] === 'fgt').length === a.gxF && a.acts[a.acts.length - 1][0] === 'fgt';
 /* teams/fellgor-ravager: Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack */
 addTeam('fellgor-ravager', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['fgdk'], me: 1 },
+    { n: 'Frenzy', is: (s, o) => fgFr(o) && o.tpl !== 'fgdk', as: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Recon'],
@@ -47414,6 +48100,10 @@ OPTX['chaos-cult'] = Object.fromEntries(CCG.map(([, n, t]) => [n, ['Accursed Gif
 const CCDC = ['ccdg', 'ccbb', 'ccic', 'ccmw'], // DARK COMMUNE
   CCMT = ['ccmu', 'ccto'];
 addTeam('chaos-cult', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['ccic'], me: 1 },
+    { n: 'Creatures of Nightmare', if: s => ployOn(s, 'Creatures of Nightmare'), foe: -1, d: 2, at: s => ctlAt(s, CCMT) },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Infiltration'],
@@ -47674,6 +48364,7 @@ function ccTake(s, o, slot, v) {
 const EXSH = '^(combat shotgun|executioner shotgun|scoped shotpistol|shotpistol)',
   EXPA = [['g', 'Aggressive', 'Relentless in fights'], ['s', 'Swift', 'Move +2"'], ['d', 'Defensive', 'Save stat 1 better']];
 addTeam('exaction-squad', {
+  ctl: [{ n: 'Nuncio-aquila', foe: -1, d: 3, at: s => (ctlMk(s, /^exnu$/).length ? ctlMk(s, /^exnu$/) : ctlAt(s, ['expr'])) }],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],
@@ -48240,6 +48931,10 @@ function bdStimm(o, v) {
 const NBDR = ['nbca', 'nbgh'],
   NBSG = '^navis (heavy )?shotgun';
 addTeam('imperial-navy-breacher', {
+  ctl: [
+    { n: 'Machine', op: ['nbca', 'nbgh'], me: -1 },
+    { n: 'Lock It Down', if: s => alive(s).some(o => hasTok(o, 'nblk')), tok: 'nblk', me: 1, sel: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],
@@ -48353,7 +49048,7 @@ addTeam('imperial-navy-breacher', {
     { k: 'nbat', n: 'Attack Order Marker', sh: 'Attack', t: 'Your operatives within 3" of it have Ceaseless.', sym: 'blade', col: '#ff9a4d', r: 3, tp: 1, ask: 1, on: s => nbOrd(s) === 'a', info: 'tp|imperial-navy-breacher|Attack Order' },
     { k: 'nbde', n: 'Defence Order Marker', sh: 'Defence', t: 'Your operatives within 3" of it can re-roll all defence dice with the same result.', sym: 'shield', col: '#7fb6ff', r: 3, tp: 1, ask: 1, on: s => nbOrd(s) === 'd', info: 'tp|imperial-navy-breacher|Defence Order' },
   ].concat(
-    [1, 2, 3].map(i => ({ k: 'nbb' + i, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible.', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Hatchcutter, as close as possible to the terrain feature', on: s => (((g() || {}).nbB || [])[s] || 0) >= i, info: 'ta|imperial-navy-breacher|nbha|1' })),
+    [1, 2, 3].map(i => ({ k: 'nbb' + i, brk: 1, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible (outlined in orange on the map).', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Hatchcutter, as close as possible to the terrain feature', on: s => (((g() || {}).nbB || [])[s] || 0) >= i, info: 'ta|imperial-navy-breacher|nbha|1' })),
     { k: 'nbws', n: 'Weld Shut Marker', sh: 'Welded', t: 'Opening this hatchway costs 1 additional AP, except for the Hatchcutter.', sym: 'wall', col: '#c9d6e0', ask: 1, h: 'at the hatchway', on: s => !!((g() || {}).nbW || [])[s], info: 'ta|imperial-navy-breacher|nbha|0' },
   ),
   MOM: {
@@ -48506,6 +49201,11 @@ const iqFrom = T => Object.values(IQRQ).filter(r => r[8]).flatMap(r => (T[r[8]] 
 const iqOps = Object.entries(IQRQ).filter(([, r]) => r[8]).flatMap(([q, r]) => r[1].map(k => TD[r[8]].ops.find(o => o.k === k)).map(o => Object.assign({}, o, { req: q, ab: (o.ab || []).filter(x => !IQNO.includes(x[0])) }, o.k === 'exsu' && { multi: 2 }, o.k === 'exgu' && { slots: 1 }, o.k === 'nbgu' && { slots: 1 })));
 const iqNull = ['Psychic Null', 'PSYCHIC ranged weapons inflict no damage on it, and PSYCHIC actions cannot affect it. An operative within 6" of it cannot use PSYCHIC ranged weapons, actions or additional rules, and its PSYCHIC melee weapons have no weapon rules and Dmg stats of no more than 3/4.'];
 addTeam('inquisitorial-agent', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['iqmy'], me: 1 },
+    { n: 'Machine', op: ['iqts'], me: -1 },
+    { n: 'Irrefutable Report', op: ['iqas'], win: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon', 'Security', 'Seek & Destroy'],
@@ -48931,7 +49631,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v72', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v73', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -48989,7 +49689,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v72'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v73'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })

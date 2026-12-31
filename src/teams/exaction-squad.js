@@ -2,6 +2,7 @@
 const EXSH = '^(combat shotgun|executioner shotgun|scoped shotpistol|shotpistol)',
   EXPA = [['g', 'Aggressive', 'Relentless in fights'], ['s', 'Swift', 'Move +2"'], ['d', 'Defensive', 'Save stat 1 better']];
 addTeam('exaction-squad', {
+  ctl: [{ n: 'Nuncio-aquila', foe: -1, d: 3, at: s => (ctlMk(s, /^exnu$/).length ? ctlMk(s, /^exnu$/) : ctlAt(s, ['expr'])) }],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],

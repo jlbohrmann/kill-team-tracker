@@ -19,6 +19,10 @@ const GXHU = ['gxvu', 'gxbl', 'gxfl', 'gxlu'], // NIGHTMARE HULK
   GXVE = ['gxcu', 'gxey', 'gxsl']; // MUTOID VERMIN
 const GXGA = ['Group Activation', 'After its activation another ready Mutoid Vermin is activated before your opponent, but never more than two in succession.'];
 addTeam('gellerpox-infected', {
+  ctl: [
+    { n: 'Mutoid Vermin', op: ['gxcu', 'gxey', 'gxsl'], no: 1 },
+    { n: 'Horrifying Shrieking', foe: -1, d: 3, at: s => ctlAt(s, ['gxfl']) },
+  ],
   brief: 1,
   data: {
     arch: ['Security', 'Seek & Destroy'],

@@ -8,7 +8,7 @@
    rg    [inches, text]: distance of its rule, only shown while it is being placed
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
-   set   placed before the battle */
+   set   placed before the battle;  x2 = operative whose kill team sets up a second one (Well Stocked);  brk = opens thin walls close to it (plBreach) */
 const PLR = 0.4,
   PLM = 0.79;
 /* Sizes of the plastic pieces, no official numbers exist. Herbert's list (25 Dec 2026), the same within 1-4 mm in the listing of a maker of copies
@@ -16,7 +16,7 @@ const PLR = 0.4,
    Herbert's list only: light barricade 50 x 10 x 25 high, ammo cache 25 x 13, mines 30 x 13, smoke 36 x 18.
    Estimated from the photos: depth of the heavy barricade 13 mm, heights of ammo cache and mines; Comms Device = a 20 mm marker */
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
+  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', x2: 'rtsm', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
   comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own', rg: [1, 'Control range: an operative this close can control the Comms Device'] },
   mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', rg: [1, 'Control range: the first operative this close sets the Mines off'], on: s => mineOn(s) },
   razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2', rg: [1, 'Crossing the wire this close to it counts as 1" more'] },
@@ -58,12 +58,15 @@ const plMany = (D, k, x) => {
   const n = D.x || 1;
   return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
 };
+/* how many of an equipment that is placed: number, and uses of one that is used later */
+const eqTwo = (s, k) => ((PLEQ[k] || {}).x2 && isT(s, 'ratlings') && ((g() || {}).ops || [])[s] && g().ops[s].some(o => o.tpl === PLEQ[k].x2) ? 1 : 0);
+const eqMax = (s, k) => eqUses(k, S.cfg.p[s].equip || {}) + eqTwo(s, k);
 function plEq(s) {
   if (s && pve()) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
-    .flatMap(k => plMany(PLEQ[k], k, { set: 1, eq: k, info: 'eq|' + k }));
+    .flatMap(k => plMany(eqTwo(s, k) ? { ...PLEQ[k], x: 2 } : PLEQ[k], k, { set: 1, eq: k, info: 'eq|' + k }));
 }
 function plOps(s) {
   const G = g(),
@@ -123,6 +126,36 @@ function tmkOn() {
   if (!l.length) return [];
   const D = {};
   return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
+}
+/* Breach marker: the walls of the closest terrain feature that are at most 1" thick and within 1" of the marker (Accessible while an operative is within 1" of it).
+   [[from, to, height of the ground, height up to which it is drawn]], from and to = points on the board in the middle of the wall. Lines of sight stay as they are */
+function plBreach(m) {
+  const z = m.z || 0,
+    L = (curLay().p || [])
+      .filter(q => !q.h && VPC[q.id])
+      .flatMap(q =>
+        VPC[q.id].parts
+          .filter(p => p.k === 'w' && p.a[1] - p.a[0] <= 1)
+          .map(p => {
+            const [u, v] = vpBack(q, m.x, m.y),
+              X = p.ax === 'x',
+              us = p.o.map(e => e[0]),
+              zs = p.o.map(e => e[1] + (q.z || 0)),
+              [c, a] = X ? [u, v] : [v, u],
+              off = Math.max(0, p.a[0] - a, a - p.a[1]) - PLR,
+              lo = Math.min(...us),
+              hi = Math.max(...us),
+              gap = Math.max(0, Math.hypot(Math.max(0, off), Math.max(0, lo - c, c - hi) - (off > 0 ? 0 : PLR))),
+              half = Math.sqrt(Math.max(0, (1 + PLR) ** 2 - (off + PLR) ** 2)),
+              am = (p.a[0] + p.a[1]) / 2,
+              at = e => (X ? vpAt(q, e, am) : vpAt(q, am, e)),
+              z0 = Math.max(z, Math.min(...zs));
+            return { q, gap, l: [at(Math.max(lo, c - half)), at(Math.min(hi, c + half)), z0, Math.min(Math.max(...zs), z0 + 2)], ok: gap <= 1 && Math.min(hi, c + half) - Math.max(lo, c - half) > 0.1 && Math.max(...zs) > z + 0.3 && Math.min(...zs) < z + 1 };
+          }),
+      )
+      .filter(x => x.ok)
+      .sort((a, b) => a.gap - b.gap);
+  return L.filter(x => x.q === L[0].q).map(x => x.l);
 }
 /* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
 const plQuiet = (s, M) => !M.eq && !M.ploy && !M.ask && (TMKT[teamOf(s)] || []).some(x => x.k === M.k);

@@ -14,6 +14,11 @@ const iqFrom = T => Object.values(IQRQ).filter(r => r[8]).flatMap(r => (T[r[8]] 
 const iqOps = Object.entries(IQRQ).filter(([, r]) => r[8]).flatMap(([q, r]) => r[1].map(k => TD[r[8]].ops.find(o => o.k === k)).map(o => Object.assign({}, o, { req: q, ab: (o.ab || []).filter(x => !IQNO.includes(x[0])) }, o.k === 'exsu' && { multi: 2 }, o.k === 'exgu' && { slots: 1 }, o.k === 'nbgu' && { slots: 1 })));
 const iqNull = ['Psychic Null', 'PSYCHIC ranged weapons inflict no damage on it, and PSYCHIC actions cannot affect it. An operative within 6" of it cannot use PSYCHIC ranged weapons, actions or additional rules, and its PSYCHIC melee weapons have no weapon rules and Dmg stats of no more than 3/4.'];
 addTeam('inquisitorial-agent', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['iqmy'], me: 1 },
+    { n: 'Machine', op: ['iqts'], me: -1 },
+    { n: 'Irrefutable Report', op: ['iqas'], win: 1 },
+  ],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon', 'Security', 'Seek & Destroy'],

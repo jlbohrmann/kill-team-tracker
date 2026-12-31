@@ -21,6 +21,7 @@ const HCTP = ['Targeting Protocol', 'If it has not moved in this activation, or 
   HCSI = ['Signal (1AP)', 'SUPPORT. One other of your operatives visible to and within 6" of it has +1 APL until the end of its next activation. Not within enemy control range.'],
   HCSP = ['Spot (1AP)', 'SUPPORT. Select an enemy operative visible to it. Until the end of the Turning Point it cannot be obscured when your operatives within 3" of this one shoot it. Not within enemy control range.'];
 addTeam('hunter-clade', {
+  ctl: [{ n: 'Scrapcode Overload', foe: -1, d: 3, at: s => alive(s).filter(o => hasTok(o, 'hcso')).map(mPl).filter(Boolean) }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],

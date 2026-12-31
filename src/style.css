@@ -374,3 +374,6 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 /* fold-out lists with an i on every row (ui/pick-list) */
 .pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
 .ofc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+/* answers from the map (rules/measure, rules/control) */
+.mpl{margin:0 0 8px}.mno{color:var(--redt)}.mpt{color:var(--mut);font-size:13px;white-space:nowrap;margin:0 6px}.mnd{margin:6px 0}.mnd>summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}.ctl{margin:6px 0}.ctl ul{margin:2px 0 6px}
+.ckl+.box{margin-top:12px}

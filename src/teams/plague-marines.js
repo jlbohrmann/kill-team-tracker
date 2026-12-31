@@ -1,5 +1,6 @@
 /* teams/plague-marines: Plague Marines: datacards, ploys, equipment, Poison and what the app does with them */
 addTeam('plague-marines', {
+  ctl: [{ n: 'Icon Bearer', op: ['icon'], me: 1 }],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'Slow, very resilient Space Marines of Nurgle. They shrug off part of the damage, wear enemies down with Poison and are strongest at close range.',

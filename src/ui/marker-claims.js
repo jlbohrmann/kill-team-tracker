@@ -9,7 +9,7 @@ const mcCtl = i => {
   const G = g();
   if (!G) return null;
   const v = opOn() ? opAns(G.tp, 'ctl' + i) : null;
-  return v != null ? v : ((G.mc || {})[G.tp] || {})[i] != null ? G.mc[G.tp][i] : null;
+  return v != null ? v : ((G.mc || {})[G.tp] || {})[i] != null ? G.mc[G.tp][i] : (ctlOf(i) || { w: null }).w;
 };
 /* does control matter in this game, and is it set here? Ops entered by hand have their own lists */
 const mcCtlOn = () => !!g() && (!!opCrit() || (nem() && !njo()) || (nem() && /^jo[1-4]$/.test(g().nm)));
@@ -19,7 +19,9 @@ function mcPrefill() {
     c = (G.mc || {})[G.tp] || {};
   opQs().forEach(q => {
     const m = /^ctl(\d+)$/.exec(q.k);
-    if (m && c[m[1]] != null) G.oq[G.tp].a[q.k] = c[m[1]];
+    if (!m) return;
+    const v = c[m[1]] != null ? c[m[1]] : (ctlOf(+m[1]) || {}).w;
+    if (v != null) G.oq[G.tp].a[q.k] = v;
   });
 }
 /* something changed after the VP were confirmed */
@@ -197,7 +199,7 @@ function mcPanel(i) {
   let h = '';
   if (mcCtlOn()) {
     const b = (v, n) => `<button data-a="mc:ctl" data-i="${i}" data-v="${v}" class="${c === v ? 'on' : ''}" aria-pressed="${c === v}">${n}</button>`;
-    h += `<h4 class="ask">Who controls it now?</h4><div class="seg mcs">${[0, 1].map(s => b(s, esc(pname(s)))).join('')}${b(2, 'Nobody')}</div>${opCrit() ? '<p class="hint">Used for scoring at the end of this Turning Point; you can change it there.</p>' : ''}`;
+    h += `<h4 class="ask">Who controls it now?</h4><div class="seg mcs">${[0, 1].map(s => b(s, esc(pname(s)))).join('')}${b(2, 'Nobody')}</div>${ctlHtml(i)}${opCrit() ? '<p class="hint">Used for scoring at the end of this Turning Point; you can change it there.</p>' : ''}`;
   }
   if (!opOn() || opCrit()) h += '';
   else h += `<h4 class="ask">Its state</h4>${mksRow(i)}`;
@@ -256,6 +258,10 @@ function onMcClick(k, t) {
       return true;
     case 'x':
       MCQ = { any: MCQ.any, i: MCQ.i };
+      return true;
+    case 'sel':
+      push();
+      ctlSelDo(+t.dataset.s, t.dataset.n, i);
       return true;
     case 'ctl': {
       push();

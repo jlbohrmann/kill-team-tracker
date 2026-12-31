@@ -194,7 +194,7 @@ function fxInfo(k) {
       s: 'Colours of the active effects',
       h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects, in the dice helper and in titles.</p><dl class="srcl">${Object.entries(SRC)
         .map(([c, x]) => `<dt>${catL(c, x[0])}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
-        .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. The tracker does not know distances: check conditions such as “within 3"” on the table.</p>`,
+        .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. Conditions such as “within 3"” are answered by the map if both operatives stand on it, otherwise check them on the table.</p>`,
     };
   const r = k.split('|'),
     G = g(),

@@ -163,6 +163,13 @@ old; a rule that moves an operative without a normal action calls `posMove(o)`.
 `node tools/test-placing.cjs` fails when a rule text places something that has no entry. A mission action that changes a thing itself uses `plAct`
 (it can then be taken back together with the action).
 
+### Distances and control answered by the map
+- `ask: 'it is within 3" of the target'` in a rule of the dice helper: `mSay` in `src/rules/measure.js` reads the sentence and ticks the box by itself if everybody
+  concerned stands on the map. It understands distances (`within`, `more than`), `visible to`, names of operatives and markers. `node tools/test-measure.cjs --list` shows sentences
+  it does not understand; those stay a box to tick.
+- `ctl: [...]` of a team: rules that change the control of markers. Fields: `n` name, `op` operatives, `if`, `me` / `foe` / `own` change of the APL, `d` distance, `mk` only at this marker,
+  `sel` the player selects the marker, `win` controls it against any total, `no` does not count. All fields stand at the top of `src/rules/control.js`.
+
 ### What is used up
 
 - A weapon with `Limited x` in its rules is counted by itself, once per action, and cannot be selected any more after x uses.

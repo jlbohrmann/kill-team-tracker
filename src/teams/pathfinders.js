@@ -8,6 +8,7 @@ const PFML = ['pfsu', 'pfag', 'pfbl', 'pfco', 'pfdc', 'pfmd', 'pfsl', 'pfti'],
 const pfOp = (k, n, wp, ab, x) => Object.assign({ k, n: n + ' Pathfinder', apl: 2, mv: 6, sv: 5, w: 7, base: 25, wp, ab: ab.concat(PFML.includes(k) ? [PFMLT] : []) }, x);
 const pfDr = (k, n, wp, ab, L, x) => Object.assign({ k, n: n + ' Drone', apl: 2, mv: 6, sv: 4, w: 7, base: 32, solo: 1, drone: 1, wp: wp.concat([PFRAM]), ab: ab.concat([droneAb(L)]) }, x);
 addTeam('pathfinders', {
+  ctl: [{ n: 'Drone', is: isDrone, me: -1 }],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'T’au scouts with drones. Their Markerlight tokens make the shots of the whole kill team more accurate and take away the cover of the target.',

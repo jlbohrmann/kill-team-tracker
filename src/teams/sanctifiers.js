@@ -3,6 +3,10 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
   GB = ['Gun butt', 'M', 3, 4, 2, 3, ''],
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
 addTeam('sanctifiers', {
+  ctl: [
+    { n: 'Cherub', op: ['cher'], me: -1 },
+    { n: 'Cult Icon', own: 1, d: 4, at: s => ctlAt(s, ['reli']) },
+  ],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'A crowd of zealots of the Ecclesiarchy with fire and blades. They fight best close to their preaching ORATOR and set enemies ablaze.',
