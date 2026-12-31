@@ -74,6 +74,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Assault, Neutron Fallout), `src/teams/legion-of-the-damned.js` (Pyromortis, materialising), `src/teams/murderwing.js` (BOOST, Damnation), `src/teams/warpcoven.js`
    (Boons, reserved dice, two operatives active at once: `a.pair`), `src/teams/canoptek-circle.js` (Obelisk Node Matrix, Nodal Response, new Warriors), `src/teams/hierotek-circle.js`
    (Living Metal and Reanimation Protocols in the Ready step, Vision of Madness, Interstitial Command), `src/teams/hernkyn-yaegir.js` (Resourceful points, Minefield, Fallen Kin marker), `src/teams/hearthkyn-salvager.js` (Grudge tokens, Knux Smash, System Jam, markers),
+   `src/teams/gellerpox-infected.js` (Polluted Stockpile: hook `reveal`, a question before anything is set up; `eqLose` in `src/ui/scouting.js` removes an equipment option),
    `src/teams/wyrmblade.js` (in hiding, Quicksilver Strike, Assassinate), `src/teams/brood-brother.js` (Crossfire tokens, Patriarch activated twice, Jam, Mental Onslaught, Mind Control, Mastermind),
    `src/teams/pathfinders.js` (Markerlights, Art of War, Remote Pilot, Point-Blank Fusillade), `src/teams/xv26-stealth-battlesuits.js` (Kauyon, Ambush and Homing Beacon markers, sensor package), both share
    `src/rules/tau.js` (drones, Saviour Protocols), all Ork teams `src/rules/orks.js`, `src/teams/farstalker-kinband.js` (Call the Kill, change of order, Quick Draw, Bad-tempered, Gather, Pech’ra marker). The 24 teams of v71 are lists with short hooks, too; what several of them share: `src/rules/shared-kits.js`. Rules of Angels of Death, Plague Marines, Goremongers and Sanctifiers: hooks in their own files, too. Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
@@ -90,6 +91,12 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    `node tools/test-3d.cjs` (15 s, `--maps N`, `--shots DIR`) compares it with a picture worked out pixel by pixel.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
 4. Collect several changes, then release once. Herbert (25 Dec 2026): quick iterations, run only the tests of what was changed; the full suite and `stress.cjs` only when he asks.
+   The stress test never starts by itself (Herbert, 31 Dec 2026): ask him with the decision card of a release, and after the monthly check of the rules, whether it should run
+   (parts of the changed teams, or everything: more than an hour).
+5. iPhone: all tests also run in WebKit, the engine of Safari: `BROWSER=webkit node tools/test-app.cjs` (every test and `stress.cjs`; at most three at once, slower than Chromium). On GitHub by hand:
+   Actions, "iPhone engine (WebKit)". Tests get their browser from `tools/browser.cjs`, never from playwright directly; touches with several fingers: `toucher`. Where `npx playwright install webkit`
+   is blocked, the image `mcr.microsoft.com/playwright:v<version>-noble` contains it (last layer). Run it for changes of layout, touch, input fields and storage.
+   A field that is still being typed in when a button is tapped: top of `src/ui/hold.js`.
 
 ## Release
 1. Publish `source/artifact.html` as `index.html` of artifact `3ab52ccb-271d-485a-af18-ef501fa12636` with `publish_files`

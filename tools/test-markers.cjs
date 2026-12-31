@@ -3,7 +3,7 @@
    the check box of the scoring step and the VP. Also: Guard is only mentioned when somebody can perform it, the colours of a map whose NPO side is fixed,
    the weapons on the datacard after the selection.
    node tools/test-markers.cjs [--file F] [--only TEXT] [--shots DIR] */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -47,7 +47,7 @@ const HELP = () => {
   window.T = T;
 };
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const page = async () => {
     const p = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 })).newPage();
     p.setDefaultTimeout(5000);

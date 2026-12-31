@@ -2,7 +2,7 @@
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto');
-const { chromium } = require('playwright'),
+const { browser } = require('../browser.cjs'),
   A = require('./app.cjs'),
   KNOWN = JSON.parse(fs.readFileSync(path.join(__dirname, 'known.json'), 'utf8'));
 
@@ -18,7 +18,7 @@ function official() {
   return r;
 }
 async function work(part, o) {
-  const br = await chromium.launch(),
+  const br = await browser.launch(),
     apps = [],
     out = { name: part.name, checks: 0, seen: 0, finds: {}, log: [], rows: [] },
     seen = new Set();

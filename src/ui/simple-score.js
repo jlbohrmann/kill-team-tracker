@@ -79,9 +79,11 @@ document.addEventListener('click', e => {
   }
   render();
 });
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.smf;
-  if (!k) return;
-  S.sim.p[+e.target.dataset.i][k] = k === 'n' ? e.target.value.trim() || 'Player ' + (+e.target.dataset.i + 1) : e.target.value;
-  render();
-});
+function smField(t) {
+  const k = t.dataset && t.dataset.smf;
+  if (k) S.sim.p[+t.dataset.i][k] = k === 'n' ? t.value.trim() || 'Player ' + (+t.dataset.i + 1) : t.value;
+  return !!k;
+}
+/* with every letter: on an iPhone a tap on a button does not end the entry, so there is no change event before the page is drawn again */
+document.addEventListener('input', e => smField(e.target) && save());
+document.addEventListener('change', e => smField(e.target) && render());

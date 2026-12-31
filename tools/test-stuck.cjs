@@ -2,7 +2,7 @@
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
    Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--teams all|a,b] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
@@ -18,7 +18,7 @@ const cfg = (mode, x) => ({
   p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
 });
 (async () => {
-  const br = await chromium.launch(), p0 = await br.newPage();
+  const br = await browser.launch(), p0 = await br.newPage();
   await p0.goto('file://' + TMP);
   const L = await p0.evaluate(() => window.__ev('({ packs: PACKLIST, mis: Object.keys(MISSIONS), nm: Object.keys(NMIS), nmk: NMIS, T: Object.fromEntries(Object.entries(TD).map(([k, t]) => [k, { n: t.size, ops: t.ops.map(o => [o.k, o.n, o.w, o.apl, o.multi || 1]) }])) })'));
   const jobs = [], only = arg('only', '');

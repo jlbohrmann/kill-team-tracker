@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Measuring on the map (src/rules/measure.js) and control of markers (src/rules/control.js): distances, lines of sight, cover and obscured, the conditions of the
    rules in words, the boxes of an attack, every rule about control.   node tools/test-measure.cjs [--file F] [--only TEXT] [--shots DIR] [--list]  (--list: conditions that the map cannot answer) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -245,7 +245,7 @@ T['boxes that a team draws itself'] = async () => {
   for (const [x, w] of [[3, true], [9, false]]) await H('Contagion, Icon Bearer at ' + x, AM, '', 'plague-marines', 'war', 'cont', 0, sh, [[1, 'icon', x]], 10, w);
 };
 (async () => {
-  br = await chromium.launch();
+  br = await browser.launch();
   for (const k in T) {
     if (!k.toLowerCase().includes(ONLY)) continue;
     now = k;

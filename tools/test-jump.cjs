@@ -2,7 +2,7 @@
 /* The page does not jump after a tap on a phone (src/ui/hold.js). Random taps in every mode, without the scroll anchoring of Chromium, as in Safari.
    A tapped control that is still there stays at its height; otherwise the page moves by 120 px at most, or to the beginning of the step when nothing
    of it would be left on the screen.   node tools/test-jump.cjs [--file F] [--taps 90] */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), TAPS = +arg('taps', 90);
@@ -36,7 +36,7 @@ async function tap(i) {
   return { a, st, d, ok: f ? Math.abs(d) <= 2 : Math.abs(d) <= 121 || Math.abs(s.top - 56) < 3, gone: !f };
 }
 (async () => {
-  const br = await chromium.launch(), bad = [], errs = [];
+  const br = await browser.launch(), bad = [], errs = [];
   let n = 0;
   await Promise.all(['pvp', 'pve', 'njo', 'nvs'].map(async mode => {
     const p = await br.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

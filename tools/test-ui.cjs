@@ -11,7 +11,7 @@
      --file F                             page under test, default source/artifact.html
    Fault = page scrolls sideways, text cut off, text outside its box, text squeezed to a word per line, text or controls on top of each other, fields of one row not in line,
    weak contrast (under 4.5:1), selected buttons that look like the others, tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const has = n => process.argv.includes('--' + n);
@@ -38,6 +38,10 @@ const KNOWN = [
   ['rule name without its text', 'Assassin in: would allow the fallen Assassin', 'operative of the Sanctifiers, not the ability of the Brood Brothers'],
   ['rule name without its text', 'Turn in: Turn', 'buttons that turn a piece of equipment'],
   ['rule name without its text', 'Mark in: : select one Mark of Chaos', 'rule of the Legionaries, not the token of the same name'],
+  ['rule name without its text', 'Mark in: Select one Mark of Chaos', 'the same'],
+  ['rule name without its text', 'Kauyon in: , each of them once per battle', 'its text stands in the same entry'],
+  ['rule name without its text', 'ul.fxu > li.fxl.bad > span > b', 'name of a token (“Omen token”), its text stands beside it'],
+  ['rule name without its text', 'of your Vanguard ope', 'keyword of the Hunter Clade, not the ability of the Phobos Strike Team'],
   ['rule name without its text', 'Blessing in: Grandfather’s Blessing', 'its text stands in the same box'],
   ['rule name without its text', 'Rifles in: Rifles of the Ratlings', 'the weapons of the Ratlings, not the rule of the Aeldari teams'],
   ['rule name without its text', 'Explosive in: · Explosive Grenades', 'name of the equipment in its own box'],
@@ -266,6 +270,11 @@ function screens(mode, variant) {
     const roll = (st, s) => { const G = game(st, 2, { pack: 'ao26' }); G.init = null; G.rollWin = null; G.setupWin = null; G.cards = [{ rr: false, c2: false }, { rr: false, c2: false }]; render(); tap('[data-a=ro-roll]'); for (let i = 0; i < s; i++) tap('[data-a=ro-pass]'); };
     for (const s of [0, 1, 2]) add(`${mode} initiative card question ${s}`, () => roll('init', s));
     add(`${mode} set-up roll-off`, () => roll('pre-setup', 0));
+    for (const v of ['', '8', '5']) add(`${mode} Polluted Stockpile${v && ', 2D6 = ' + v}`, () => {
+      if (mode !== 'pvp') return false;
+      base({ mode, pack: 'ao24' }); ev("setTeam(0, 'gellerpox-infected')"); S.cfg.p[0].equip = { 'f:Polluted Stockpile': true }; S.cfg.p[1].equip = { smoke: true, stun: true, ammo: true, ladder: true, razor: true };
+      ev('startGame()'); S.g.setupWin = 0; ev("enter('pre-deploy')"); render(); if (v) tap(`[data-a="f:gxp"][data-v="${v}"]`);
+    });
     add(`${mode} one player has placed everything`, () => { game('pre-deploy', 1); tap('[data-a="o:dep"]'); });
   }
   /* steps of single modes: guided NPO turn, end of the battle, answers at the end of a Turning Point, Scouting */
@@ -333,7 +342,7 @@ function screens(mode, variant) {
 const nap = p => p.evaluate(() => window.__ev('kwRun()'));
 
 (async () => {
-  const br = await chromium.launch(), found = [], metr = [], errs = [], miss = [];
+  const br = await browser.launch(), found = [], metr = [], errs = [], miss = [];
   let n = 0;
   const open = async size => {
     const [width, height] = SIZES[size], ctx = await br.newContext({ viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 }), p = await ctx.newPage();

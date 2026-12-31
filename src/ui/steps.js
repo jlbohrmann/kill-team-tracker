@@ -183,7 +183,7 @@ function renderStep() {
         break;
     }
   if (!G.act) b = plAsk() + b;
-  if (G.step === 'pre-deploy') b += depHtml();
+  if (G.step === 'pre-deploy') b = hookS('reveal') || b + depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
     due = battleDue();

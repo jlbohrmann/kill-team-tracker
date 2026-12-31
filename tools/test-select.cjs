@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Selection of the kill team: labels Classified / Legacy, favourites, weapons as buttons in the groups Ranged and Melee (kill teams, NPOs, reinforcements).
    node tools/test-select.cjs [--shots DIR] */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktsel-')), APP = path.join(DIR, 'app.html');
@@ -13,7 +13,7 @@ fs.writeFileSync(APP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' 
 let n = 0;
 const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JSON.stringify(a) === JSON.stringify(b), `${t}: ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`);
 (async () => {
-  const br = await chromium.launch(), p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
+  const br = await browser.launch(), p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
   p.setDefaultTimeout(5000);
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(e.message));

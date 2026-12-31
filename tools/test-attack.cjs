@@ -3,7 +3,7 @@
    each stage of a shot and of a fight, each Firefight Ploy used and passed, Blast, Torrent, Hot, an active operative that is incapacitated,
    ploys and markers of incapacitated operatives, unused AP, counteractions, undo.
    node tools/test-attack.cjs [--file F] [--shots DIR]   (default file: source/artifact.html) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -25,7 +25,7 @@ const cfg = (a, b) => ({
 });
 const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sanctifiers';
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   /* a game in the Firefight phase of Turning Point 2, Anna has the initiative; the first operative of Anna is activated with an Engage order */
   const open = async (name, a, b, fast) => {
     now = name;

@@ -3,7 +3,7 @@
    node tools/test.cjs                      random clicks in every game mode + the whole example game; fails on page errors
    node tools/test.cjs --compare A.html     same clicks in A.html and in source/artifact.html; fails on the first difference
    Options: --file F (page under test, default source/artifact.html), --steps N (clicks per run, default 120), --seeds N (runs per mode, default 2) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html')));
@@ -59,7 +59,7 @@ const snap = p => p.evaluate(async () => {
 const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `\n  A: …${a.slice(Math.max(0, i - 80), i + 160)}\n  B: …${b.slice(Math.max(0, i - 80), i + 160)}`; };
 
 (async () => {
-  const br = await chromium.launch(), files = CMP ? [CMP, FILE] : [FILE];
+  const br = await browser.launch(), files = CMP ? [CMP, FILE] : [FILE];
   let clicks = 0, failed = false;
   const phases = new Set();
   const fail = m => { if (failed) return; failed = true; console.log('FAILED ' + m); process.exitCode = 1; };

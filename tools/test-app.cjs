@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Parts beside the game sequence: named save file and loading it (Menu of the app), score corrected by hand (Scoring tab, all modes with VP),
    menu on every screen size, no marks of changed rules, folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktapp-')), APP = path.join(DIR, 'app.html');
@@ -13,7 +13,7 @@ fs.writeFileSync(APP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' 
 let n = 0;
 const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JSON.stringify(a) === JSON.stringify(b), t);
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(e.message));
@@ -252,6 +252,15 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
     for (let j = 0; j < 7; j++) if (await q.isEnabled('[data-sm=n][data-i="0"][data-k=c][data-d="1"]')) await q.click('[data-sm=n][data-i="0"][data-k=c][data-d="1"]');
     await q.selectOption('[data-smf=pr][data-i="0"]', 'c');
     same(await qe('[S.sim.tp, S.sim.p[0].c, smTotal(S.sim.p[0]), S.sim.p[0].cp, S.sim.p[1].cp]'), [2, 6, 9, 5, 4], 'simple score: 6VP at most, half of the Primary Op, CP of the next Turning Point');
+    /* a field that is still being typed in when a button is tapped: neither the value nor the tap is lost. js = as on an iPhone, where the tap does not end the entry */
+    await q.click('[data-sm=x]'); await q.click('#bar [data-bar=dice]');
+    for (const [v, js] of [['17', 1], ['13', 0]]) {
+      const F = q.locator('#p-dice [data-df="dW"]').first(), R = '#p-dice [data-a=d-roll]';
+      await qe('((D().res = null), render())'); await F.click(); await q.keyboard.press('End'); for (let j = 0; j < 3; j++) await q.keyboard.press('Backspace'); await q.keyboard.type(v);
+      await (js ? q.evaluate(r => document.querySelector(r).click(), R) : q.locator(R).first().tap());
+      same(await qe('[+D().dW, !!D().res]'), [+v, true], 'typed value and tap on a button right after it, ' + (js ? 'iPhone' : 'finger'));
+    }
+    await menu('#mn-sim');
     await q.reload(); ok(await q.isVisible('#sim') && (await q.inputValue('[data-smf=n][data-i="0"]')) === 'Anna', 'simple score lost after loading the page again');
     await q.click('[data-sm=end]'); ok(/Anna wins/.test(await q.innerText('#info')) && /Kommandos/.test(await q.innerText('#info')), 'simple score not in the match log'); await q.click('#info .ix');
     ok(!(await q.isVisible('#sim')), 'simple score still open after the end');

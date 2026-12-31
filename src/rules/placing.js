@@ -62,7 +62,7 @@ const plMany = (D, k, x) => {
 const eqTwo = (s, k) => ((PLEQ[k] || {}).x2 && isT(s, 'ratlings') && ((g() || {}).ops || [])[s] && g().ops[s].some(o => o.tpl === PLEQ[k].x2) ? 1 : 0);
 const eqMax = (s, k) => eqUses(k, S.cfg.p[s].equip || {}) + eqTwo(s, k);
 function plEq(s) {
-  if (s && pve()) return [];
+  if ((s && pve()) || (g().step === 'pre-deploy' && hookS('reveal'))) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))

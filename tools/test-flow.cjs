@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Scripted check of the game flow: undo/redo, gambits, action limits, ploys, re-rolls, automatic conditions, roll-offs, D3.
    node tools/test-flow.cjs [--file F] [--shots DIR]   (default file: source/artifact.html) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -25,7 +25,7 @@ const cfg = (mode, x) => ({
   ], ...x,
 });
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const open = async (c, vp) => {
     const ctx = await br.newContext(vp || { viewport: { width: 1200, height: 900 } }), p = await ctx.newPage();
     await p.route(/^https?:/, r => r.abort());

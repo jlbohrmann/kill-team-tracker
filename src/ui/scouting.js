@@ -48,6 +48,14 @@ function scDone(s, id) {
   posMove(o);
   log(o ? o.name + ': free Reposition (Scouting)' : pname(s) + ' does not use the free Reposition');
 }
+/* the selected options of a player: [[keys, name]], both grenades of a pair are one option */
+const eqOpts = s => Object.keys(g().eq[s]).filter((k, i, l) => !l.slice(0, i).includes(GRPAIR[k])).map(k => { const l = GRPAIR[k] && GRPAIR[k] in g().eq[s] ? [k, GRPAIR[k]] : [k]; return [l, eqName(l.join('+'))]; });
+/* removes an option for the rest of the game: G.eqOut = what the player cannot select again */
+function eqLose(s, l) {
+  const G = g();
+  l.forEach(k => delete G.eq[s][k]);
+  (G.eqOut = G.eqOut || [[], []])[s] = G.eqOut[s].concat(l, l.map(k => GRPAIR[k]).filter(Boolean));
+}
 /* gives the additional equipment back */
 function xeqDrop(s) {
   const G = g();
@@ -61,9 +69,10 @@ function scEquip(s) {
     have = Object.keys(G.eq[s] || {});
   if (G.xeq && G.xeq[s])
     return `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>${tmkDefs(s).some(M => plXeq(s, M)) && (!plMap() || G.plOff) ? '<p class="hint">Set it up now.</p>' : ''}<div class="row"><button class="pri" data-a="sc-ok" data-s="${s}">Done</button></div>`;
-  const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
+  const gone = (G.eqOut || [])[s] || [];
+  const opts = EQUIP.filter(e => !gone.includes(e[0]) && !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
     .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
-    .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
+    .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0]) && !gone.includes('f:' + e[0]) && !(e[2] || {}).first).map(e => ['f:' + e[0], e[0]]) : []);
   return `${pickSel('Additional equipment', `data-g="xeq" data-s="${s}"`, opts.map(o => [o[0], o[1], o[0].startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + o[0].slice(2) : 'eq|' + o[0].split('+').pop()]), '', { none: 'Select option' })}<div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
 }
 const scRepos = s =>

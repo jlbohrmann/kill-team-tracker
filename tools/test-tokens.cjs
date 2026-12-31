@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Checks every token and team marker in src/rules/tokens.js, plus a made-up team added through window.KTX.
    node tools/test-tokens.cjs [--file F] [--shots DIR]   (default file: source/artifact.html) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots');
@@ -21,7 +21,7 @@ const NEW = {
   markers: [{ k: 'beacon', n: 'Beacon', t: 'Test marker.', sym: 'star', col: '#ffd34d', r: 3 }],
 };
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const open = async (teams, x, vp) => {
     const p = await (await br.newContext(vp || { viewport: { width: 1200, height: 900 } })).newPage();
     await p.route(/^https?:/, r => r.abort());
