@@ -122,7 +122,7 @@ addTeam('blooded', {
   MOM: {
     'Callous Disregard': { at: 'target', by: 'a', m: 's' },
     'Moment of Repute': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : bdGaze(o) || (o.tpl === 'bdch' && bdTk(o)) || o.tpl === 'bdch' ? '' : 'Only under the Gaze of the Gods') },
-    'Reward Earned': { at: 'kill', op: (o, s) => bdTk(atkOp(s) || {}) },
+    'Reward Earned': { at: 'kill', op: x => bdTk(x) },
     'Dark Favour': { at: 'target', by: 'd', if: () => (!bdTk(dOp(1) || {}) ? 'Only for an operative with a Blooded token' : D().mode === 'shoot' && (rl(D().aw, 'blast') || rl(D().aw, 'tor')) ? 'Not against Blast or Torrent' : atkSwap('Dark Favour').length ? '' : 'No other operative left') },
   },
   SWAP: { 'Dark Favour': { t: 'Another BLOODED operative visible to and within 3" of', l: s => ownOps(s) } },
@@ -293,5 +293,3 @@ function bdStimm(o, v) {
   d3Add(g().act, { k: 'bdre', d: 3, n: 2, id: o.id, lab: `Rejuvenated: 2D3 for ${o.name}` });
   return 'Rejuvenated';
 }
-/* the last action was a Charge */
-const justCh = a => !a.ca && !a.atk && (a.acts[a.acts.length - 1] || [])[0] === 'chg';

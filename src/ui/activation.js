@@ -313,9 +313,14 @@ function ployFx(s, n, back) {
 /* ---------- an operative was incapacitated: questions before it is removed ---------- */
 function incScan() {
   const G = g(),
-    q = [];
+    q = [],
+    kc = []; // they only count as incapacitated for the opponent (o.kc)
   G.ops.forEach((l, s) =>
     l.forEach(o => {
+      if (!o.inc && o.kc && !o.kq) {
+        o.kq = 1;
+        if (G.iqv) kc.push([s, o]);
+      }
       if (!o.inc) {
         if (o.iq) {
           opUninc(o);
@@ -331,7 +336,7 @@ function incScan() {
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   q.forEach(([s, o]) => lstGone(o));
-  if (G.step !== 'fire' && !G.act) return q.forEach(([s, o]) => tmRun('inc', s, o));
+  if (G.step !== 'fire' && !G.act) return q.concat(kc).forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
@@ -343,9 +348,10 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
-  q.forEach(([s, o]) => tmRun('inc', s, o));
-  q.forEach(([s, o]) => killAsk(s, o));
-  q.forEach(([s, o]) => opIncAsk(s, o));
+  const q1 = q.filter(([, o]) => !o.kq).concat(kc);
+  q1.forEach(([s, o]) => tmRun('inc', s, o));
+  q1.forEach(([s, o]) => killAsk(s, o));
+  q1.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
   if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
     log(actOp().name + ': the activation ends');

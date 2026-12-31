@@ -95,8 +95,6 @@ const failVals = side => {
   const R = D().res || {};
   return (side ? R.b : R.a || []).filter(x => !x.auto && !x.off && cls(x.v, effHit(side).h, rl(side ? D().dw : D().aw, 'leth')) === 'f').map(x => x.v);
 };
-/* the operative of player s in the attack going on, for conditions of MOM (at: 'kill') */
-const atkOp = s => dOp(D().as === s ? 0 : 1);
 /* yes or no: a question of its own in G.pend; E = pendH entry made with ynH */
 const ynH = (t, yes, no, f) => ({
   h: (p, b) => `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: ${esc(p.n)}${nib(p.n, p.s)}</h3><h4 class="ask">${esc(rTxt(t, p))}</h4><div class="row">${b('y', esc(rTxt(yes, p)), 'pri')}${b('n', esc(rTxt(no, p)))}</div>`,
@@ -115,3 +113,20 @@ function ambAct(s, x, n) {
   S.dice = JSON.parse(JSON.stringify(S.dice || null));
   Object.assign(D(), { res: null, fx: {}, dop: '' });
 }
+/* equipment once per Turning Point: a normal save becomes a critical one (Talisman): hooks react and click. is(s), n = its name, k = key */
+const talisman = (is, n, k) => ({
+  react: t =>
+    t.st === 'def' && D().mode === 'shoot' && is(D().ds) && !dFx('trans') && onceLeft(D().ds, n) && dOp(1) && isTeamOp(dOp(1)) && atkNum('dn')
+      ? [{ s: D().ds, n, h: `<h3>${esc(pname(D().ds))}: use ${esc(n)}?${nib(n, D().ds)}</h3><p class="sm">One normal save counts as critical, once per Turning Point.</p><div class="row"><button class="pri" data-a="f:${k}" data-s="${D().ds}">Use ${esc(n)}</button></div>` }]
+      : [],
+  click: (x, t) => {
+    const s = +t.dataset.s;
+    if (x !== k || !atkNow() || !is(s) || !onceLeft(s, n)) return false;
+    push();
+    onceSet(s, n, 1);
+    (D().fx = D().fx || {}).trans = n;
+    return true;
+  },
+});
+/* the last action was a Charge */
+const justCh = a => !a.ca && !a.atk && (a.acts[a.acts.length - 1] || [])[0] === 'chg';

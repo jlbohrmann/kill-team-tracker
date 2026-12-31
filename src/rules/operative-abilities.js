@@ -130,6 +130,8 @@ const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
 const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
 function abMir(o, nw) {
   if (nw > 0) return nw;
+  const h = hook1('dead', o, nw);
+  if (h) return h[0];
   if (MIRK[o.tpl] && !o.mir) {
     o.mir = 1;
     if (g().act) g().act.mirA = 1;
@@ -538,9 +540,9 @@ const fanName = s => rName(s, 'fan') || rName(s, 'fan6') || (abO(s, 'dkbr') ? 'B
 function abFanat(F, W, un) {
   if (F.fanatUsed) return null;
   for (const s of [0, 1]) {
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
+    if (fGone(F, W, s) && un(s) && !fGone(F, W, 1 - s) && !hook1('fdead', F, s) && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
     /* Cult Devotion: a D6 decides; with a normal success only a normal one can strike */
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && rName(s, 'fan6')) {
+    if (fGone(F, W, s) && un(s) && !fGone(F, W, 1 - s) && !hook1('fdead', F, s) && rName(s, 'fan6')) {
       const r = d6(),
         k = cls(r, effHit(s).h, rl(s ? D().dw : D().aw, 'leth'));
       if (k === 'n') F.tok[s].forEach(t => t.k === 'c' && (t.u = 1));

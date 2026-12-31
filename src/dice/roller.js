@@ -816,6 +816,11 @@ function fSecond(F, s, t, j) {
     L = (nBlock2(s) || hook1('block2', F, s)) && T[j] ? T.map((x, i) => ({ x, j: i })).filter(({ x, j: i }) => !x.u && i !== j && (t.k === 'c' || x.k === 'n')) : [];
   return L.find(y => y.x.k === T[j].k) || L[0] || null;
 }
+/* side i is out of the fight; hook fdead: a team decides it by another rule ('y' or 'n', Frenzy) */
+function fGone(F, W, i) {
+  const h = hook1('fdead', F, i);
+  return h ? h === 'y' : W[i] - F.dmg[i] <= 0;
+}
 /* whose turn is it? bs = the success was used before the normal order (Bladed Stance), which begins now */
 function fNext(bs) {
   const F = D().res.f,
@@ -834,7 +839,7 @@ function fNext(bs) {
       return;
     }
   }
-  if (W[0] - F.dmg[0] <= 0 || W[1] - F.dmg[1] <= 0 || (!un(0) && !un(1))) {
+  if (fGone(F, W, 0) || fGone(F, W, 1) || (!un(0) && !un(1))) {
     F.done = true;
     return;
   }

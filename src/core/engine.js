@@ -30,7 +30,8 @@ const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o))
 const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
-const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
+/* o.kc: it already counts as incapacitated for the opponent although it stays in play (Frenzy) */
+const kills = s => g().ops[1 - s].filter(o => (o.inc || o.kc) && !noKO(1 - s, o)).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
   const row = PK().kill[n - 5];

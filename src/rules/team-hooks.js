@@ -8,7 +8,8 @@
    Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle; or [name, hint, [[key, text, d => new result]], use(key)] with several ways;
    ready() = the Ready step begins;   tick(all) = an activation is completed (all: the Turning Point ends);   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
    Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
-   shtCr(a, o) = it can shoot although an enemy operative is within its control range;
+   ended(a, o) = an activation or counteraction ends;   dead(o, w) = [wounds left] of an operative that has no wounds left, if a rule keeps it in play;   fdead(F, i) = 'y' or 'n': a rule decides whether side i is out of the fight;
+   ordFix(a, o) = its order cannot be changed;   shtCr(a, o) = it can shoot although an enemy operative is within its control range;
    actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;
    did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
@@ -95,6 +96,7 @@ function tmStart(a, o) {
 /* it ends: noted for the rest of the battle */
 function tmEnd(a, o) {
   if (a.acts.some(x => x[0] === 'sht')) o.shB = 1;
+  tmRun('ended', a, o);
 }
 const tmDeploy = () => (TMH.deploy || []).forEach(f => f());
 const tmClick = (k, t) => (k === 'hs' ? iniRrDo(+t.dataset.s, t.dataset.v) : !!hook1('click', k, t));

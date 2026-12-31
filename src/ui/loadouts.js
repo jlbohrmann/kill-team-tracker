@@ -134,7 +134,8 @@ function loLegal(i) {
   if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));
   td.ops.forEach(o => {
     const max = o.lead ? 99 : o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
-    if (num(o.k) > max) w.push([SSL.maxOp(o.n, num(o.k), max), 0]);
+    if (o.noSel && num(o.k)) w.push([`${o.n}: cannot be selected, only in the battle`, 0]);
+    else if (num(o.k) > max) w.push([SSL.maxOp(o.n, num(o.k), max), 0]);
   });
   if (!own)
     Object.entries(td.min || {}).forEach(([k, n]) => {
