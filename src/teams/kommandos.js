@@ -85,7 +85,7 @@ addTeam('kommandos', {
     'Kunnin’ but Brutal': { at: 'strike', by: 'a', m: 'f', out: 1, if: (a, o) => { const F = (D().res || {}).f; return !F || !didAct(a, 'chg') || a.ca || (actOp() || {}).order !== 'C' ? 'Only with a Conceal order and after a Charge' : F.log.some(l => l.s === 0 && /^(c|n|bc|bn)$/.test(l.k)) ? 'Only for your first attack dice' : F.tok[0][F.pick].k === 'n' ? '' : 'Only for a normal success'; } },
     'Shake It Off': { at: 'act', if: (a, o) => (hasTok(o, 'kosh') ? 'Already used for this operative' : a.acts.length && !Object.keys(o.ape || {}).length ? 'When it is activated or its APL stat was changed' : '') },
   },
-  XR: { 'Concealed Position': 'Only for the first Shoot action of this operative in the battle.', Explosive: 'It is always the primary target itself, never in cover or obscured, and can shoot within enemy control range.' },
+  XR: { 'Concealed Position': 'Only for the first Shoot action of this operative in the battle.' },
   UACT: { kobn: [['kogd', 'Get It Dun!']], koco: [['koli', 'Listen In']], kobr: [['kobr', 'Breach']], koda: [['kodd', 'Dakka Dash']], kogr: [['kogh', 'Grappling Hook']] },
   UAX: {
     kogd: Object.assign(commsUa(1, x => x.tpl !== 'kosq', 'Get It Dun!'), { why: a => (a.ca ? NOCA : '') }),
@@ -147,7 +147,7 @@ addTeam('kommandos', {
       if (n === 'Sssshhhh!' && !back) opsAsk(s, n);
       if (n === 'Krump ’Em!' && !back) opsAsk(s, n);
       if (n === 'Shake It Off' && o) tokGive(o, 'kosh', back ? 0 : 1);
-      if (n === 'Kunnin’ but Brutal') D().res.f.tok[0][D().res.f.pick].k = back ? 'n' : 'c';
+      if (n === 'Kunnin’ but Brutal' && (D().res || {}).f) D().res.f.tok[0][D().res.f.pick].k = back ? 'n' : 'c';
     },
   }),
 });

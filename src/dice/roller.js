@@ -91,7 +91,10 @@ const torUp = w => {
   const v = w.r.tor && frRl(w, 'tor');
   return v && parseInt(v) > parseInt(w.r.tor) ? v : 0;
 };
-const rl = (w, k) => (k === 'tor' && torUp(w)) || (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
+/* a rule takes Blast away from the weapon of the attacker (fx noblast) or makes it 1" larger (blast1) */
+const blUp = v => (!v || rVal(0, 'noblast') ? 0 : rVal(0, 'blast1') ? parseInt(v) + 1 + '"' : v);
+const rl = (w, k) => (k === 'blast' ? blUp(rl0(w, k)) : rl0(w, k));
+const rl0 = (w, k) => (k === 'tor' && torUp(w)) || (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -230,6 +233,14 @@ function evalAtk(side, dice) {
     C++;
     au = Math.min(au, N);
     L.push([rName(side, 'f2c'), '1 fail discarded, 1 normal success → critical']);
+  }
+  /* Wrecka Rampage: so many fails become normal successes */
+  const fm = Math.min(+rVal(side, 'f2m') || 0, F - rf);
+  if (fm > 0) {
+    F -= fm;
+    N += fm;
+    au += fm;
+    L.push([rName(side, 'f2m'), `${fm} fail${fm > 1 ? 's' : ''} → normal success${fm > 1 ? 'es' : ''}`]);
   }
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;

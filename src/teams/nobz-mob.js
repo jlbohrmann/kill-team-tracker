@@ -108,7 +108,6 @@ addTeam('nobz-mob', {
     '’Ere We Go!': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : NZGR.includes(o.tpl) ? 'Not for a Grot' : !a.nzK || a.acts.some(x => !/^(chg|fgt)$/.test(x[0])) || !didAct(a, 'chg') ? 'Only after a Charge and a Fight action in which it has incapacitated an enemy operative' : '') },
   },
   XR: {
-    Salvo: 'Up to two different valid targets that are not within control range of your operatives. Each one is shot at with its own dice.',
     Spray: 'Any number of different valid targets that are not within control range of your operatives. Each one is shot at with its own dice.',
     Burn: 'Place a 40 mm Burn marker wholly within 6" of it. Each visible operative between it and the marker is hit, friendly ones too, from the closest to the furthest. They are not in cover, but can be obscured.',
     Squeeze: 'After a fight that both have survived: roll a D6 for each of your critical strikes and take the highest, the enemy rolls one D6. The enemy suffers the difference, again and again, until you do not win or it has suffered 6 damage.',
