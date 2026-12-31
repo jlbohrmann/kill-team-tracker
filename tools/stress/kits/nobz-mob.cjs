@@ -34,7 +34,9 @@ module.exports = ({ both }) => ({
     loud: ['Hack', 'Klobber'],
   },
   text: { Sneaky: 'moves through enemy operatives, on the table; the Charge with Conceal and within enemy control range is in the story nobz.grots' },
-  tokens: { 'Burn marker': 'no marker needed: the operatives are selected one after the other' },
+  tokens: {
+    'Burn marker': '=placed and removed in the same action; the app asks for the operatives one after the other',
+    'Burn marker': '=no marker needed: the operatives are selected one after the other' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, engage, open, pend, who, say, through, fight, strikes, firstStrike, fdice } = require('../tale.cjs')(H),
       { gam } = H;

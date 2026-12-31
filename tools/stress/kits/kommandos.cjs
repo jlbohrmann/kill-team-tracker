@@ -26,7 +26,9 @@ module.exports = ({ both }) => ({
     costU: (x, n) => (n === 'Breach' && /^(rep|chg|unique:Move with Barricade)$/.test(x.last) ? 0 : null),
     cost: (x, k) => (x.used.includes('Dakka Dash') && !x.counter && /^(dash|sht)$/.test(k) && !x.done.slice(x.doneAt['Dakka Dash']).includes(k) ? 0 : null),
   },
-  text: { 'Collapsible Stocks': 'range of the weapon, measured on the table; named in the activation (story kommandos.grenades)' },
+  text: {
+    'Grappling Hook': 'movement on terrain; the action: actions kommandos',
+    'Collapsible Stocks': 'range of the weapon, measured on the table; named in the activation (story kommandos.grenades)' },
   tokens: { 'Breach marker': 'Breach Marker 1' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, why, ap, tok, left, aplOf, ploy, ployNo, engage, open, pend, say, through, fight, strikes, firstStrike, fdice } = require('../tale.cjs')(H),

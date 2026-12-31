@@ -25,7 +25,15 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Pareidolic Projection', op: 'mdwa', w: GB, with: ['mddi'], foeLst: 'mdpp', foe: [{ asInjured: 1 }] }),
     { rule: 'Bone Darts', op: 'mdwa', w: 'Bone dart', mode: 'shoot', role: 'att', equip: 'Bone Darts', weapon: 1 },
   ],
-  text: { 'Nowhere to Hide': 'moves through terrain, on the table; when it can be used is in the story mandrakes.ploys' },
+  text: {
+    'Soul Gem': 'adds Blast 1" to the weapon; asked in the attack once per Turning Point like all rules with per: tp',
+    'Within Shadow': 'distances to terrain, on the table; every rule that needs it asks (effects.cjs)',
+    'Nowhere to Hide': 'moves through terrain, on the table; when it can be used is in the story mandrakes.ploys' },
+  tokens: {
+    'Shadow Portal Marker': 'Shadow Portal Marker 1',
+    'Soul Harvest Points (Values 1 & 2)': 'Soul Harvest points',
+    'Soul Gem Token': '=used up is counted by the app: once per Turning Point',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight } = require('../tale.cjs')(H),
       { gam, btn } = H;

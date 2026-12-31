@@ -32,12 +32,25 @@ module.exports = ({ both }) => ({
     two: (x, k) => (/^bk(da|he|se)$/.test(x.op.k) && ((k === 'sht' && !x.done.includes('fgt')) || (k === 'fgt' && !x.done.includes('sht')) || (/^(sht|fgt)$/.test(k) && x.done.filter(y => y === { sht: 'fgt', fgt: 'sht' }[k]).length < 2)) ? 2 : 1),
   },
   text: {},
-  tokens: {},
+  tokens: {
+    'Rune of Shielding token': '=used up is counted by the app: once per Turning Point',
+    'Rune of Prophecy token': '=used up is counted by the app: once per battle',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, ploy, ployNo, pend, who, say, through, strikes, fight, fdice, firstStrike, rd } = require('../tale.cjs')(H),
       { gam, btn, first } = H;
     const bkt = (s, k) => btn(s, 'bkt', `[data-k="${k}"]`);
     return [
+      ['khaine.prophecy', 'Rune of Prophecy: D3 added to the initiative dice or subtracted from it, once per battle', async s => {
+        await s.meet([ME, 'bkda'], [AoD, 'iw'], { equip: [['Rune of Prophecy']] });
+        for (const tp of [2, 3]) {
+          await s.run('go', 'init', tp, { skip: 1 });
+          await s.run('press', '#step [data-a=ro-roll]');
+          const l = (await s.run('controls', '.', '#step')).filter(x => x.act === 'f:hs');
+          s.is(l.map(x => /add D3|subtract D3/.test(x.text)), tp === 2 ? [true, true] : [], 'offered in Turning Point ' + tp);
+          if (tp === 2) await btn(s, 'hs');
+        }
+      }],
       ['khaine.exarch', 'Exarch: two Shoot or two Fight actions, not both; a Warrior needs Starfall or Bladewind. Fading Light: Fall Back for 1 less AP', async s => {
         await s.meet([ME, 'bkda'], [AoD, 'iw'], {});
         await s.run('cp', [6, 6]);

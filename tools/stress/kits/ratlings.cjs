@@ -34,8 +34,12 @@ module.exports = ({ both }) => ({
     as: { Slingshot: ['rep'] },
     not: { Slingshot: ['chg', 'fb', 'sht'] },
   },
-  text: {},
-  tokens: {},
+  text: {
+    'Grappling Hook': 'movement on terrain',
+  },
+  tokens: {
+    'Tripwire marker': 'Tripwire Marker 1',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, gmb, abt, can, why, ap, tok, left, aplOf, ploy, ployNo, say, through, fdice, done, finish } = require('../tale.cjs')(H),
       { gam, btn, first } = H;

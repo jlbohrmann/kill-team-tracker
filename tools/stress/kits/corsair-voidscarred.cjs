@@ -38,7 +38,9 @@ module.exports = ({ both }) => ({
     barrage: ['Pistol Barrage'],
   },
   text: {},
-  tokens: {},
+  tokens: {
+    'Faolchú\'s Bond token': '=used up is counted by the app: once per Turning Point',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, of: field, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight, fdice, besides, engage, open } = require('../tale.cjs')(H),
       { gam, btn, first } = H;

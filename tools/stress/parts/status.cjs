@@ -1306,12 +1306,12 @@ const LIMITS = [
       for (const m of x.markers) {
         if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
         /* there only after an action, a gambit, the set-up or a loss (that they appear then: stories/*.cjs), so never at the start */
-        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition|Pan Spectral Scan|Utility Grenade|Explosive Traps|Explosives|Fallen Kin|Ambush|Pech’ra|Clearance Sweep|Claim|Mine|Melta Mine)\b/.test(m);
+        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition|Pan Spectral Scan|Utility Grenade|Explosive Traps|Fallen Kin|Ambush|Pech’ra|Clearance Sweep|Claim)\b/.test(m);
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {
           await s.run('start', { teams: [x.key, x.key === AoD ? PM : AoD], equip: [eq && on ? { ['f:' + m]: 1 } : {}] }, 'fire', { ploys: [ploy && on ? [m] : [], []] });
-          s.is((await s.run('markers', 0)).includes(m), !later && (!!on || !(eq || ploy)), `${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
+          s.is((await s.run('markers', 0)).includes(m), !later && !(/^(brood-brother|inquisitorial-agent)$/.test(x.key) && /Explosives|Mine/.test(m)) && (!!on || !(eq || ploy)), `${x.key}: ${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
         }
       }
   }],

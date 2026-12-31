@@ -38,7 +38,9 @@ module.exports = ({ both }) => ({
     may: (x, k) => (x.op.k === 'ccto' && /^(pick|place)$/.test(k) ? 'Accursed Torment' : undefined),
     unique: (x, n) => (x.op.k === 'ccto' && n === 'Ammo Resupply' ? 'Accursed Torment' : undefined),
   },
-  text: {},
+  text: {
+    'Creatures of Nightmare': 'control of markers: tools/test-measure.cjs, distances on the table',
+  },
   tokens: {},
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, of, left, aplOf, ploy, ployNo, say, through, pend, btn, done, finish, stop, fight, engage, open } = Object.assign({ btn: H.btn }, require('../tale.cjs')(H)),

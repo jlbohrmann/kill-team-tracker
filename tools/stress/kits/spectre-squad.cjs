@@ -28,8 +28,15 @@ module.exports = ({ both }) => ({
     not: { 'Load Weapon': ['chg', 'dash', 'sht'] },
     unique: (x, n) => (x.counter && n === 'Load Weapon' ? 'not when counteracting' : undefined),
   },
-  text: {},
-  tokens: {},
+  text: {
+    'Prepared Killzone': 'one more option of equipment in the setup',
+    'Pre-Deploy': 'set-up on the table',
+    'Scout Terrain': 'movement on terrain, named in the activation',
+  },
+  tokens: {
+    'Coolheaded token': 'Cool-Headed',
+    'Patience token': '=used up is counted by the app: once per Turning Point',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, fdice, firstStrike, strikes, done, stop, rd } = require('../tale.cjs')(H),
       { gam, btn, first } = H;

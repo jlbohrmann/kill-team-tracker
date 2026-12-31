@@ -38,8 +38,16 @@ module.exports = ({ both }) => ({
   moves: {
     two: (x, k) => ((x.op.k === 'hadu' && k === 'fgt') || (x.op.k === 'hask' && k === 'sht' && !x.used.includes('Mark')) ? 2 : 1),
   },
-  text: {},
-  tokens: { Hypex: 'Combat Drug', 'Painbringer': 'Combat Drug', Adrenalight: 'Combat Drug', 'Pain token': 'Pain', 'Poison token': 'Poison' },
+  text: {
+    'Torturous Vision': 'story archon.pain',
+  },
+  tokens: {
+    'Pain tokens (Values 1 & 2)': 'Pain',
+    'Toxin Coating token': '=used up is counted by the app: twice per Turning Point',
+    'Refined Poison token': '=used up is counted by the app: twice per Turning Point',
+    'Hypex token': 'Combat Drug',
+    'Painbringer token': 'Combat Drug',
+    Hypex: 'Combat Drug', 'Painbringer': 'Combat Drug', Adrenalight: 'Combat Drug', 'Pain token': 'Pain', 'Poison token': 'Poison' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, of: field, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight, firstStrike, fdice } = require('../tale.cjs')(H),
       { gam, btn, first } = H;

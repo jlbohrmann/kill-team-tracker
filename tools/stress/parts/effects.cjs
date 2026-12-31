@@ -168,6 +168,7 @@ function enemies(t, e) {
     if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(x.key)) return; // their Psychic Null takes the rules from PSYCHIC weapons
     if (/^iqs[piw]$/.test(o.k) && e.team === 'warpcoven') return;
     if (o.k === 'mdnf') return; // its active Oubliex can ignore a dice
+    if (x.key === 'celestian-insidiants' && (e.act || []).includes('chg') && e.role === 'def') return; // a Charge makes it Inspiring: Severe
     if (w && w[0] === 'Fuel tank') return; // only when its owner is incapacitated
     if (w && /Heavy/.test(w[6]) && e.act) return;
     if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return; // nobody is obscured from it

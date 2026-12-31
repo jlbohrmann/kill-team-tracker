@@ -289,8 +289,8 @@ const traits = {
       d = t.data;
     for (const e of TRAITS) {
       const id = [e.rule, e.note, e.mode, e.role].filter(Boolean).join(', '),
-        /* not the Ravener Prime for re-rolls: its Neuropredatory Crest forbids them */
-        L = foes(d, e).filter(f => (!e.npo || f.team === AoD) && !(e.reroll && f.op === 'rvpr'));
+        /* not the Ravener Prime and the Screecher for re-rolls: they forbid them */
+        L = foes(d, e).filter(f => (!e.npo || f.team === AoD) && !(e.reroll && /^(rvpr|ncsc)$/.test(f.op)));
       t.seen(e.rule);
       const rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
       let level = '',

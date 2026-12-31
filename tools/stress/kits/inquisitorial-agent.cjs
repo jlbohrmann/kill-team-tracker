@@ -60,7 +60,7 @@ module.exports = ({ both }) => ({
     barrage: ['Pistol Barrage'],
   },
   text: {},
-  tokens: { 'Denounce token': 'Denounce', 'Tome-skull marker': 'Denunciation' },
+  tokens: { 'Denounce token': '=the app counts the activations left before this operative', 'Tome-skull marker': 'Denunciation' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, pend, btn, done, finish, stop, fight, fdice, firstStrike, engage, open, of } = Object.assign({ btn: H.btn }, require('../tale.cjs')(H)),
       { gam, first, again } = H;

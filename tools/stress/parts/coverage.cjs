@@ -85,9 +85,10 @@ const TEXT = {
   },
   killzone: {
     'Broken vent and gaps': 'visibility on the table',
+    'Fire steps': 'climbing and cover on the table; the map uses it (test-measure.cjs, los.cjs --check)',
   },
 };
-/* official token -> its name in the tracker, when it is another one */
+/* official token -> its name in the tracker, when it is another one; '=reason' when the tracker needs no token for it */
 const TOKENS = {
   'farstalker-kinband': { "Pech'ra marker": 'Pech’ra Marker' },
   'xv26-stealth-battlesuits': { 'Ambush marker': 'Ambush Marker', 'Homing Beacon marker': 'Homing Beacon Marker' },
@@ -157,6 +158,7 @@ module.exports = {
       /* tokens that only remind of something: the old place while the operative is moved, an ability that is always on, who takes the shot */
       f.tokens.filter(n => !/^(Skytorch marker|Multi-dimensional token|Saviour Protocols tokens)$/.test(n)).forEach(n => {
         const alias = (TOKENS[x.key] || {})[n];
+        if (/^=/.test(alias || '')) return; // no token needed: the reason is in the kit
         t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
       });
     });

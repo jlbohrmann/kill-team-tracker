@@ -369,7 +369,6 @@ const EFFECTS = [
   { team: SC, rule: 'Combat Blade', op: 'sctr', w: 'Combat blade', mode: 'fight', role: 'att', equip: 'Combat Blade', weapon: 1 },
   { team: SC, rule: 'Designate Target', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', foeTok: { dtgt: 1 }, reroll: 'one' },
   ...both({ team: SC, rule: 'Designate Target', op: 'schu', w: 'Combat blade', foeTok: { dtgt: 1 }, reroll: 'one' }),
-  { team: WF, rule: 'Spiritual Chirurgy', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', wounds: 3, own: [{ noInjury: 1 }] },
   /* ---------- Wolf Scouts: STORM = the Storm marker is in the killzone, the box "wholly within your STORM" is ticked ---------- */
   { team: WF, rule: "Tempest's Fury", op: 'wfgu', w: 'Plasma gun (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { punishing: 1 } }] },
   { team: WF, rule: 'Fierce Temperament', note: 'shooting', op: 'wfhu', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { severe: 1 } }] },

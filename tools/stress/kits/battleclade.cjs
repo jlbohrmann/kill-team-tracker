@@ -32,7 +32,10 @@ module.exports = ({ both }) => ({
     times: () => ({ 'Network Override': 2 }),
   },
   text: {},
-  tokens: {},
+  tokens: {
+    'Prioritised Acquisition token': '=the marker is selected in the question about its control',
+    'Network Counteract token': '=the app starts the free action at once',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, pend, btn, done, finish, stop } = Object.assign({ btn: H.btn }, require('../tale.cjs')(H)),
       { gam, first } = H;

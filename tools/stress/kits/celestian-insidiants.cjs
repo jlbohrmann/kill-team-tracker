@@ -39,7 +39,16 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Null Field', op: 'cire', w: GB, with: ['cice'], foe: [{ asInjured: 1 }], choice: 1 }),
   ],
   text: {},
-  tokens: {},
+  tokens: {
+    'Ardour Benediction token': 'Ardour',
+    'Wrath Benediction token': 'Wrath',
+    'Vocifera Mortis token': '=named in the question about Martyrdom, counted by the player',
+    'Psyk-Out Grenades token': '=counted as Stun Grenades',
+    'Holy Defender token': '=used up is counted by the app: once per Turning Point',
+    'Nullification token': '=used up is counted by the app: once per Turning Point',
+    'Inspirational Pyre token': '=used up is counted by the app: once per Turning Point',
+    'Holy Example token': '=used up is counted by the app: once per Turning Point',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, fight, fdice, strikes, firstStrike, done } = require('../tale.cjs')(H),
       { gam, btn, first } = H;
@@ -144,6 +153,20 @@ module.exports = ({ both }) => ({
         await s.run('d3', 2);
         await done(s).catch(() => 0);
         s.is(await left(s, x.id), w - 2, 'wounds of the other one after D3 = 2');
+      }],
+      ['insidiants.pursuit', 'Unshakeable Pursuit: being injured does not change the Move stat, +1" while it is Inspiring, only in its activation', async s => {
+        await s.meet([ME, 'ciwa'], [AoD, 'iw'], {});
+        await s.run('cp', [6, 6]);
+        await go(s, s.a);
+        await s.run('put', s.a, { w: 1 });
+        const L = [(await s.op(s.a)).move];
+        s.is(await ploy(s, 0, 'Unshakeable Pursuit'), '', 'ploy');
+        L.push((await s.op(s.a)).move);
+        await s.run('act', 'chg', 0, 0);
+        L.push((await s.op(s.a)).move);
+        await s.run('end');
+        L.push((await s.op(s.a)).move);
+        s.is(L, [4, 6, 7, 4], 'Move: injured, with the ploy, Inspiring by the Charge, after the activation');
       }],
       ['insidiants.null', 'Nullifying Ritual: the Null range grows by 1", once per Turning Point. Null Field: −2" Move', async s => {
         await s.meet([ME, 'cice'], [AoD, 'iw'], {});

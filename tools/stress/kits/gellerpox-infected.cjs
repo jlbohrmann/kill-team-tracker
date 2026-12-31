@@ -30,7 +30,10 @@ module.exports = ({ both }) => ({
     slow: ['gxbl', 'gxfl', 'gxlu'],
     slips: ['gxcu', 'gxey', 'gxsl'],
   },
-  text: {},
+  text: {
+    'Drawn to the Hum': 'movement on the table, named in the activation',
+    'Polluted Stockpile': '2D6 in the setup, the equipment is changed by hand',
+  },
   tokens: {},
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, pend, btn, done, finish, fight, fdice, strikes, besides } = Object.assign({ btn: H.btn }, require('../tale.cjs')(H)),

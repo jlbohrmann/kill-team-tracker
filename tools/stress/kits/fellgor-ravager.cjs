@@ -41,7 +41,9 @@ module.exports = ({ both }) => ({
     cost: (x, k) => (savage(x, k) || (!x.counter && unc(x, k)) ? 0 : null),
   },
   text: {},
-  tokens: {},
+  tokens: {
+    'Pelting Firepower token': 'Shot in this Turning Point',
+  },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, say, through, pend, btn, done, finish, fight, fdice, firstStrike, strikes, besides } = Object.assign({ btn: H.btn }, require('../tale.cjs')(H)),
       { gam, first } = H;

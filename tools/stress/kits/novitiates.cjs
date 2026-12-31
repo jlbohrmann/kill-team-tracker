@@ -32,8 +32,14 @@ module.exports = ({ both }) => ({
     may: (x, k) => (twin(x, k) ? '' : undefined),
     cost: (x, k) => (twin(x, k) ? 0 : null),
   },
-  text: {},
-  tokens: { 'Auto-broadcaster marker': 'Auto-broadcaster Marker' },
+  text: {
+    'Guidance1 Faith Point': 'story novitiates.faith',
+    'Blessing2 Faith Points': 'story novitiates.faith',
+    'Intervention3 Faith Points': 'story novitiates.faith',
+  },
+  tokens: {
+    'Faith Points (Values 1 & 2)': 'Faith points',
+    'Auto-broadcaster marker': 'Auto-broadcaster Marker' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight, fdice, besides } = require('../tale.cjs')(H),
       { gam, btn, first } = H;

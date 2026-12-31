@@ -32,7 +32,7 @@ module.exports = ({ both }) => ({
     { rule: 'Rad-Saturation', op: 'hcvw', mode: 'shoot', role: 'def', own: [{ enemy: { asInjured: 1 } }], choice: 1 },
     ...both({ rule: 'Rad-Saturation', op: 'hcvw', w: 'Gun butt', extra: 'ALWAYS', own: [{ enemy: { asInjured: 1 } }] }),
     { rule: 'Debilitating Irradiation', op: 'hcvw', mode: 'shoot', role: 'def', strat: ['Debilitating Irradiation'], control: 'Rad-Saturation|Debilitating', own: [{ enemy: { asInjured: 1 } }, { hard4: 1 }], choice: 1 },
-    ...both({ rule: 'Debilitating Irradiation', op: 'hcvw', w: 'Gun butt', strat: ['Debilitating Irradiation'], foeName: /power|chain|fist|claw|maul|sword|blade/i, own: [{ hard4: 1 }] }),
+    ...both({ rule: 'Debilitating Irradiation', op: 'hcvw', w: 'Gun butt', strat: ['Debilitating Irradiation'], foeName: /power|chain|fist|claw|maul|sword|blade/i, foeDmg: 4, own: [{ hard4: 1 }] }),
     { rule: 'Canticle of the Glow', op: 'hcvw', with: ['hcva'], mode: 'shoot', role: 'def', own: [{ enemy: { atk: -1 } }], choice: 1 },
     ...both({ rule: 'Canticle of the Glow', op: 'hciw', w: 'Power weapon', with: ['hcva'], own: [{ enemy: { atk: -1 } }], choice: 1 }),
     { rule: 'Neurostatic Interference', op: 'hcrw', with: ['hciw'], mode: 'shoot', role: 'def', strat: ['Neurostatic Interference'], foeReroll: 'none', choice: 1 },

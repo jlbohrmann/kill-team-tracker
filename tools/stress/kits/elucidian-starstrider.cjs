@@ -43,7 +43,9 @@ module.exports = ({ both }) => ({
     loud: ['Uncompromising Fire'],
     barrage: ['Uncompromising Fire'],
   },
-  text: {},
+  text: {
+    'Adaptable Terms (Approved Ops only)': 'story starstrider.warrant',
+  },
   tokens: { 'Claim marker': 'Claim Marker' },
   stories: H => {
     const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight, fdice, engage, open } = require('../tale.cjs')(H),

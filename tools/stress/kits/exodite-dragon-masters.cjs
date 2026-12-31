@@ -41,8 +41,21 @@ module.exports = ({ both }) => {
       may: (x, k) => (/^ed(cl|le|st)$/.test(x.op.k) && /^(rep|dash|fb|chg)$/.test(k) ? 'Drakesteed Agility' : undefined),
       unique: (x, n) => (!/^ed(cl|le|st)$/.test(x.op.k) ? undefined : n === 'Move with Barricade' ? 'Drakesteed Agility' : x.counter && /^(Sprint|Turn)$/.test(n) ? 'not when counteracting' : undefined),
     },
-    text: { Leap: 'where it is set up again: on the table; what follows from it is in the story dragons.sprint', Beast: 'story dragons.drakolithe' },
-    tokens: { 'Speed 3-': 'Mercurial Speed', 'Speed 4+': 'Mercurial Speed', 'Speed 7+': 'Mercurial Speed' },
+    text: {
+      'Leystalker Upgrades': 'choice in the setup; each upgrade has its own check',
+      Leap: 'where it is set up again: on the table; what follows from it is in the story dragons.sprint', Beast: 'story dragons.drakolithe' },
+    tokens: {
+      'Remaining Actions': 'Draconic Cavalry Tactics',
+      'Speed (SPEED 3- indicated by no token)': 'Mercurial Speed',
+      'Spectral Nimbus': '=used up is counted by the app: once per Turning Point',
+      'Song of Renewal': '=used up is counted by the app: once per Turning Point',
+      'Fated Shot': '=used up is counted by the app: once per Turning Point',
+      'Nexus Sentinel': '=used up is counted by the app: once per Turning Point',
+      'Lileathan Crystal Matrices': '=used up is counted by the app: once per Turning Point',
+      'Sprint template': '=template for the table',
+      'Front/Back Pivot Template': '=template for the table',
+      'Centre Pivot Template': '=template for the table',
+      'Speed 3-': 'Mercurial Speed', 'Speed 4+': 'Mercurial Speed', 'Speed 7+': 'Mercurial Speed' },
     stories: H => {
       const { st, text, acts, own, aim, roll, shoot, cast, go, kill, gmb, abt, can, why, ap, tok, gf, of: field, left, aplOf, ploy, ployNo, pend, who, say, through, strikes, fight, besides } = require('../tale.cjs')(H),
         { gam, btn } = H;
