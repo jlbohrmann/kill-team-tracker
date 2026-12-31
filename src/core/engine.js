@@ -69,6 +69,7 @@ const npoNew = n => {
   return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false, lo: n.lo ? loSplit([].concat(n.lo)) : undefined };
 };
 function startGame() {
+  S.gid = null; // a new entry in the match log
   if (nem()) return nStartGame();
   const C = S.cfg;
   const mk = s => {

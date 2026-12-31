@@ -170,7 +170,7 @@ function renderMenu() {
 /* a choice in the menu or a tap beside it closes the menu */
 document.addEventListener('click', e => {
   const m = $('appmenu');
-  if (m.open && e.isTrusted && (!m.contains(e.target) || e.target.closest('[data-a],[data-ex]'))) m.open = false;
+  if (m.open && e.isTrusted && (!m.contains(e.target) || e.target.closest('[data-a],[data-ex],[data-sm],[data-gl]'))) m.open = false;
 });
 /* ================= MASTER RENDER ================= */
 function render() {
@@ -179,13 +179,17 @@ function render() {
   renderScore();
   ssScoreApply();
   const tu = tutS().on,
+    sm = smOn(),
     sv = S.view === 'setup' || !g();
+  if (sm) $('score').hidden = true;
+  $('sim').hidden = !sm;
   $('tut').hidden = !tu;
-  $('setup').hidden = tu || !sv;
-  $('step').hidden = tu || sv;
+  $('setup').hidden = tu || sm || !sv;
+  $('step').hidden = tu || sm || sv;
   $('b-tut').hidden = !tu;
   renderMenu();
   if (tu) renderTut();
+  else if (sm) renderSim();
   else if (sv) {
     renderSetup();
     ssApply();
@@ -193,6 +197,7 @@ function render() {
     renderStep();
     ssStepApply();
   }
+  mlSync();
   renderTab();
   save();
   doTop();
@@ -200,6 +205,7 @@ function render() {
   upSoon();
 }
 function renderTab() {
+  if (TOOL) barDraw();
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.tab === S.tab);
     b.setAttribute('aria-selected', b.dataset.tab === S.tab);
@@ -215,4 +221,5 @@ function renderTab() {
     K.resize();
     K.info();
   }
+  mainAll();
 }

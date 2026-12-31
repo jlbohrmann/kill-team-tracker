@@ -9,6 +9,9 @@
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary>Menu</summary><div class="mn">
     <button type="button" id="mn-game" data-a="info" data-k="newgame" hidden>New game</button>
+    <button type="button" id="mn-sim" data-sm="open">Simple score</button>
+    <button type="button" data-gl="open">Match log</button>
+    <label class="mnw"><input type="checkbox" id="mn-wake">Keep the screen on during a game</label>
     <div class="box tt-ex" id="mn-new"></div>
   </div></details>
 </div></header>
@@ -17,6 +20,7 @@
 <main id="main">
 <section id="left">
   <div id="tut" class="card" hidden></div>
+  <div id="sim" class="card" hidden></div>
   <div id="setup" class="card"></div>
   <div id="step" class="card" hidden></div>
 </section>
@@ -61,4 +65,4 @@
 <div id="nosave" role="alert" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Close">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Back</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
-<button type="button" id="b-up" data-a="totop" hidden>↑ To the sequence</button>
+<nav id="bar" aria-label="Game and tools"></nav>

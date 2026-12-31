@@ -673,6 +673,24 @@ function effList(L) {
     ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
+/* the question about cover in a guided attack: nothing is preselected, the dice wait for the answer (cond.cq = answered, also by the map) */
+const cvDue = () => {
+  const c = D().cond;
+  return !(c.cq || c.cover !== 'none' || c.near2);
+};
+const cvHtml = () => {
+  const c = D().cond;
+  return `<h4 class="ask">Is the target in cover?</h4><div class="acts wide cvq${cvDue() ? ' need' : ''}" role="group">${[
+    ['none', 'No cover', ''],
+    ['light', 'Light terrain', ''],
+    ['heavy', 'Heavy terrain', ''],
+  ]
+    .map(([v, n]) => {
+      const on = !cvDue() && (c.near2 ? 'none' : c.cover) === v;
+      return `<button data-a="at-cv" data-v="${v}" class="${on ? 'sel' : ''}" aria-pressed="${on}">${n}</button>`;
+    })
+    .join('')}</div>`;
+};
 /* cover, Vantage, obscured: what the tracker cannot see on the table */
 function condHtml() {
   const d = D(),
@@ -684,7 +702,12 @@ function condHtml() {
     const cov = c.cover !== 'none' && !c.near2;
     return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">As for the primary target: <b>${cov ? 'in cover (' + (c.cover === 'light' ? 'Light' : 'Heavy') + ' terrain)' : 'not in cover'}, ${obsNow() && !noObs() ? 'obscured' : 'not obscured'}</b>.${c.tord === 'C' && cov ? ' Its Conceal order does not protect it.' : ''}</p>${c.tord === 'E' ? van : ''}${cov && atkNow().imp ? imp : ''}${strgHtml()}</div>`;
   }
-  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}<div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+  const ask = !!atkNow() && !FRM; // guided attack: a question of its own
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}${ask ? cvHtml() : ''}<div class="fg">${
+    ask
+      ? ''
+      : `<label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>`
+  }
   ${van}</div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${(dOp(1) || {}).lnd ? '<p class="hint">Obscured after landing: the tracker counts it.</p>' : ''}${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}

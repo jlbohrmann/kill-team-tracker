@@ -108,18 +108,16 @@ Object.assign(HARM, {
 });
 
 /* the last action of this activation was a move */
-const justMoved = a => /^(rep|dash|fb|chg|free|ua:sky|ua:das|ua:edsp)$/.test((a.acts[a.acts.length - 1] || [''])[0]);
+const justMoved = a => MOVED.test((a.acts[a.acts.length - 1] || [''])[0]);
 const hwHtml = (a, o) =>
-  justMoved(a)
-    ? [0, 1]
+  [0, 1]
         .filter(s => hwState(s) === 'k' && o !== hwMan(s))
         .map(s => {
           const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">${esc(HWM[hwMan(s).tpl].n || 'Haywire Mine')} of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
             two = HWM[hwMan(s).tpl].st && wfOn(s);
           return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${HWM[hwMan(s).tpl].n ? nib(HWM[hwMan(s).tpl].n, s) : ib('kw|haywire', 'Haywire Mine explain')}</div>`;
         })
-        .join('')
-    : '';
+        .join('');
 /* ---------- one Pick Up Marker or mission action of this activation costs 1 less AP: a.lm = { i: number of actions when it was used, n: rule, re: which actions } ---------- */
 const LMRE = /^(pick|mis|op:)/;
 const lessMis = (a, n, re) => {
@@ -127,7 +125,7 @@ const lessMis = (a, n, re) => {
   return `${re ? 'a mission action' : 'one Pick Up Marker or mission action'} costs 1 less AP in this activation`;
 };
 Object.entries({
-  foe: hwHtml,
+  trap: hwHtml,
   start: (a, o) => {
     const E = !a.ca && !a.int && g().lst;
     if (!E || !E.some(x => Object.values(x).some(y => y.by === o.id))) return;

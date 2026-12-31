@@ -9,6 +9,7 @@ function start(data) {
   const saved = data && data.cfg ? data : ls.get(SK);
   LIB = ls.get(LK) || {};
   FAVS = ls.get(FK) || [];
+  GLOG = ls.get(GK) || [];
   try {
     localStorage.removeItem('kt-test-v1'); /* left over from the testing mode (v32 to v41) */
   } catch (e) {}

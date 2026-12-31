@@ -62,7 +62,7 @@ const ls = {
 function newCfg() {
   const T = tutS();
   T.on = false;
-  S = Object.assign(defS(), { tut: T });
+  S = Object.assign(defS(), { tut: T, sim: S.sim && Object.assign(S.sim, { on: false }) });
   OPEN.clear();
 }
 /* "Start new game" in the setup, after another game: what the setup does not show is reset (it is selected during the first steps) */

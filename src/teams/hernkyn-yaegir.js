@@ -312,7 +312,8 @@ addTeam('hernkyn-yaegir', {
       k: 'hymi',
       n: 'Minefield',
       foe: 1,
-      if: (a, o, s) => hyMines(s) && justMoved(a) && hyDown(s).length > 0,
+      trap: 1,
+      if: (a, o, s) => hyMines(s) && trapDue(a) && hyDown(s).length > 0,
       t: (a, o) => `Is a Minefield marker within control range of ${o.name}, and not within that of one of your operatives? Flip it:`,
       pick: (a, o, s) => hyFlips(s),
       do: (a, o, v, s) => {

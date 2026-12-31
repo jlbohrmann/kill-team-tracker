@@ -1283,6 +1283,7 @@ let KWOBS = null,
 const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzplace', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
 function kwRun() {
   KWPEND = false;
+  mainAll();
   if (KWOBS) KWOBS.disconnect();
   KWROOTS.forEach(id => {
     try {

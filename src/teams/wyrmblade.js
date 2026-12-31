@@ -344,7 +344,8 @@ addTeam('wyrmblade', {
       k: 'wytp',
       n: 'Explosive Traps',
       foe: 1,
-      if: (a, o, s) => justMoved(a) && wyTraps(s).length > 0,
+      trap: 1,
+      if: (a, o, s) => trapDue(a) && wyTraps(s).length > 0,
       t: (a, o) => `Is one of these markers within control range of ${o.name}?`,
       pick: (a, o, s) => wyTraps(s).map(i => [i, 'Marker ' + i, 'D3+3 damage']),
       do: (a, o, v, s) => {

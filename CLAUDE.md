@@ -1,7 +1,7 @@
 # Kill Team Tracker: how to change it cheaply
 
 `src/` is the source of truth. The Claude artifact and the GitHub Pages app are both built from it.
-Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (generated, about 1 MB each); `rg` skips them via `.ignore`.
+Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated, about 1 MB each); `rg` skips them via `.ignore`.
 
 ## Make a change
 1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
@@ -22,6 +22,11 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`; `--teams all` or `--teams a,b` plays these kill teams, about 30 s each).
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
+   Phone (up to 980 px): fixed bar at the bottom, either the game or one tool is on the screen: `src/ui/tab-bar.js` (`showTool(on)`, body class `tool`). Tests that look at both parts at once: `tools/both.cjs`.
+   Operatives in the Firefight phase: one foldable line each (`ffLine` in `src/ui/datacards.js`), the active one as a card. Solid red is only the one main button (`src/ui/main-button.js` turns the others into class `alt`).
+   Match log (`src/ui/match-log.js`: finished games and games saved with “Save backup”), simple score (`src/ui/simple-score.js`), screen stays on (`src/ui/awake.js`): all in the Menu, tested in `test-app.cjs`.
+   Guided Shoot asks about cover before the dice (`cvHtml` in `src/dice/roller.js`, answered by the map where both stand on it). After a move the app asks about Mines and similar markers (`trapHtml` in
+   `src/rules/harm.js`; a new marker of this kind: `trap: 1` in the team's `ABTN` entry or the hook `trap`). Labels on the example maps: `labPut`, `labQ` in `src/example/02-map.js`.
    Look: text sizes, corners and colours only from the lists at the top of `src/style.css` (the build stops at another size or corner).
    Speed: the 3D map is only drawn while it is on the screen and something changed (`touch()` in `src/map/killzone3d.js`); what measures the page after a tap runs once, in `upSoon` and `src/ui/hold.js`.
    Saved games of older versions: `node tools/test-saves.cjs` (20 s, real saves in `tools/saves/`; `--make N` adds those of version N after a change of how a game is stored).
@@ -82,15 +87,6 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    everything pushed to `faces` each time; ground, rings and names stay on the 2D canvas; without WebGL 2 the faces are sorted and painted as before, `dSort`).
    `node tools/test-3d.cjs` (15 s, `--maps N`, `--shots DIR`) compares it with a picture worked out pixel by pixel.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
-   Two-device prototype (`src/twop/`, own address `/2p/`, own number, own saved games): the same sources plus the `twop` files; the normal app and the artifact do not contain it.
-   `python3 tools/build.py proto` builds the next prototype into `2p/` (on hold since 28 Dec 2026: only when Herbert takes it up again, not after releases).
-   Both players make entries: `sync.js` (state, secrets, merging; each device writes only its own entry of the online service, the first one puts them together),
-   `turns.js` (`k2Owner`: whose entry a button is; own dice in an attack), `share.js` (choice "One device / Two devices" in the setup, hooks into the app).
-   The code has 6 digits (2-9), the second place starts with a letter (`k2Code`, `k2Pair`), so the access rules stay as they are. The device that sets up is Player 1;
-   each device can only open its own kill team (`ssRows` in `share.js`).
-   A new secret choice of a mode or team needs a line in `K2SEC` or `k2Out()` (`sync.js`); a new button whose `data-s` is not the player who taps: `K2NOS` (`turns.js`).
-   Online service: `src/twop/config.js`, its access rules `src/twop/rules.json` (after a change they must also be pasted into the Firebase console).
-   `node tools/test-2p.cjs [--shots DIR]` (two phones and a local copy of the service; `--only play|random`, `--taps N --seed N`; `--live`: the real one).
 4. Collect several changes, then release once. Herbert (25 Dec 2026): quick iterations, run only the tests of what was changed; the full suite and `stress.cjs` only when he asks.
 
 ## Release
@@ -106,4 +102,4 @@ compare it with `versions/vN/artifact.html` and carry the change into `src/` bef
 - `src/order.json`: file order. The `main` files share one scope (functions and constants are visible across files);
   the `example` files share another; `shared` is visible to both. Teams and packs are loaded last (just before `core/boot`), when all tables exist.
 - `src/core/register.js` (`addTeam`, `addPack`) + EXTENDING.md: add teams, packs, modes without touching the engine.
-- Switched off, kept for later: `archive/killzones/`, `archive/german/` (each with a README).
+- Switched off, kept for later: `archive/killzones/`, `archive/german/`, `archive/two-devices/` (each with a README).

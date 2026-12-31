@@ -465,7 +465,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
-  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
+  doorPx: () => dhit.filter((q, i) => i === dhit.findLastIndex(z => z[2] === q[2])), // its label, otherwise the door itself
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),

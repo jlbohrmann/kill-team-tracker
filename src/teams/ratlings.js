@@ -155,7 +155,7 @@ addTeam('ratlings', {
     { k: 'rtbc', n: 'Bayonet Charge', op: ['rtog'], if: a => justCh(a) && !a.rtbc, lab: 'Bayonet Charge: D3+1 damage', do: (a, o) => { a.rtbc = 1; harmAsk('rtbc', a.s, o); return ''; } },
     { k: 'rtev', n: 'Evade', foe: 1, per: 'tp', if: (a, o, s) => !a.atk && a.acts.length > 0 && !!opTpl(s, 'rtsk'), lab: 'Evade: the Sneak performs a free Dash', do: (a, o, v, s) => (posMove(opTpl(s, 'rtsk')), 'the Sneak performs a free Dash') },
     { k: 'rtew', n: 'Early Warning', foe: 1, per: 'tp', if: (a, o, s) => justMoved(a) && !a.atk && !!opTpl(s, 'rtba'), lab: 'Early Warning of the Battlemutt', do: (a, o, v, s) => (opsAsk(s, 'Early Warning'), '') },
-    { k: 'rttw', n: 'Tripwire', foe: 1, if: (a, o, s) => justMoved(a) && !a.atk && rtTw(s) > 0, lab: (a, o, s) => `Tripwire within control range of ${o.name} (${rtTw(s)} left)`, do: (a, o, v, s) => { apeAdd(o, 'rttw'); (g().rtT = g().rtT || [0, 0])[s]++; return `${o.name}: −1 APL, and its action ends. Remove the marker`; } },
+    { k: 'rttw', n: 'Tripwire', foe: 1, trap: 1, if: (a, o, s) => trapDue(a) && !a.atk && rtTw(s) > 0, lab: (a, o, s) => `Tripwire within control range of ${o.name} (${rtTw(s)} left)`, do: (a, o, v, s) => { apeAdd(o, 'rttw'); (g().rtT = g().rtT || [0, 0])[s]++; return `${o.name}: −1 APL, and its action ends. Remove the marker`; } },
   ],
   hints: [
     { n: 'Sniper Positions', if: (a, o, s) => ployOn(s, 'Sniper Positions') && o.order === 'C' && (wpsOf(s, o) || []).some(w => new RegExp(RTST).test(w[0])), t: 'the stationary profile is only Silent more than 6" from enemy operatives and within 1" of Heavy terrain.' },

@@ -503,6 +503,10 @@ function onFrClick(k, t) {
       push();
       G.pend[+t.dataset.i].c = null;
       return true;
+    case 'trapno':
+      push();
+      G.act.trp = G.act.acts.length;
+      return true;
     case 'mine':
       if (!mineOn(s)) return false;
       push();

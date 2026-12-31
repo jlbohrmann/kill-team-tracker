@@ -21,6 +21,8 @@ const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
 const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
 /* accepted exceptions: [kind, text in "where", reason] */
 const KNOWN = [
+  ['controls on top of each other', '#kx-next', 'example missions: the scrolling list of operatives ends above the row with Next'],
+  ['text under a control', '#kx', 'the same list'],
   ['rule name without its text', 'Hunter in: ', 'part of Hunter Clade and Tactual Hunter, not the ability of the Ratling Hardbit'],
   ['rule name without its text', 'Vanguard in: against one of your Vanguard', 'keyword of the Hunter Clade, not the ability of the Phobos Strike Team'],
   ['rule name without its text', 'Assassin in: The Skysplinter Assassin', 'name of an operative of the Hand of the Archon, not the ability of the Brood Brothers'],
@@ -58,6 +60,7 @@ const KNOWN = [
   ['rule name without its text', 'Guidance in: Empyreal Guidance', 'name of the rule in its own box, not the ability Guidance'],
   ['rule name without its text', 'Quarry in: Quarry token', 'name of the token in its own box'],
   ['text cut off in a field', 'Blessed sword & praesidium protectiva', 'the longest weapon name; the name stands in full above the field'],
+  ['rule name without its text', 'span.olf.fcs > span.fxc', 'effect on the closed line of an operative; “Effects” on the opened line has its text'],
   ['rule name without its text', 'Small in: ', 'size of a Nemesis, not the rule of the Psychic Familiars'],
 ];
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
@@ -209,6 +212,11 @@ function screens(mode, variant) {
   if (!variant) ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup during a game ${t}`, () => { base(); S.cfg.p.forEach(p => Object.assign(p, { ct1: 'Hardy', ct2: 'Aggressive' })); ev('startGame()'); S.view = 'setup'; S.stab = t; render(); }));
   /* every fold-out list of the setup, one after the other */
   if (!variant) ['gen', 'p0', 'p1'].forEach(t => { for (let i = 0; i < 9; i++) add(`${mode} setup fold-out list ${t} ${i + 1}`, () => { setup(); S.stab = t; render(); const d = document.querySelectorAll('#setup .pks:not([data-k^="tl-"])')[i]; if (!d || !d.checkVisibility()) return false; d.open = true; }); });
+  if (mode === 'pvp' && !variant) {
+    const two = [0, 1].map(i => ({ n: ['Alexander', 'Maximilian'][i], t: ['tempestus-aquilons', 'xv26-stealth-battlesuits'][i], cp: 12, c: 6, tac: 6, k: 6, pr: 'tac' }));
+    [1, 4].forEach(tp => add(`pvp simple score ${tp}`, () => { base(); S.sim = { on: true, tp, ini: 0, id: 'x', p: J(two) }; render(); }));
+    add('pvp match log', () => { S.sim = null; base(); render(); ev('l => { GLOG = l; }')([['Approved Ops 2025', 1], ['Joint Ops: Sabotage', 0], ['Nemesis 04: Strongpoint Assault', 1]].map(([md, ov], i) => ({ id: 'e' + i, at: 1798700000000, md, mp: 'Volkus 3', cr: 'Transmission', tp: 3, ov: !!ov, r: '', p: two.map((q, k) => ({ n: q.n, t: 'XV26 Stealth Battlesuits', v: 18 - k, tac: 'Secure Perimeter' })) }))); ev('showInfo')('mlog'); });
+  }
   if (mode === 'pvp') add(`${mode} operatives free mode`, () => { base(); S.g = null; S.ofree = null; const F = ev('ofS')(); F.on = 1; F.p = J(S.cfg.p[0]); S.tab = 'ops'; ev('OPEN').add('ofc'); render(); }, { side: 1 });
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
   if (!variant) ['Classified', 'Legacy', 'fav'].forEach(f => add(`${mode} setup team list filter ${f}`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; ev('tfTap')(f); render(); ev('tfTap')(f); }));
@@ -230,7 +238,7 @@ function screens(mode, variant) {
   for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => ['sht', 'fgt'].forEach((k, m) => add(`${mode} attack ${k} ${o.name}`, () => {
     const G = game('fire'); if (i % 2) busy(G); G.turn = s; G.act = null; if (s && /^n/.test(mode)) G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null };
     ev('startAct')(s, G.ops[s][i].id, false); if (!G.act) return false; if (G.ops[s][i].tok) G.ops[s][i].tok = {}; G.ops[s][i].order = 'E'; Object.assign(G.act, { ok: 1, cr: m, blz: 1 }); G.act.acts.push([k, 1, m ? 'Fight' : 'Shoot']); G.pend = []; if (i % 2 === 0) G.used = [{}, {}];
-    ev('atkStart')(k); render(); const t = $('#step [data-a=at-tg]'); if (t) t.click(); if (i % 4 === 1) { Object.assign(ev('D()').cond, { cover: 'light', obs: true, van: 1 }); render(); }
+    ev('atkStart')(k); render(); const t = $('#step [data-a=at-tg]'); if (t) t.click(); if (i % 4 === 1) { Object.assign(ev('D()').cond, { cover: 'light', obs: true, van: 1 }); render(); } else if (i % 4 !== 2 && $('#step .cvq [data-v=none]')) $('#step .cvq [data-v=none]').click();
     for (let n = (i + s) % 6; n > 0; n--) { const b = $('#step .react [data-a=at-pass]') && n > 1 ? $('#step .react [data-a=at-pass]') : $('#step [data-a=at-next]') || $('#step [data-a=d-strike]') || $('#step [data-a=d-fpick]'); if (!b || b.disabled) break; b.click(); }
   }))); }
   /* Crit Ops and Tac Ops: Ready step, Gambit step, mission action, questions of the scoring, confirmation; Tac Ops with an operative list from the first team */
@@ -360,6 +368,9 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     for (let i = 0; i < L.length; i++) {
       const [nm, o] = L[i]; if (skip(nm)) continue;
       const w = await p.evaluate(i => { try { return window.__L[i][1]() === false ? 'skip' : ''; } catch (e) { return e.message; } }, i);
+      /* narrow screens show either the game or a tool */
+      const tool = !!o.side || /operatives on the map|placing/.test(nm);
+      if (tool || w === '') await p.evaluate(t => window.__ev(`showTool(${t})`), tool);
       if (w === 'skip') continue; if (w) { miss.push(`${size} ${nm}: ${w}`); continue; }
       await nap(p);
       if (o.info) {

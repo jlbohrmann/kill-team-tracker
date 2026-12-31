@@ -63,6 +63,7 @@ const lib = () => {
   p.on('pageerror', e => ok(false, 'page error ' + e.message));
   await p.goto('file://' + FILE);
   await p.click('#setup [data-a=map]');
+  await p.click('#bar [data-bar=kz]'); // on the phone the map has its own page
   await p.waitForTimeout(400);
   await p.evaluate(lib);
   ok(await p.evaluate(() => KTK.chip.on()), 'the graphics chip (WebGL 2) is used');

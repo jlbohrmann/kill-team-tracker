@@ -1,5 +1,5 @@
 /* Kill Team Tracker – offline cache. Bump VERSION when files change. */
-const VERSION = 'kt-v73';
+const VERSION = 'kt-v74';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'favicon-32.png', 'fonts/fonts.css', 'fonts/Barlow-400.woff2', 'fonts/Barlow-500.woff2',
   'fonts/Barlow-600.woff2', 'fonts/BarlowCondensed-500.woff2', 'fonts/BarlowCondensed-600.woff2', 'fonts/BarlowCondensed-700.woff2'];
@@ -12,7 +12,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (!registration.scope.endsWith('/2p/') && new URL(req.url).pathname.includes('/2p/')) return; // the two-device prototype has its own cache
   // Network first for the page. 'no-cache' asks the server each time: the website lets browsers keep a page for 10 minutes, which showed the old version after a release.
   if (req.mode === 'navigate') {
     const own = [registration.scope, registration.scope + 'index.html'].includes(req.url.split(/[?#]/)[0]); // not the archived versions in versions/

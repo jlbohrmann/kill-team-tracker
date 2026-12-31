@@ -106,15 +106,18 @@ function harmOff(p) {
 }
 /* ---------- Mines: G.eq[s].mines = 1 while the marker is in the killzone ---------- */
 const mineOn = s => ((g().eq || [])[s] || {}).mines > 0;
-/* offered to the active operative right after a move */
-function mineHtml(a, o) {
-  const x = a.acts[a.acts.length - 1];
-  return x && /^(rep|dash|fb|chg|free)$/.test(x[0])
-    ? [0, 1]
-        .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
-        .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
-        .join('')
-    : '';
+/* ---------- after a move: is one of the markers that go off near it now? The question stays until it is answered (a.trp = number of actions it was answered for) ----------
+   Rows: Mines here; entries with trap: 1 in ABTN (rules/team-rules); hook trap(a, o) */
+const MOVED = /^(rep|dash|fb|chg|free|ua:sky|ua:das|ua:edsp)$/;
+const trapDue = a => a.acts.slice(a.trp || 0).some(x => MOVED.test(x[0]));
+const mineHtml = (a, o) =>
+  [0, 1]
+    .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
+    .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
+    .join('');
+function trapHtml(a, o) {
+  const h = trapDue(a) && !o.inc ? mineHtml(a, o) + trapBtns(a, o) + hookS('trap', a, o) : '';
+  return h ? `<div class="box react trap" style="--c:var(--gold)"><h4 class="ask">Did ${esc(o.name)} come within control range (1") of a marker that goes off?</h4><p class="sm">Also while it was moving.</p>${h}<div class="row"><button data-a="f:trapno">No marker</button></div></div>` : '';
 }
 function mineAsk(s, id) {
   g().eq[s].mines--;

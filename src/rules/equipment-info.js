@@ -137,6 +137,7 @@ function infoContent(k) {
   const r = String(k).split('|');
   const ty = r[0];
   if (ty === 'vdr') return K.door(r[1]);
+  if (ty === 'mlog') return mlInfo();
   if (ty === 'free') return freeInfo();
   if (ty === 'ofree') return ofInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
@@ -198,7 +199,7 @@ function infoContent(k) {
     return {
       t: 'Reset everything?',
       s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the match log, the simple score and the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the menu: to the setup; from the setup: straight into the new game */
   if (ty === 'newgame' || ty === 'newstart')

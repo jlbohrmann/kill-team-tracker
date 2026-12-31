@@ -24,7 +24,7 @@
     "core/history",
     "core/engine",
     "core/rolls",
-    "ui/hold",
+    "ui/hold", "ui/tab-bar", "ui/main-button", "ui/match-log", "ui/simple-score", "ui/awake",
     "ui/score",
     "ui/steps",
     "ui/gambit",
@@ -151,7 +151,6 @@
     "teams/inquisitorial-agent",
     "core/boot"
   ],
-  "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],
   "killzones": [
     "volkus"
   ],

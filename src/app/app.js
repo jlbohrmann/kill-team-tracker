@@ -21,7 +21,7 @@
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: '__APPVER__', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS };
+      const data = { app: 'kt-tracker', v: 1, appVersion: '__APPVER__', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -49,6 +49,7 @@
         LIB = d.lib || {};
         ktMigrate();
         ls.set(LK, LIB);
+        mlMerge(d.log);
         if (Array.isArray(d.fav)) ls.set(FK, (FAVS = d.fav));
         if (!S.g && S.view === 'game') S.view = 'setup';
         K.build(true);

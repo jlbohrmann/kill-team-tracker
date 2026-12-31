@@ -25,7 +25,7 @@ async function open(x = {}) {
   p.setDefaultTimeout(12000);
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(now + ': ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ')));
-  await p.goto('file://' + TMP);
+  await p.goto('file://' + TMP); await require('./both.cjs')(p);
   p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
   /* a game of two teams: x = {teams, cfg, equip: [[keys], [keys]], step, g} */
   p.game = x => p.ev(x => {
@@ -1122,7 +1122,7 @@ T['operatives: who is out of play is named, but not placed'] = async () => {
   same([(await out())[1], await p.$$eval('#kzinfo .posb .plr', l => l.length)], ['✕ Incapacitated: 1 B1, 2 B2, 3 B3, 4 B4, 5 B5, 6 B6', 2], 'a whole team');
   /* many of them: a short label, otherwise it would be wider than the map on a phone */
   const n = await open({ size: 'phone', cfg: { mode: 'pve', layout: 'ao24-volkus-2', npo: [...'123456789abc'].map(i => ({ id: 'n' + i, card: 'tb' })) }, step: 'fire' });
-  await n.ev(() => { S.g.ops[1].slice(1, 9).forEach(o => Object.assign(o, { inc: true, w: 0 })); S.g.ops[1][0].at = { x: 5, y: 5 }; S.tab = 'kz'; render(); K.cmd('map'); });
+  await n.ev(() => { S.g.ops[1].slice(1, 9).forEach(o => Object.assign(o, { inc: true, w: 0 })); S.g.ops[1][0].at = { x: 5, y: 5 }; S.tab = 'kz'; render(); K.cmd('map'); $('kz').scrollIntoView(); }); // it is only drawn while it is on the screen
   const npos = async () => (await written(n)).filter(t => /NPOS/.test(t));
   same(await npos(), ['NPOS ✕ 2, 3, 4, 5, 6, 7, 8, 9'], 'eight of them: their numbers');
   await n.ev(() => { Object.assign(S.g.ops[1][9], { inc: true, w: 0 }); render(); });
@@ -1136,7 +1136,7 @@ T['operatives: who is out of play is named, but not placed'] = async () => {
 };
 T['no map chosen'] = async () => {
   const p = await open({ size: 'phone', cfg: { mode: 'pve', layout: 'none', npo: [{ id: 'n1', card: 'tb' }] }, step: 'fire' });
-  await p.click('[data-tab=kz]');
+  await p.ev(() => showTool(true)); await p.ev(() => { S.tab = 'kz'; render(); });
   ok(!(await p.$('#kzinfo .tmkb,#kzinfo .posb')), 'nothing can be placed without a map');
   ok(await p.$('#p-kz [data-a=map]'), 'an older game without a map: a map can be chosen in the Killzone tab');
 };
@@ -1144,7 +1144,7 @@ T['no map chosen'] = async () => {
 T['clear symbol, distance and name while placing'] = async () => {
   for (const size of ['phone', 'pc']) {
     const p = await open({ size, equip: [ALL, []], step: 'pre-deploy' });
-    await p.click('[data-tab=kz]');
+    await p.ev(() => showTool(true)); await p.ev(() => { S.tab = 'kz'; render(); });
     for (const k of ['ammo', 'comms', 'mines', 'razor', 'lbar1', 'hbar', 'ladder1', 'pbar']) for (const view of ['map', 'iso']) {
       await p.ev(k => K.place('0|' + k, { map: 1 }), k);
       await p.ev(v => K.cmd(v), view);

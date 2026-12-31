@@ -42,6 +42,13 @@ function draw() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
   labNew();
+  LQ = [];
+  /* from above the markers themselves stay free, too */
+  if (ortho)
+    S.mk.forEach(m => {
+      const q = proj([m.x, m.y, 0]);
+      labs.push([q[0] - 9, q[1] - 9, 18, 18]);
+    });
   /* board, drop zones, centreline, grid */
   poly(
     [
@@ -255,36 +262,45 @@ function draw() {
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
-    cx.font = '600 11px Barlow,sans-serif';
-    cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8,
-      on = sel && sel.k === 'door' && sel.id == i,
-      y = labY(q[0] - w / 2, q[1] - 8, w, 15);
-    cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-    cx.fillRect(q[0] - w / 2, y, w, 15);
-    cx.strokeStyle = '#d9b77a';
-    cx.lineWidth = 1;
-    cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
-    cx.fillStyle = '#f3e6c8';
-    cx.fillText(s, q[0], y + 11);
-    dtags.push([q[0] - w / 2, y, w, 15, i]);
-    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
+    dhit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
+    labQ(4, () => {
+      cx.font = '600 11px Barlow,sans-serif';
+      cx.textAlign = 'center';
+      const w = cx.measureText(s).width + 8,
+        on = sel && sel.k === 'door' && sel.id == i,
+        l = labPut(q[0] - w / 2, q[1] - 8, w, 15, on ? 4 : 1.5);
+      if (!l) return;
+      const [x, y] = l;
+      labP(() => {
+        cx.font = '600 11px Barlow,sans-serif';
+        cx.textAlign = 'center';
+        cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
+        cx.fillRect(x, y, w, 15);
+        cx.strokeStyle = '#d9b77a';
+        cx.lineWidth = 1;
+        cx.strokeRect(x + 0.5, y + 0.5, w - 1, 14);
+        cx.fillStyle = '#f3e6c8';
+        cx.fillText(s, x + w / 2, y + 11);
+      });
+      dtags.push([x, y, w, 15, i]);
+      dhit.push([x + w / 2, y + 8, i]);
+    });
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
-      label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
-    if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
-    if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
-    if (e.t === 'mkr' && !e.gone) label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif');
+      labQ(3, () => label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif'));
+    if (e.t === 'smoke' && !e.gone) labQ(3, () => label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif'));
+    if (e.t === 'ammo' && !e.gone) labQ(3, () => label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif'));
+    if (e.t === 'mkr' && !e.gone) labQ(3, () => label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif'));
     if (e.t === 'ladder' && !e.gone && ortho)
-      label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
+      labQ(3, () => label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif'));
   });
   /* terrain letters */
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
     const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
     if (!big && !ortho && !(hiT === p.id)) return;
-    label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
+    labQ(5, () => label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6', null, null, hiT !== p.id));
   });
   /* marker letters */
   S.mk.forEach(m => {
@@ -293,10 +309,9 @@ function draw() {
     if (st.sec != null) s += ' · ' + 'secured' + ' ' + SIDE[st.sec].s;
     if (st.sw) s += ' · ' + 'swept';
     if (st.cl) s += ' · ' + 'cleared';
-    label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
+    labQ(2, () => label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)'));
   });
   /* overlays on top: moves, shots */
-  const mvL = []; /* distances of the moves: written last, beside the operative tags */
   ov.forEach(o => {
     if (o.k === 'mv') {
       const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
@@ -328,7 +343,9 @@ function draw() {
           cx.stroke();
         }
         if (i < last && !o.n) continue;
-        mvL.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)], i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d), bg]);
+        const at = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)],
+          t = i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d);
+        labQ(1, () => label(at, t, '#fff', bg));
       }
     }
     if (o.k === 'sh') {
@@ -337,15 +354,15 @@ function draw() {
         s = SIDE[o.c];
       seg(A, B, s.c, 2.6, [2, 5]);
       const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2 + 0.4];
-      label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', s.bg);
+      labQ(1, () => label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', s.bg));
     }
     if (o.k === 'rg' && o.top) ring3(o.x, o.y, o.r, o.c || '#e9d77a', o.w || 2, o.dash || [5, 4], o.top, o.fill);
-    if (o.k === 'rg' && o.l) label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
-    if (o.k === 'zone' && o.l) label([o.lx, o.ly, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
-    if (o.k === 'tx') label([o.x, o.y, o.z || 0.3], o.l, '#fff', 'rgba(30,30,30,.9)');
+    if (o.k === 'rg' && o.l) labQ(1, () => label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)'));
+    if (o.k === 'zone' && o.l) labQ(1, () => label([o.lx, o.ly, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)'));
+    if (o.k === 'tx') labQ(1, () => label([o.x, o.y, o.z || 0.3], o.l, '#fff', 'rgba(30,30,30,.9)'));
   });
   /* operative tags */
-  tags.forEach(o => {
+  labQ(0, () => tags.forEach(o => {
     const z = opZ(o) + 2.55 * (o.hs || 1);
     const q = proj([o.x, o.y, z]);
     cx.font = '700 12px Barlow,sans-serif';
@@ -354,56 +371,53 @@ function draw() {
       const s = '✕ ' + o.sh;
       cx.font = '700 12px Barlow,sans-serif';
       const w = cx.measureText(s).width + 14,
-        x0 = q[0] - w / 2,
-        y0 = q[1] + 18;
-      cx.fillStyle = 'rgba(40,40,38,.9)';
-      cx.fillRect(x0, y0, w, 20);
-      cx.strokeStyle = '#8a8a84';
-      cx.lineWidth = 1;
-      cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 19);
-      cx.fillStyle = '#c9c6bc';
-      cx.textAlign = 'center';
-      cx.fillText(s, q[0], y0 + 14);
+        [x0, y0] = labPut(q[0] - w / 2, q[1] + 18, w, 20, 5) || [q[0] - w / 2, q[1] + 18];
       o._tag = [x0, y0, w, 20];
+      labP(() => {
+        cx.font = '700 12px Barlow,sans-serif';
+        cx.fillStyle = 'rgba(40,40,38,.9)';
+        cx.fillRect(x0, y0, w, 20);
+        cx.strokeStyle = '#8a8a84';
+        cx.lineWidth = 1;
+        cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 19);
+        cx.fillStyle = '#c9c6bc';
+        cx.textAlign = 'center';
+        cx.fillText(s, x0 + w / 2, y0 + 14);
+      });
       return;
     }
     /* as on the map of the tracker: colour of the side, order, name, wounds as a line; then the symbols of its tokens */
     const T = (o.tok || []).map(t => [t, KT_UI.tok(t)]).filter(x => x[1]),
       inj = o.w * 2 < o.mw,
       w = cx.measureText(o.sh).width + 28 + T.length * 17,
-      x0 = q[0] - w / 2,
-      y0 = q[1] - 20;
-    cx.globalAlpha = o.exp ? 0.62 : 1;
-    cx.fillStyle = `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`;
-    cx.fillRect(x0, y0, w, 23);
-    cx.fillStyle = 'rgba(0,0,0,.45)';
-    cx.fillRect(x0, y0 + 20, w, 3);
-    cx.fillStyle = inj ? '#ffd27a' : '#fff';
-    cx.fillRect(x0, y0 + 20, w * Math.max(0, o.w / o.mw), 3);
-    cx.fillStyle = cx.strokeStyle = '#fff';
-    svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
-    cx.textAlign = 'left';
-    cx.fillText(o.sh, x0 + 23, y0 + 14.5);
-    T.forEach(([t, { D, v }], i) => {
-      const x = x0 + w - 3 - (T.length - i) * 17;
-      cx.fillStyle = 'rgba(15,17,14,.85)';
-      cx.fillRect(x, y0 + 2, 16, 16);
-      cx.fillStyle = cx.strokeStyle = D.col;
-      const P = svgPaths(D.k + v, KT_UI.TSYM[D.sym], v, D.lv ? D.lv.length - 1 : 1);
-      if (P) svgDraw(cx, P, x + 1, y0 + 3, 14);
-    });
-    cx.globalAlpha = 1;
+      [x0, y0] = labPut(q[0] - w / 2, q[1] - 20, w, 23, 5) || [q[0] - w / 2, q[1] - 20];
+    labLine(q, x0, y0, w, 23, `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`);
     o._tag = [x0, y0, w, 23];
-  });
-  const used = tags.map(o => o._tag);
-  cx.font = '600 12px Barlow,sans-serif';
-  mvL.forEach(([p, s, bg]) => {
-    const [x, y] = proj(p),
-      w = cx.measureText(s).width + 10,
-      free = dy => !used.some(t => x - w / 2 < t[0] + t[2] && x + w / 2 > t[0] && y - 9 + dy < t[1] + t[3] && y + 9 + dy > t[1]),
-      dy = [0, 12, -12, 22, -22, 34, -34, 46].find(free) || 0;
-    used.push(label([p[0], p[1], p[2]], s, '#fff', bg, null, dy));
-  });
+    labP(() => {
+      cx.font = '700 12px Barlow,sans-serif';
+      cx.globalAlpha = o.exp ? 0.62 : 1;
+      cx.fillStyle = `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`;
+      cx.fillRect(x0, y0, w, 23);
+      cx.fillStyle = 'rgba(0,0,0,.45)';
+      cx.fillRect(x0, y0 + 20, w, 3);
+      cx.fillStyle = inj ? '#ffd27a' : '#fff';
+      cx.fillRect(x0, y0 + 20, w * Math.max(0, o.w / o.mw), 3);
+      cx.fillStyle = cx.strokeStyle = '#fff';
+      svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
+      cx.textAlign = 'left';
+      cx.fillText(o.sh, x0 + 23, y0 + 14.5);
+      T.forEach(([t, { D, v }], i) => {
+        const x = x0 + w - 3 - (T.length - i) * 17;
+        cx.fillStyle = 'rgba(15,17,14,.85)';
+        cx.fillRect(x, y0 + 2, 16, 16);
+        cx.fillStyle = cx.strokeStyle = D.col;
+        const P = svgPaths(D.k + v, KT_UI.TSYM[D.sym], v, D.lv ? D.lv.length - 1 : 1);
+        if (P) svgDraw(cx, P, x + 1, y0 + 3, 14);
+      });
+      cx.globalAlpha = 1;
+    });
+  }));
+  labAll();
 }
 function resize() {
   if (!cv) return;

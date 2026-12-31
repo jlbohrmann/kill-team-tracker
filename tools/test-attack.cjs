@@ -45,7 +45,9 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
     p.ask = () => p.ev(() => { const e = document.querySelector('#step .react h3'); return e ? e.textContent.replace(/^.*?: use |\?.*$/g, '') : ''; });
     p.use = () => p.k('.react [data-a=ploy]');
     p.pass = v => p.k(`.react [data-a=at-pass]${v ? '[data-v="1"]' : ':not([data-v])'}`);
-    p.next = () => p.k('[data-a=at-next]');
+    /* the question about cover (none when nothing else is said), then the next stage */
+    p.cov = v => p.ev(v => { const b = document.querySelector('#step .cvq.need [data-v=' + v + ']'); if (b) b.click(); return !!b; }, v || 'none');
+    p.next = async () => { await p.cov(); await p.k('[data-a=at-next]'); };
     p.dice = (grp, v) => p.ev(([grp, v]) => { const L = D().res[grp].filter(x => !x.auto); L.forEach((x, i) => { x.v = v[i] === undefined ? 1 : v[i]; }); render(); }, [grp, v]);
     p.shot = async f => { if (SHOTS) await p.locator('#step .step, #step').first().screenshot({ path: path.join(SHOTS, f + '.png') }); };
     p.text = () => p.locator('#step').innerText();
@@ -69,6 +71,8 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
       await p.shot('shot-aim');
       await p.k('[data-a=at-cancel]'); ok(!(await p.g()).act.acts.length && !(await p.st()), 'cancelled: the action is not used');
       await p.sht('b1', 'Bolt rifle');
+      ok((await p.has('#step .cvq.need')) && (await p.has('#step [data-a=at-next][disabled]')), 'no dice before the question about cover is answered'); await p.shot('shot-cover');
+      await p.k('.cvq [data-v=heavy]'); ok(!(await p.has('#step .cvq.need')) && (await p.ev(() => D().cond.cover)) === 'heavy' && (await p.has('#step [data-a=at-next]:not([disabled])')), 'cover answered');
       await p.ev(() => { g().ops[1][0].order = 'C'; D().cond.tord = 'C'; D().cond.cover = 'heavy'; render(); });
       ok(await p.has('#step [data-a=at-next][disabled]'), 'Conceal in cover is not a valid target'); await p.shot('shot-invalid');
       await p.ev(() => { D().cond.tord = 'E'; g().ops[1][0].order = 'E'; D().cond.cover = 'light'; render(); });
@@ -150,11 +154,22 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
       const r = await open('Rosarius in a fight', [AOD, 'aiw'], [SA, 'conf', 'prea']); await r.fgt('b1'); await r.next(); await r.dice('a', [5, 5, 5, 1, 1]); await r.dice('b', [1, 1, 1, 1]); await r.next(); if (await r.ask()) await r.pass();
       await r.strike('n'); ok((await r.ask()) === 'Rosarius', 'question before the strike'); await r.use(); ok((await r.ev(() => D().res.f.dmg[1])) === 0, 'damage ignored'); await r.strike('n'); ok(!(await r.ask()) && (await r.ev(() => D().res.f.dmg[1])) === 4, 'but only once');
     },
+    /* the question after a move: only while a marker that goes off is in play; it stays until it is answered */
+    async mines() {
+      const p = await open('mines', [AOD, 'iw'], [PM, 'war']), T = '#step .trap';
+      await p.k('[data-a=do][data-k=rep]'); ok(!(await p.has(T)), 'no question without a marker');
+      await p.ev(() => { g().eq = [{}, { mines: 1 }]; render(); }); ok(await p.has(T), 'question after the move'); await p.shot('mines');
+      await p.k('[data-a=do][data-k=dash]'); ok(await p.has(T), 'still asked after the next action');
+      await p.k('[data-a="f:trapno"]'); ok(!(await p.has(T)), 'answered: no marker');
+      const q = await open('mines 2', [AOD, 'iw'], [PM, 'war']);
+      await q.ev(() => { g().eq = [{}, { mines: 1 }]; render(); }); ok(!(await q.has(T)), 'no question before the move');
+      await q.k('[data-a=do][data-k=rep]'); await q.k('[data-a="f:mine"]'); ok((await q.ev(() => (g().pend || []).length)) === 1 && !(await q.ev(() => g().eq[1].mines)), 'the Mines go off');
+    },
     async more() {
       const p = await open('Blast', [AOD, 'ig', 'es'], [PM, 'war', 'icon']); await p.sht('b1', 'Aux. grenade launcher (frag)');
       const once = async () => { await p.next(); await p.dice('a', [5, 1, 1, 1]); await p.next(); if ((await p.st()) === 'def') { await p.dice('d', [1, 1, 1]); await p.next(); } while (await p.ask()) await p.pass(); await p.next(); };
       await once(); ok((await p.st()) === 'more', 'Blast asks for another target'); await p.shot('blast'); ok((await p.has('#step [data-a=at-tg][data-id=a2]')) && !(await p.has('#step [data-a=at-tg][data-id=b1]')), 'friendly operatives too, nobody twice');
-      await p.k('[data-a=at-tg][data-id=a2]'); ok(await p.has('#step [data-a=at-next]:not([disabled])'), 'second target is ready'); const w = (await p.o('a2')).w; await once(); ok((await p.o('a2')).w === w - 2, 'friendly operative suffers the damage');
+      await p.k('[data-a=at-tg][data-id=a2]'); ok(!(await p.has('#step .cvq')), 'Blast: cover as for the primary target, not asked again'); ok(await p.has('#step [data-a=at-next]:not([disabled])'), 'second target is ready'); const w = (await p.o('a2')).w; await once(); ok((await p.o('a2')).w === w - 2, 'friendly operative suffers the damage');
       ok((await p.st()) === 'more', 'and once more'); await p.next(); ok(!(await p.st()) && (await p.g()).act.acts.length === 1, 'one action in total');
       const q = await open('Hot', [AOD, 'cap'], [PM, 'war']); await q.sht('', 'Plasma pistol (supercharge)'); await q.next(); await q.dice('a', []); await q.next(); while (await q.ask()) await q.pass(); await q.next();
       ok((await q.st()) === 'hot', 'Hot is rolled at the end'); await q.shot('hot'); const v = (await q.o('a1')).w; await q.k('[data-a=at-hot][data-v="2"]'); ok((await q.o('a1')).w === v - 4, 'D6 of 2: 4 damage'); ok(!(await q.st()), 'attack finished');

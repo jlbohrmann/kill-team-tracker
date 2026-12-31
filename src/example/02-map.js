@@ -360,17 +360,66 @@ function ring3(x, y, r, c, w, dash, z, fill) {
   poly(P, fill || null, c, w || 1.5);
   cx.setLineDash([]);
 }
-function label(p, s, fg, bg, font, dy) {
+/* place of a label: as close as possible to where it belongs without covering another one (list labs in shared/map-view).
+   Returns [x, y], null = no room within so many rows; a label at the edge of the picture moves inside */
+function labPut(x, y, w, h, rows) {
+  if (x + w > 0 && x < W) x = Math.max(2, Math.min(W - w - 2, x));
+  let best = null;
+  for (let r = 0; r <= rows * 2; r++)
+    for (const v of r ? [-r, r] : [0])
+      for (const u of [0, -1, 1, -2, 2]) {
+        const dx = u * (w * 0.3 + 6),
+          dy = (v / 2) * (h + 2),
+          d = Math.hypot(dx * 1.2, dy);
+        if ((!best || d < best[2]) && labFree(x + dx - 1, y + dy - 1, w + 2, h + 2)) best = [x + dx, y + dy, d];
+      }
+  if (best) labs.push([best[0], best[1], w, h]);
+  return best;
+}
+/* thin line from a label that had to move to its place */
+function labLine(q, x, y, w, h, c) {
+  const a = [Math.max(x, Math.min(x + w, q[0])), Math.max(y, Math.min(y + h, q[1]))];
+  if (Math.hypot(a[0] - q[0], a[1] - q[1]) < 9) return;
+  LL.push([a, q, c]);
+}
+/* the labels of a picture are written after everything else, the most important ones choose their place first:
+   0 operatives, 1 distances and other overlays, 2 objective markers, 3 equipment, 4 doors, 5 letters of the terrain (4 and 5 are left out without room) */
+let LQ = [], // [importance, function that finds the place and hands over the painting with labP]
+  LL = [], // lines
+  LP = []; // painting
+const labQ = (pr, f) => LQ.push([pr, f]);
+const labP = f => LP.push(f);
+function labAll() {
+  LL = [];
+  LP = [];
+  LQ.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
+  LL.forEach(([a, b, c]) => {
+    cx.strokeStyle = c;
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.moveTo(...a);
+    cx.lineTo(b[0], b[1]);
+    cx.stroke();
+  });
+  LP.forEach(f => f());
+}
+function label(p, s, fg, bg, font, opt) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
   const w = cx.measureText(s).width + 10,
-    y = labY(q[0] - w / 2, q[1] - 9 + (dy || 0), w, 18);
-  cx.fillStyle = bg || 'rgba(18,20,17,.82)';
-  cx.fillRect(q[0] - w / 2, y, w, 18);
-  cx.fillStyle = fg || '#ece6d6';
-  cx.fillText(s, q[0], y + 13);
-  return [q[0] - w / 2, y, w, 18];
+    l = labPut(q[0] - w / 2, q[1] - 9, w, 18, opt ? 1 : 4) || (opt ? null : [q[0] - w / 2, q[1] - 9]);
+  if (!l) return;
+  const [x, y] = l;
+  if (!opt) labLine(q, x, y, w, 18, bg);
+  labP(() => {
+    cx.font = font || '600 12px Barlow,sans-serif';
+    cx.textAlign = 'center';
+    cx.fillStyle = bg || 'rgba(18,20,17,.82)';
+    cx.fillRect(x, y, w, 18);
+    cx.fillStyle = fg || '#ece6d6';
+    cx.fillText(s, x + w / 2, y + 13);
+  });
 }
 function arrowHead(a, b, c, z) {
   const A = proj([a[0], a[1], z]),
