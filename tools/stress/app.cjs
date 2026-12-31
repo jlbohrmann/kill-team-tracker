@@ -128,7 +128,7 @@ function LIB(o) {
     if (G().act) delete G().act.lgTu; // Chaos Talismans: once per activation
   };
   /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
-  const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
+  const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0) + (D().mode === 'shoot' && typeof rVal === 'function' ? +rVal(1, 'ddn') || 0 : 0);
   T.shots = list => pure(() => list.map(s => {
     S.dice = null;
     const d = D();
@@ -1847,6 +1847,9 @@ function LIB(o) {
   T.screen = () => {
     const inf = document.getElementById('info');
     if (inf && !inf.hidden) inf.querySelector('.ix').click();
+    /* what is only a view and not stored on purpose: the filter of the team list, the chooser of a marker that is not finished yet */
+    if (typeof TFIL === 'object') TFIL.forEach(x => OPEN.delete('tf-' + x));
+    if (typeof MCQ === 'object') MCQ = {};
     render();
     return ['step', 'score'].concat(S.tab === 'kz' ? [] : ['side']).map(i => document.getElementById(i).innerText.replace(/\s+/g, ' ')).join('\n');
   };

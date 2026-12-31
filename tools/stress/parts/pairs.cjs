@@ -124,7 +124,7 @@ const part = (mode, share) => ({
       cross = L.filter(x => x.role === 'att').flatMap(e => L.filter(f => f.role === 'def' && !(e.strat && f.strat && e.strat[0] === f.strat[0] && e.strat[1] !== f.strat[1])).map(f => [[e], [f]])),
       own = [];
     L.forEach((e, i) => L.forEach((g, j) => {
-      if (e === g || g.team !== e.team || g.role !== e.role || e.rule === g.rule || (e.only1 && e.only1 === g.only1) || (g.apart || []).includes(e.rule) || (e.apart || []).includes(g.rule) || !team(g) || (g.only && !g.only.test(e.w)) || (team(e) && j < i) || (e.tactics && g.tactics)) return;
+      if (e === g || g.team !== e.team || g.role !== e.role || e.rule === g.rule || (e.only1 && e.only1 === g.only1) || (g.apart || []).includes(e.rule) || (e.apart || []).includes(g.rule) || !team(g) || (g.only && !g.only.test(e.w)) || (g.who && !g.who.test(e.op)) || (team(e) && j < i) || (e.tactics && g.tactics)) return;
       own.push([[e, g], []]);
     }));
     const n = AMOUNT(t),
@@ -141,7 +141,8 @@ const part = (mode, share) => ({
       }
       if (on.flat().some(y => !y)) continue; // checked in the parts "effects ..."
       const [e, x] = on.flat(),
-        name = `${e.rule} + ${x.rule}`;
+        name = `${e.rule} + ${x.rule}`,
+        notes = [e.note, x.note && `(${x.note})`].filter(Boolean).join(" ");
       t.seen(name + e.note + x.note);
       const foe = on[1].length ? { team: x.team, op: x.op, w: rowOf(t, x) || null, tactics: x.tactics } : t.pick(enemies(t, e).filter(y => (!x.foeTeam || x.foeTeam.includes(y.team)) && suits(x, y.team, y.op, y.w)));
       if (!foe || (on[1].length && !(allowed(e, foe) && allowed(x, { team: e.team, op: e.op, w: rowOf(t, e) })))) continue;
@@ -158,7 +159,7 @@ const part = (mode, share) => ({
           }
           return l.length ? ` [${l.join('; ')}]` : ' [each alone is right]';
         },
-        bad = async ex => t.find(`effect.pair.${name}`, `${e.note ? e.note + ', ' : ''}${mode === 'shoot' ? (e.role === 'att' ? 'shooting' : 'being shot at') : e.role === 'att' ? 'fighting' : 'retaliating'}: ${ex}${await lone()}`);
+        bad = async ex => t.find(`effect.pair.${name}`, `${notes ? notes + ", " : ""}${mode === 'shoot' ? (e.role === 'att' ? 'shooting' : 'being shot at') : e.role === 'att' ? 'fighting' : 'retaliating'}: ${ex}${await lone()}`);
       if (s.apart) continue;
       played++;
       try {
@@ -184,4 +185,5 @@ const part = (mode, share) => ({
     }
   },
 });
+module.exports.Pair = Pair;
 module.exports.parts = ['shoot', 'fight'].flatMap(mode => Array.from({ length: SHARES }, (_, i) => part(mode, i)));

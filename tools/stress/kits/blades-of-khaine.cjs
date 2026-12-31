@@ -8,7 +8,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Blades of Khaine',
   always: {
-    'Banshee Mask': x => /^bkh[ew]$/.test(x.op) && x.fight && !x.def && { foeHit: 1 },
+    'Banshee Mask': x => /^bkh[ew]$/.test(x.op) && x.fight && !x.def && { enemy: { asInjured: 1 } },
   },
   effects: [
     { rule: 'Forewarned', op: 'bkdw', mode: 'shoot', role: 'def', strat: ['Forewarned'], ready: 1, reroll: 'value', dice: 'd' },
@@ -23,7 +23,7 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Wraithbone Talisman', op: 'bkhw', w: PW, equip: 'Wraithbone Talisman', own: [{ oneMore: 1 }], choice: 1 }),
     { rule: 'Defence Tactics', op: 'bkdw', w: SC, mode: 'shoot', role: 'att', reroll: 'one', choice: 1 },
     ...both({ rule: 'Defence Tactics', op: 'bkdw', w: 'Fists', reroll: 'one', choice: 1 }),
-    { rule: 'Banshee Mask', op: 'bkhw', w: PW, mode: 'fight', role: 'att', own: [{ foeHit: 1 }], extra: 'ALWAYS' },
+    { rule: 'Banshee Mask', op: 'bkhw', w: PW, mode: 'fight', role: 'att', own: [{ enemy: { asInjured: 1 } }], extra: 'ALWAYS' },
     { rule: AT, note: 'Scorpion’s Eye', control: 'Scorpion’s Eye', op: 'bksw', w: SP, mode: 'shoot', role: 'att', c: { conceal: 1, cover: 'light', near: 0, vantage: 0 }, own: [{ rules: { seekLight: 1 } }], choice: 1 },
     { rule: AT, note: 'Raging Heat of the Dying Flame', as: 'Raging Heat of the Dying Flame', op: 'bkdw', w: SC, mode: 'shoot', role: 'att', wounds: 3, button: 'Raging Heat of the Dying Flame', own: [{ noInjury: 1 }] },
     { rule: AT, note: 'Raging Heat, retaliating', as: 'Raging Heat of the Dying Flame', op: 'bkdw', w: 'Fists', mode: 'fight', role: 'def', wounds: 3, tok: { bkrh: 1 }, own: [{ noInjury: 1 }] },

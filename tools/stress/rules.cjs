@@ -193,7 +193,8 @@ function hitOf(side, assist) {
   // "you can ignore any changes": the worse ones are ignored, an assist still helps
   if (has(side, 'noWorse')) return Math.max(2, side.w.hit + Math.min(0, total(side, 'hit')) - (assist || 0));
   let h = side.w.hit + total(side, 'hit') - (assist || 0);
-  if ((side.injured && !has(side, 'noInjury')) || has(side, 'asInjured')) h++;
+  /* not cumulative with being injured, but with each other */
+  h += side.injured && !has(side, 'noInjury') ? 1 : total(side, 'asInjured');
   return Math.max(2, Math.min(6, h)); // a 6 is always a success, a 1 always a fail
 }
 
