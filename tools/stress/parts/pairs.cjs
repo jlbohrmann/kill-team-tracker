@@ -149,6 +149,8 @@ const part = (mode, share) => ({
       t.seen(name + e.note + x.note);
       const foe = on[1].length ? { team: x.team, op: x.op, w: rowOf(t, x) || null, tactics: x.tactics } : t.pick(enemies(t, e).filter(y => (!x.foeTeam || x.foeTeam.includes(y.team)) && suits(x, y.team, y.op, y.w)));
       if (!foe || (on[1].length && !(allowed(e, foe) && allowed(x, { team: e.team, op: e.op, w: rowOf(t, e) })))) continue;
+      /* the rule needs a Charge: mounted Dragon Masters never charge (Sprint and Turn instead) */
+      if ([e, x].some(y => (y.act || []).includes('chg')) && /^ed(cl|le|st)$/.test(on[1].length || e.role === 'att' ? e.op : foe.op)) continue;
       const s = new Pair(t, app, on, foe),
         /* a difference: does each rule work alone with exactly these operatives and weapons? */
         lone = async () => {
