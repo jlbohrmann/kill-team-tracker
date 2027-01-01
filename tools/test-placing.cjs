@@ -790,7 +790,7 @@ T['operatives: gone when they are out of play'] = async () => {
   await p.ev(() => { S.tab = 'ops'; render(); });
   await p.ev(() => { const o = S.g.ops[0][0]; push(); o.w = 0; o.inc = true; render(); });
   await p.ev(() => { S.tab = 'kz'; render(); });
-  await p.waitForTimeout(200);
+  await p.waitForFunction(() => !KTK.tags().some(t => t[4] === 'tmk:0|op.a1'), null, { timeout: 5000 }).catch(() => 0); // the next picture of the map, later on a slow machine
   same([await opOn(p), await p.$$eval('#kzinfo .posb [data-v$="op.a1"]', l => l.length)], [['1|b1'], 0], 'incapacitated: neither on the map nor in the list');
   await p.ev(() => { undo(); render(); });
   await p.waitForTimeout(200);

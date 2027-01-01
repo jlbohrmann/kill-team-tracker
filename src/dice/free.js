@@ -1,14 +1,16 @@
 /* dice/free: Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game */
-/* S.free = { on, d: dice state like S.dice, team: [attacker, target], op: [datacard of each side or null], fx: [{ key of freeCat: 1 }, ..], tg: 'side|id' }.
+/* One selection for the tabs Dice, Operatives and Ploys & Equipment (Herbert, 1 Jan 2027): the teams, equipment and Chapter Tactics chosen in one of them are chosen in all.
+   S.free = { on, d: dice state like S.dice, team: [attacker, target], op: [datacard of each side or null], fx: [{ key of freeCat: 1 }, ..], tg: 'side|id', of: kill teams of the Operatives tab (ui/ops-free) }.
    It never changes the game, except with the buttons of the box "Change the game". Its dice are not part of Undo.
    op = { n name, sv, w, mw, wp weapons, ab, id: [side, id] of an operative in the game, k key in the list } */
 const FREETM = '_n';
 function freeS() {
   if (!S.free) S.free = { on: 0, d: null, team: ['', ''], op: [null, null], fx: [{}, {}], tg: '' };
   if (!S.free.d || !S.free.d.cond) S.free.d = Object.assign(defD(), { ds: 1 });
+  if (!S.free.of) ofInit(S.free);
   return S.free;
 }
-const freeIs = () => !!(S.free && S.free.on);
+const freeIs = () => !!((S.free || S.ofree) && freeS().on);
 /* runs f with the dice of the free mode and without the game, so that only what is selected applies */
 function freeDo(f) {
   if (FRM) return f();
@@ -88,6 +90,22 @@ function freeWp(side, n) {
   if (x) d[side ? 'dw' : 'aw'] = wpObj(x);
   else if (!n && freeS().op[side]) d[side ? 'dw' : 'aw'] = defW(side ? 4 : 3);
 }
+/* the operatives selected in the Operatives tab, with their weapons, equal ones once: [key, name, card] */
+function freeRoster(side) {
+  const F = freeS(),
+    p = F.of.p[side],
+    td = TD[p.team],
+    L = [];
+  if (!td || p.team !== F.team[side]) return L;
+  p.roster.forEach(r => {
+    const t = td.ops.find(x => x.k === r.tpl);
+    if (!t) return;
+    const wp = loTpl(t, r).wp,
+      q = JSON.stringify([t.k, wp]);
+    if (!L.some(x => x[3] === q)) L.push(['r|' + r.id, t.n + ((r.lo || []).filter(Boolean).length ? ` (${r.lo.filter(Boolean).join(', ')})` : ''), { n: t.n, sv: t.sv, w: t.w, mw: t.w, wp, ab: t.ab }, q]);
+  });
+  return L;
+}
 /* k = key of the list, '' = no operative */
 function freePick(side, k) {
   const F = freeS(),
@@ -107,7 +125,7 @@ function freePick(side, k) {
       }
     }
   } else if (k) {
-    c = Object.assign({ k }, (freeCards(F.team[side]).find(x => x[0] === k) || [])[2]);
+    c = Object.assign({ k }, (freeRoster(side).concat(freeCards(F.team[side])).find(x => x[0] === k) || [])[2]);
     d.cond[side ? 'injD' : 'injA'] = false;
   }
   F.op[side] = c;
@@ -124,6 +142,8 @@ function freeTeam(side, t) {
   F.op[side] = null;
   F.fx[side] = {};
   F.d.res = null;
+  ofTeam(side);
+  ofToFx(side);
 }
 /* starts with what the dice helper already knows: operatives, weapons, conditions, Strategy Ploys in use and rules that are always on */
 function freeTake() {
@@ -136,6 +156,7 @@ function freeTake() {
     const s = i ? d.ds : d.as,
       o = dOp(i),
       w = JSON.stringify(d[i ? 'dw' : 'aw']);
+    ofClear(i);
     freeTeam(i, o && !isTeamOp(o) ? FREETM : teamOf(s) || '');
     if (o) freePick(i, `g|${s}|${o.id}`);
     F.d[i ? 'dw' : 'aw'] = JSON.parse(w);
@@ -148,18 +169,25 @@ function freeTake() {
       if (o && o.gore) ['Enhanced Violence', 'Augmented Endurance'].forEach(n => on.has(n + '|') && on.add(n + '|' + (o.gore > 1 ? 'full tank' : 'half tank')));
     }
     freeCat(F.team[i], F.op[i]).forEach(e => on.has(e.n + '|' + e.x) && (F.fx[i][e.key] = 1));
+    ofFromFx(i);
   });
   F.d.cond = JSON.parse(c);
 }
 /* ---------- display ---------- */
 const freeSw = () =>
-  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of the dice"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
+  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
 const freeInfo = () => ({
   t: 'Free mode',
-  s: 'Dice tab, Ploys & Equipment tab',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  s: 'Dice, Operatives, Ploys & Equipment',
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
+/* name of a side */
+const freeWho = i => (!i ? 'Attacker' : freeS().d.mode === 'shoot' ? 'Target' : 'Defender');
+const freeTName = i => (freeS().team[i] === FREETM ? 'Nemesis and NPOs' : TEAM[freeS().team[i] || freeS().of.p[i].team] || (freeS().of.p[i].team ? 'Own team' : 'no team'));
+/* the kill team of a side, in the Dice tab and in the Ploys & Equipment tab */
+const freeTeamSel = i =>
+  pickSel('Team', `data-a2="team" data-frs="${i}"`, [['', 'No team']].concat(TEAMS.flatMap(([g, l]) => l.filter(x => TD[x[1]]).map((x, j) => [x[1], x[0], 'su|tm|' + x[1], clsOf(x[1]), 0, j ? '' : g])), [[FREETM, 'Nemesis and NPOs', '', '', 0, 'Without a kill team']]), freeS().team[i], { k: 'frt-' + i, none: 'No team' });
 const freeCol = i => (i ? 'var(--p1)' : 'var(--p0)');
 /* does the rule change the dice of this attack? */
 const freeFits = (e, i) => (e.v || []).some(v => v[0].includes(freeS().d.mode === 'shoot' ? 's' : 'f') && v[1].includes(i ? 'd' : 'a'));
@@ -192,12 +220,12 @@ function freeSide(i) {
     W = i ? 'dw' : 'aw',
     wps = !i || !shoot ? freeWps(i, freeTy(i)) : [],
     o = (k, n) => `<option value="${esc(k)}" ${(c ? c.k : '') === k ? 'selected' : ''}>${esc(n)}</option>`,
-    team = `<select data-a2="team" data-frs="${i}" aria-label="Team"><option value="">No team</option>${Object.keys(TD).concat(FREETM).map(t => `<option value="${t}" ${F.team[i] === t ? 'selected' : ''}>${esc(t === FREETM ? 'Nemesis and NPOs' : TEAM[t] || t)}</option>`).join('')}</select>`,
-    ops = `<select data-a2="op" data-frs="${i}" aria-label="Operative"><option value="">Own values</option>${G ? [0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="In the game: ${esc(pname(s))}">${G.ops[s].filter(x => !x.inc).map(x => o(`g|${s}|${x.id}`, `${x.name} (${x.w}/${x.mw} W)`)).join('')}</optgroup>`).join('') : ''}${F.team[i] ? `<optgroup label="All datacards">${freeCards(F.team[i]).map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}</select>`;
+    mine = freeRoster(i),
+    ops = `<select data-a2="op" data-frs="${i}" aria-label="Operative"><option value="">Own values</option>${mine.length ? `<optgroup label="Selected in the Operatives tab">${mine.map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}${G ? [0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="In the game: ${esc(pname(s))}">${G.ops[s].filter(x => !x.inc).map(x => o(`g|${s}|${x.id}`, `${x.name} (${x.w}/${x.mw} W)`)).join('')}</optgroup>`).join('') : ''}${F.team[i] ? `<optgroup label="All datacards">${freeCards(F.team[i]).map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}</select>`;
   const inj = `<label class="ckl"><input type="checkbox" data-df="cond.${i ? 'injD' : 'injA'}" ${d.cond[i ? 'injD' : 'injA'] ? 'checked' : ''}> Injured</label>`,
     wnd = `<label class="ckl">Wounds <input type="number" min="1" max="60" data-df="${i ? 'dW' : 'aW'}" value="${d[i ? 'dW' : 'aW']}" style="width:70px"></label>`;
   const fold = `frw-${i}`;
-  return `<div class="pbox" style="--c:${freeCol(i)}"><h3>${!i ? 'Attacker' : shoot ? 'Target' : 'Defender'}</h3><div class="fg">${team}${ops}</div>${
+  return `<div class="pbox" style="--c:${freeCol(i)}"><h3>${freeWho(i)}</h3>${freeTeamSel(i)}<div class="fg">${ops}</div>${
     wps.length ? `<div class="wpick"><div class="acts">${wps.map(x => `<button data-a="fm:wp" data-s="${i}" data-n="${esc(x[0])}" class="${d[W].n === x[0] ? 'on' : ''}" aria-pressed="${d[W].n === x[0]}">${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div></div>` : ''
   }${!i || !shoot ? (wps.length ? `<details class="sm fold" data-k="${fold}" ${OPEN.has(fold) ? 'open' : ''}><summary>Change weapon values</summary>${freeDo(() => weapHtml(W, i))}</details>` : freeDo(() => weapHtml(W, i))) + freeDo(() => activeRules(W) + xRules(S.dice[W])) : ''}
   <div class="row" style="margin-top:6px">${i && shoot ? `<label class="ckl">Save <select data-df="sv" data-num="1" style="width:auto">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label><label class="ckl">Order <select data-df="cond.tord" style="width:auto"><option value="E" ${d.cond.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${d.cond.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : inj}${i || !shoot ? wnd : ''}${shoot ? '' : freeDo(() => assHtml(i ? 'D' : 'A'))}</div>
@@ -262,7 +290,7 @@ function freeDiceHtml() {
 const freePloyHtml = () =>
   freeSw() +
   (freeIs()
-    ? `<p class="hint">Every rule can be switched on here. The Dice tab uses the same selection. <button class="mini" data-tab="dice">Go to the dice</button></p>${[0, 1].map(i => `<div class="pbox" style="--c:${freeCol(i)}"><h3>${i ? 'Target or defender' : 'Attacker'}: ${esc(freeS().team[i] === FREETM ? 'Nemesis and NPOs' : TEAM[freeS().team[i]] || 'no team')}</h3>${freeRules(i)}</div>`).join('')}${freeHand()}${freeGame()}`
+    ? `<p class="hint">Every rule can be switched on here. The tabs Dice and Operatives use the same selection. <button class="mini" data-tab="dice">Go to the dice</button></p>${[0, 1].map(i => `<div class="pbox" style="--c:${freeCol(i)}"><h3>${freeWho(i)}</h3>${freeTeamSel(i)}${freeRules(i)}</div>`).join('')}${freeHand()}${freeGame()}`
     : '');
 /* ---------- taps ---------- */
 function onFreeClick(k, t) {
@@ -283,6 +311,7 @@ function onFreeClick(k, t) {
       return true;
     case 'swap':
       ['team', 'op', 'fx'].forEach(x => F[x].reverse());
+      F.of.p.reverse();
       [F.d.aW, F.d.dW] = [F.d.dW, F.d.aW];
       [F.d.cond.injA, F.d.cond.injD] = [F.d.cond.injD, F.d.cond.injA];
       [F.d.cond.assA, F.d.cond.assD] = [F.d.cond.assD, F.d.cond.assA];
@@ -303,10 +332,14 @@ function onFreeClick(k, t) {
         /* one variant of a rule at a time */
         Object.keys(F.fx[s]).forEach(q => q.startsWith(base) && delete F.fx[s][q]);
         if (!on) F.fx[s][key] = 1;
+        ofFromFx(s);
       });
       return true;
     case 'none':
-      freeKeep(() => (F.fx[s] = {}));
+      freeKeep(() => {
+        F.fx[s] = {};
+        ofFromFx(s);
+      });
       return true;
     case 'dmg': {
       const o = freeGOp([s, t.dataset.id]);

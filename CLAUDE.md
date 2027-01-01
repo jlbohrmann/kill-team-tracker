@@ -44,7 +44,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    The topics of the Rules tab only link to Wahapedia (`srcWeb`), search results name both sources (Herbert, 30 Dec 2026).
    Lists where something with a rule is selected (mode, pack, mission, Crit Op, Tac Op, Nemesis ...) are fold-out lists with an i on every row: `pickSel` in `src/ui/pick-list.js`, never a plain drop-down.
    One of several rules of a kill team (Chapter Tactics, Marks, Boons, Commune ...): `ruleSel` in `src/rules/team-rules.js`, the same look. Every mission has [goal, how, end]: `br` in `src/nemesis/missions.js`, `MISSIONS[k][4]` in `src/data/packs.js`.
-   Free mode of the Operatives tab: `src/ui/ops-free.js` (`ofDo()` runs the boxes of the setup with its own state; checked by `test-select.cjs --only opsfree`).
+   Free mode: one switch and one selection for the tabs Dice, Operatives and Ploys & Equipment (`S.free`, Herbert, 1 Jan 2027): teams, equipment and Chapter Tactics chosen in one tab are chosen in all
+   (`ofTeam`, `ofFromFx`, `ofToFx`, `ofShare` in `src/ui/ops-free.js`; checked by `test-free.cjs`). Operatives tab: `ofDo()` runs the boxes of the setup with its own state; checked by `test-select.cjs --only opsfree`.
    Objective markers on the map (who controls it, the mission action, the check before scoring): `src/ui/marker-claims.js`; when Guard is asked for: `src/rules/guard.js`. `node tools/test-markers.cjs` (`--only NAME`, `--shots DIR`).
    Row below the score cards in every step (Crit Op and Tac Ops, in the other modes the mission; a secret Tac Op asks first and stays secret): `opsRow`, `myTacInfo` in `src/ui/score.js`, `test-ops.cjs --only "below the score"`.
    Look of the example missions: `src/ui/example-look.js` (`KT_UI`) hands the drawing functions of the tracker to `src/example/`; never copy a look there. Checked by `test-app.cjs`.

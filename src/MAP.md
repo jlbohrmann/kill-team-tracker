@@ -54,7 +54,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 81 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 244 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
-| rules/equipment-info.js | 261 | Long equipment explanations |
+| rules/equipment-info.js | 260 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 60 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
@@ -85,7 +85,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 850 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/ops-free.js | 60 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup |
+| ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/marker-claims.js | 306 | Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point |
 | ui/loadouts.js | 176 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
@@ -98,7 +98,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 279 | Team data in setup and dice roller |
-| dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
+| dice/free.js | 364 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2210 | 3D and top-down map: drawing, input, measuring, placing |

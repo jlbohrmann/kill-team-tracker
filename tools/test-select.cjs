@@ -30,22 +30,22 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
     async opsfree() {
       await ev(`(() => { newCfg(); S.g = null; S.cfg.pack = 'ao26'; startGame(); S.tab = 'ops'; render(); flowRender(); })()`);
       const snap = () => ev(`JSON.stringify([S.cfg, S.g, LIB, localStorage.getItem(LK)])`), s0 = await snap(), F = '#p-ops .ofrm ';
-      await p.click('#p-ops [data-a=of-on][data-v="1"]');
+      await p.click('#p-ops [data-a="fm:on"][data-v="1"]');
       for (const t of await ev('Object.keys(TD)')) {
-        if (await ev('!!ofS().p.team')) await p.locator(F + '.tl[data-k="tl-0"] > summary .tlx').click();
+        if (await ev('!!ofS().p[0].team')) await p.locator(F + '.tl[data-k="tl-0"] > summary .tlx').click();
         await p.click(F + `[data-a=pickteam][data-k="${t}"]`);
-        ok((await ev('ofS().p.team')) === t && (await p.locator(F + '[data-a=radt]').count()) >= 2, t + ': not selectable in the free mode');
+        ok((await ev('ofS().p[0].team')) === t && (await p.locator(F + '[data-a=radt]').count()) >= 2, t + ': not selectable in the free mode');
         /* fill the kill team, as in the setup */
         const n = await ev(`(() => { const full = () => ofDo(() => [nSel(0), nCap(0) || TD[S.cfg.p[0].team].size]); for (let k = 0; k < 30 && full()[0] < full()[1]; k++) { const b = [...document.querySelectorAll('${F}[data-a=radt]')].find(b => !b.disabled && !b.dataset.d && ofDo(() => nSel(0) + selCnt(0, b.dataset.k) <= (nCap(0) || TD[S.cfg.p[0].team].size))); if (!b) break; b.click(); } return full(); })()`);
         ok(n[0] === n[1], `${t}: ${n[0]} of ${n[1]} selected`);
         ok(await p.locator(F + '.legal, ' + F + 'p:has-text("follows the team rules")').count(), t + ': no note about the selection rules');
         ok(await p.locator(F + '[data-k=ofc] .wt').count(), t + ': no datacards of the selection');
       }
-      await p.locator(F + '[data-f=eq]').first().check(); ok(await ev('Object.values(ofS().p.equip).some(Boolean)'), 'equipment not selected in the free mode');
+      await p.locator(F + '[data-f=eq]').first().check(); ok(await ev('Object.values(ofS().p[0].equip).some(Boolean)'), 'equipment not selected in the free mode');
       await p.locator(F + '[data-a=info]').first().click(); ok(!(await ev(`$('info').hidden`)), 'i without a text in the free mode'); await ev('hideInfo()');
       await p.locator(F + 'details[data-k=ofc] > summary').click(); ok(await p.locator(F + 'details[data-k=ofc][open]').count(), 'datacards do not fold out');
       await shot('free-mode', '#p-ops'); { const s1 = await snap(); let k = 0; while (s1[k] === s0[k] && k < s1.length) k++; ok(s1 === s0, 'the free mode changed the game, the setup or the stored teams: ' + s0.slice(k - 60, k + 60) + ' => ' + s1.slice(k - 60, k + 60)); }
-      await p.click('#p-ops [data-a=of-on][data-v="0"]'); ok(!(await p.locator(F).count()) && (await p.locator('#p-ops .opgrid').count()), 'no way back to the game');
+      await p.click('#p-ops [data-a="fm:on"][data-v="0"]'); ok(!(await p.locator(F).count()) && (await p.locator('#p-ops .opgrid').count()), 'no way back to the game');
     },
     async labels() {
       same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['blooded', 'corsair-voidscarred', 'death-korps', 'elucidian-starstrider', 'exaction-squad', 'farstalker-kinband', 'fellgor-ravager', 'gellerpox-infected', 'hand-of-the-archon', 'hearthkyn-salvager', 'hierotek-circle',

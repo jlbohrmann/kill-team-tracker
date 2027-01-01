@@ -25,6 +25,8 @@ async function tap(i) {
   const e = L[Math.floor(Math.random() * L.length)], a = e.dataset.a || 'line', k = key(e);
   e.scrollIntoView({ block: 'center' });
   await wait(20);
+  /* opening a tool hides the title bar in the next animation frame (banShow): measure only after it, also on a busy computer */
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const top = e.getBoundingClientRect().top, y = scrollY, st = step();
   e.click();
   await wait(/^(do|at-|d-)/.test(a) ? 420 : 60);
