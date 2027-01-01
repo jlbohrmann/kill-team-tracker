@@ -95,7 +95,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       await ev(`newCfg(); render()`); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after New game');
       await p.reload(); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after opening the app again');
       await p.click('#appmenu summary'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-x=export]')]), f = path.join(DIR, 's.json'); await d.saveAs(f);
-      await ev(`resetAll(); render()`); same(await ev('FAVS.slice()'), [], 'favourites after Reset everything');
+      await ev(`resetAll(); render()`); same(await ev('FAVS.concat(ls.get(FK))'), ['scout-squad', 'angel-of-death', 'scout-squad', 'angel-of-death'], 'favourites after Reset everything');
       await p.setInputFiles('#x-file', f); await p.waitForFunction(() => window.__ev('FAVS.length === 2')); await p.reload(); ok((await ev('FAVS.length')) === 2, 'favourites from the save file');
       const J = JSON.parse(fs.readFileSync(f)); delete J.fav; fs.writeFileSync(f, JSON.stringify(J)); await p.setInputFiles('#x-file', f); await p.waitForTimeout(200); ok((await ev('FAVS.length')) === 2, 'an older save file deletes the favourites');
     },

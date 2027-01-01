@@ -28,7 +28,7 @@ const defS = () => ({
 /* the page itself: S is complete after start() (core/boot), when all packs are known */
 let S = defS(),
   LIB = {},
-  /* favourite kill teams (keys), on this device: they stay with "New game" */
+  /* favourite kill teams (keys), on this device: they stay with "New game" and "Reset everything" */
   FAVS = [];
 /* the device does not take the game (storage full or blocked): a message that stays until it works again or is closed */
 let NOSAVE = false;
@@ -58,7 +58,7 @@ const ls = {
     }
   },
 };
-/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
+/* "New game" after a battle: all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
 function newCfg() {
   const T = tutS();
   T.on = false;

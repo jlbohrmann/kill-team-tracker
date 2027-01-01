@@ -205,6 +205,12 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
   await tab('ops'); await p.click('#p-ops [data-a=of-side][data-v="0"]'); await p.locator(O + '[data-a=radt][data-d]').first().click(); ok(await p.ev(() => S.free.op[0].k.startsWith('c|') && !freeRoster(0).length), 'an operative that is no longer selected');
   await p.locator(O + '.tl[data-k="tl-0"] > summary .tlx').click(); await p.click(O + '[data-a=pickteam][data-k=legionary]'); ok(await p.ev(() => S.free.team[0] === 'legionary' && !S.free.op[0]), 'team of the Operatives tab in the Dice tab');
   await tab('dice'); await choose('dice', 0, '_n'); await tab('ops'); ok(/Nemesis and NPOs/.test(await p.textContent('#p-ops')) && !(await p.ev(() => ofS().p[0].team)), 'NPOs in the Operatives tab');
+  /* Reset all, in each of the three tabs: nothing is selected any more, the game stays */
+  for (const t of ['ops', 'ploy', 'dice']) {
+    await p.ev(() => { freeTeam(0, 'angel-of-death'); freeTeam(1, 'kasrkin'); ofDo(() => { S.cfg.p[1].roster.push({ id: 'q', name: 'x', w: 8, apl: 2, tpl: TD.kasrkin.ops[0].k }); saveLib(1); }); freePick(0, freeCards('angel-of-death')[0][0]); S.free.fx[0][freeCat('angel-of-death')[0].key] = 1; render(); });
+    await tab(t); await p.click(`#p-${t} [data-a="fm:reset"]`);
+    ok(await p.ev(() => { const F = S.free; return freeIs() && !F.team.join('') && !F.op[0] && !Object.keys(F.fx[0]).length && !F.of.p.some(x => x.team || x.roster.length) && !Object.keys(F.of.lib).length; }), 'Reset all leaves something, tab ' + t);
+  }
   ok(g0 === (await p.ev(() => JSON.stringify([S.g, S.cfg, LIB]))), 'the shared selection has changed the game or the setup');
   /* a saved state of v77: both free modes had their own team */
   ok(await p.ev(() => { S.free = null; S.ofree = { on: 1, p: Object.assign(defP(0), { team: 'kasrkin', equip: { ammo: true } }), lib: {} }; render(); return freeIs() && S.free.team[0] === 'kasrkin' && Object.keys(S.free.fx[0]).length === 1 && !S.ofree; }), 'selection of an older version');
