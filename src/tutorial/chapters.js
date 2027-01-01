@@ -495,6 +495,7 @@ function resetAll() {
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
+    localStorage.removeItem(RK);
   } catch (e) {}
   OPEN.clear();
   save();

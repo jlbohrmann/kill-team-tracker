@@ -299,7 +299,34 @@ function build() {
       if (openF) resize();
     }).observe(cv);
 }
-function open(i, id) {
+/* where the reader is, as data; resume(p) opens it again (ui/resume of the tracker) */
+let BACK = null; // is being opened again
+const kxMain = () => document.querySelector('#kx .kx-main');
+function place() {
+  if (BACK) return BACK;
+  if (!openF) return null;
+  return { id: SC.id, i: cur, o: ortho, c: [tYaw, tPitch, tDist], t: tTg, mv: MV.view(), sel, y: kxMain().scrollTop, b: $x('kx-body').scrollTop };
+}
+function resume(p) {
+  if (!SCN[p.id]) return;
+  BACK = p;
+  open(+p.i || 0, p.id, () => {
+    BACK = null;
+    if ([p.c, p.t].flat().every(Number.isFinite)) {
+      [yaw, pitch, dist] = [tYaw, tPitch, tDist] = p.c;
+      tTg = p.t.slice();
+      tg = p.t.slice();
+    }
+    MV.view(p.mv);
+    if (!!p.o !== ortho) $x('kx-view').click();
+    sel = p.sel || null;
+    showPop();
+    kxMain().scrollTop = +p.y || 0;
+    $x('kx-body').scrollTop = +p.b || 0;
+    dirty = true;
+  });
+}
+function open(i, id, then) {
   build();
   if (id && SCN[id] && (!SC || id !== SC.id || !ST.length)) {
     if (SC) SC.last = cur;
@@ -325,6 +352,7 @@ function open(i, id) {
   requestAnimationFrame(() => {
     resize();
     go(i != null ? i : KX.last || 0, true);
+    if (then) then();
     if (!raf) raf = requestAnimationFrame(loop);
   });
 }
@@ -468,6 +496,8 @@ function showPop() {
 /* public */
 window.KTEX = {
   open,
+  place,
+  resume,
   close,
   _KX: KX,
   doorPx: () => dhit.filter((q, i) => i === dhit.findLastIndex(z => z[2] === q[2])), // its label, otherwise the door itself

@@ -11,7 +11,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/volkus-detail.js | 1007 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
 | shared/sight.js | 55 | Does a straight line hit a Volkus piece? The shapes with their windows, gaps and broken edges come from volkus-pieces.js. Used by the map (rules/measure) and by tools/los.cjs |
 | shared/gl-view.js | 423 | the solid shapes of the 3D views (killzone tab and example game), drawn by the graphics chip (WebGL 2) with a depth for every pixel, |
-| shared/map-view.js | 124 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
+| shared/map-view.js | 129 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
 | shared/fingers.js | 75 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
@@ -83,7 +83,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 153 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 148 | Nemesis setup screen |
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 847 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 848 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
@@ -101,11 +101,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/free.js | 370 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2210 | 3D and top-down map: drawing, input, measuring, placing |
+| map/killzone3d.js | 2232 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 202 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | ui/example-look.js | 125 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
+| ui/resume.js | 124 | The app opens again exactly where it was left. A phone throws the page away when the app was in the background for a while; the game itself is kept in S (core/state) |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
@@ -160,12 +161,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/blooded.js | 295 | Blooded: datacards, ploys, equipment; Blooded tokens, Gaze of the Gods, Stimms, Enforce, Bitter and Explosive Demise |
 | teams/imperial-navy-breacher.js | 259 | Imperial Navy Breachers: datacards, ploys, equipment; Breach and Clear, Attack / Defence Order, Blitz, C.A.T. Unit and Gheistskull |
 | teams/inquisitorial-agent.js | 423 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
-| core/boot.js | 39 | Start-up |
+| core/boot.js | 41 | Start-up |
 | killzones/volkus.js | 56 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 87 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 437 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 502 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 497 | Example game window: CSS, buttons, score cards |
+| example/04-ui.js | 527 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 93 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 444 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 304 | Steps: setup |

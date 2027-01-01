@@ -95,6 +95,7 @@
     "ui/placing",
     "ui/late-selection",
     "ui/example-look",
+    "ui/resume",
     "packs/prelim",
     "packs/ao24",
     "packs/ao25",

@@ -2193,7 +2193,29 @@ const K = (() => {
     at: (x, y, z) => (ortho ? MV.to(OM(), x, y) : proj([x, y, z || 0])),
   };
   new ResizeObserver(resize).observe(cv);
+  /* camera, switches, selection and the thing that is being placed, as data; with v = shows them again (ui/resume) */
+  function view(v) {
+    if (v) {
+      if ([v.c, v.pn].flat().every(Number.isFinite)) {
+        [yaw, pitch, dist] = [tYaw, tPitch, tDist] = v.c;
+        PN = v.pn.slice();
+        tPN = v.pn.slice();
+      }
+      MV.view(v.mv);
+      ortho = !!v.o;
+      [['ter', ter], ['lbl', lbl], ['mk', mk], ['dims', dims]].forEach(([k, on]) => !!v[k] !== on && cmd(k));
+      if (!!v.spin !== spin && !ortho) cmd('spin');
+      sel = v.sel || null;
+      const M = v.pl && plDef(v.pl.s, v.pl.k, v.pl.bs);
+      if (M) PL = Object.assign({}, v.pl, { M });
+      btn();
+      info();
+      touch();
+    }
+    return { c: [tYaw, tPitch, tDist], pn: tPN, mv: MV.view(), o: ortho, ter, lbl, mk, dims, spin, sel, pl: PL && Object.assign({}, PL, { M: 0 }) };
+  }
   return {
+    view,
     build,
     resize,
     info,
