@@ -16,6 +16,8 @@ scenario('ao26', {
   n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Sacred Ground)',
   mode: 'pvp',
   pack: 'ao26',
+  crit: 'Sacred Ground',
+  tac: ['Targeted for Elimination', 'Seekers'],
   teams: ['sanctifiers', 'plague-marines'],
   lay: {
     p: [
@@ -94,7 +96,10 @@ st({
 });
 st({
   h: 'Mission: Crit Op Sacred Ground',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
+  fn: () => {
+    tacs();
+    S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
+  },
   b: () =>
     P('Three markers: <b>South</b> by the small ruin E (Sanctifier territory), <b>North</b> by the heavy rubble G (Plague Marine territory) and <b>East</b> on the centreline, inside stronghold B. Its only door faces west.') +
     R('Sacred Ground:', 'at the end of each Turning Point after the first, every marker your operatives control that nobody has consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, from TP 2, not within control range of an enemy, not if an enemy contests the marker) removes the enemy\'s consecration from a marker you control: 1VP.') +
@@ -252,6 +257,8 @@ st({
   ph: PH(2, SP),
   h: 'A tie, and a card for the Sanctifiers',
   fn: () => {
+    reveal(0);
+    reveal(1);
     readyAll();
     S.ini = 1;
     cp(1, 1);

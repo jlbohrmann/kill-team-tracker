@@ -5,6 +5,7 @@ scenario('prelim', {
   n: 'Preliminary Ops: Sanctifiers vs Goremongers (Transmission)',
   mode: 'pvp',
   pack: 'prelim',
+  crit: 'Transmission',
   teams: ['sanctifiers', 'goremonger'],
   ops2: ['Transmission'],
   lay: {

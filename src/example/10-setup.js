@@ -5,6 +5,8 @@ const AOD = 0,
 scenario('pvp', {
   n: 'Approved Ops 2025: Angels of Death vs Plague Marines (Secure)',
   mode: 'pvp',
+  crit: 'Secure',
+  tac: ['Plant Banner', 'Sweep & Clear'],
   lay: LAY,
   side: SIDE,
   ops: [
@@ -146,6 +148,7 @@ st({
 });
 st({
   h: 'Secret choices',
+  fn: tacs,
   b: () =>
     P('The equipment is selected in secret too and revealed together. Each player starts with <b>2CP</b>, then picks a Tac Op, which stays secret.') +
     P(

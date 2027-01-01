@@ -64,9 +64,12 @@ function renderScore() {
 }
 /* row below the score cards, in every step: the Crit Op and the Tac Ops, in the other modes the mission. Each button opens the text.
    A Tac Op that is not revealed yet asks first (myTacInfo); looking it up changes nothing in the game */
+const opsBtn = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+  opsTacLab = (c, n) => `Tac Op <b style="color:${c}">${esc(n)}</b>`,
+  opsBox = L => (L.length ? `<div class="ops-row">${L.join('')}</div>` : '');
 function opsRow() {
   const G = g(),
-    b = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+    b = opsBtn,
     L = [];
   if (nem()) {
     if (G.nm && NMIS[G.nm]) L.push(b('nm|' + G.nm, 'Mission', NMIS[G.nm].n));
@@ -78,10 +81,23 @@ function opsRow() {
       [0, 1].forEach(s => {
         if (!tacName(s)) return;
         const open = G.tacRev[s] || G.over;
-        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, `Tac Op <b style="color:${col(s)}">${esc(pname(s))}</b>`, open ? tacName(s) : 'hidden'));
+        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, opsTacLab(col(s), pname(s)), open ? tacName(s) : 'hidden'));
       });
   }
-  return L.length ? `<div class="ops-row">${L.join('')}</div>` : '';
+  return opsBox(L);
+}
+/* the same row in the example missions. x: pack, crit, tac = [[name, colour, Tac Op, 1 = revealed]], or ms / nm = key of the mission */
+function exOpsRow(x) {
+  if (x.nm) return opsBox([opsBtn('nm|' + x.nm, 'Mission', NMIS[x.nm].n)]);
+  if (x.ms) return opsBox([opsBtn('ms|' + x.ms, 'Mission', MISSIONS[x.ms][0])]);
+  return opsBox(
+    [opsBtn(`o|${x.pack}|${x.crit}`, 'Crit Op', x.crit)].concat((x.tac || []).map(([n, c, t, open]) => opsBtn(`${open ? 'o' : 'extac'}|${x.pack}|${t}`, opsTacLab(c, n), open ? t : 'hidden'))),
+  );
+}
+/* a Tac Op of an example mission that is not revealed yet: no secret for the reader, so it opens at once and says what the app does in a game */
+function exTacInfo(r) {
+  const c = opInfo(r[1], r.slice(2).join('|'));
+  return c && Object.assign(c, { h: `<p class="hint">Still secret in this step. In your own game the app first asks that only its player looks at the screen.</p>${c.h}` });
 }
 /* r = ['mytac', player, 1 = show an op with a name of its own] */
 function myTacInfo(r) {

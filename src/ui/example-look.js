@@ -97,6 +97,7 @@ window.KT_UI = (() => {
     facs,
     tactic: n => esc(CTX[n]),
     ordSym,
+    opsRow: exOpsRow,
     TSYM,
     tok,
     kind,

@@ -60,6 +60,7 @@ st({
   who: PM,
   h: 'Champion clears the centre',
   fn: () => {
+    reveal(1);
     mkf('k', 'cl', 1);
     ex('cha');
     note(

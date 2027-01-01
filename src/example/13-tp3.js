@@ -123,6 +123,7 @@ st({
   who: AOD,
   h: 'Grenadier plants the banner',
   fn: () => {
+    reveal(0);
     eqAdd({ id: 'banner', t: 'banner', x: 18.0, y: 14.5 });
     S.ov.push({
       k: 'zone',

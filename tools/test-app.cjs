@@ -208,6 +208,30 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
     KTEX.close();
     return { out: [...new Set(out)].slice(0, 12), nb, tok: Object.keys(seen).length };
   });
+  /* row below the score cards, as in the tracker: in every example and step; a Tac Op is "hidden" until the step that reveals it */
+  const exo = await p.evaluate(() => {
+    const out = {}, txt = e => e.innerText.replace(/\s+/g, ' ').trim();
+    for (const id of [...document.querySelectorAll('#kx-scn option')].map(o => o.value)) {
+      KTEX.open(0, id);
+      const l = out[id] = [], n = KTEX._KX.compile().length;
+      for (let i = 0; i < n; i++) {
+        KTEX._go(i);
+        const r = [...document.querySelectorAll('#kx-sb .ops-row button')], t = r.map(txt).join(' / ');
+        r.forEach(b => { b.click(); const x = document.getElementById('info'); if (x.hidden || x.innerText.length < 80) l.push('no text: ' + txt(b)); window.__ev('hideInfo()'); });
+        if (l[l.length - 1] !== t) l.push(t);
+      }
+    }
+    KTEX.close();
+    return out;
+  });
+  const exr = (c, a, b, ...l) => [`Crit Op ${c}`].concat(l.map(([x, y]) => `Crit Op ${c} / Tac Op ${a} ${x} / Tac Op ${b} ${y}`));
+  same(exo, {
+    prelim: ['Crit Op Transmission'],
+    ao24: exr('Loot', 'Angels of Death', 'Goremongers', ['hidden', 'hidden'], ['Contain', 'hidden'], ['Contain', 'Champion']),
+    pvp: exr('Secure', 'Angels of Death', 'Plague Marines', ['hidden', 'hidden'], ['Plant Banner', 'hidden'], ['Plant Banner', 'Sweep & Clear']),
+    ao26: exr('Sacred Ground', 'Sanctifiers', 'Plague Marines', ['hidden', 'hidden'], ['Targeted for Elimination', 'Seekers']),
+    pve: ['Mission Breach'], njo: ['Mission Erosion of Power'], nvs: ['Mission Fracture Defences'], nvsamb: ['Mission Decaying Generatorium'],
+  }, 'ops or mission in the example missions');
   const exv = await ev(`(() => { const c = [S.cfg.mode, S.cfg.nv], r = ['no1', 'no2', 'no3', 'no4', 'amb2', 'arc2', 'strat'].map(nv => { S.cfg.mode = 'nvs'; S.cfg.nv = nv; return exScn(S.cfg.mode, S.cfg.pack); }); [S.cfg.mode, S.cfg.nv] = c; return r.join(); })()`);
   ok(exv === 'nvs,nvs,nvs,nvs,nvsamb,nvsamb,nvs', 'example of the selected Nemesis or Adversary mission: ' + exv);
   ok(!exl.out.length && exl.nb > 100 && exl.tok > 6, 'example missions: ' + JSON.stringify(exl));
