@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v82 · 1798769616-8554 · 2027-01-01">
+<meta name="kt-app-version" content="v83 · 1798822966-6534 · 2027-01-01">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -489,8 +489,8 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v82</p>
-    <p>Claude 1798769616-8554 · Build 2027-01-01</p>
+    <p class="vv">Version v83</p>
+    <p>Claude 1798822966-6534 · Build 2027-01-01</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2878,6 +2878,11 @@ function mapView(size, board, pad) {
       now.a -= Math.round(now.a / full) * full;
       Object.assign(goal, { z: 1, a: 0, x: 0, y: 0 });
       if (jump) Object.assign(now, goal);
+    },
+    /* the view as data; with v = shows this one at once (ui/resume) */
+    view(v) {
+      if (v) ['z', 'a', 'x', 'y'].forEach(p => Number.isFinite(v[p]) && (now[p] = goal[p] = v[p]));
+      return Object.assign({}, goal);
     },
     /* one animation step towards the goal; true while the view is still changing */
     step(k) {
@@ -19172,6 +19177,7 @@ function resetAll() {
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
+    localStorage.removeItem(RK);
   } catch (e) {}
   OPEN.clear();
   save();
@@ -27296,7 +27302,29 @@ const K = (() => {
     at: (x, y, z) => (ortho ? MV.to(OM(), x, y) : proj([x, y, z || 0])),
   };
   new ResizeObserver(resize).observe(cv);
+  /* camera, switches, selection and the thing that is being placed, as data; with v = shows them again (ui/resume) */
+  function view(v) {
+    if (v) {
+      if ([v.c, v.pn].flat().every(Number.isFinite)) {
+        [yaw, pitch, dist] = [tYaw, tPitch, tDist] = v.c;
+        PN = v.pn.slice();
+        tPN = v.pn.slice();
+      }
+      MV.view(v.mv);
+      ortho = !!v.o;
+      [['ter', ter], ['lbl', lbl], ['mk', mk], ['dims', dims]].forEach(([k, on]) => !!v[k] !== on && cmd(k));
+      if (!!v.spin !== spin && !ortho) cmd('spin');
+      sel = v.sel || null;
+      const M = v.pl && plDef(v.pl.s, v.pl.k, v.pl.bs);
+      if (M) PL = Object.assign({}, v.pl, { M });
+      btn();
+      info();
+      touch();
+    }
+    return { c: [tYaw, tPitch, tDist], pn: tPN, mv: MV.view(), o: ortho, ter, lbl, mk, dims, spin, sel, pl: PL && Object.assign({}, PL, { M: 0 }) };
+  }
   return {
+    view,
     build,
     resize,
     info,
@@ -28074,6 +28102,130 @@ window.KT_UI = (() => {
     wpTable: l => wpTable({ wp: l.map(w => [w.n, wty(w.n, w.r), w.a, w.h, ...String(w.d).split('/'), w.r]) }),
   };
 })();
+/* ui/resume: The app opens again exactly where it was left. A phone throws the page away when the app was in the background for a while; the game itself is kept in S (core/state) */
+/* Here: everything that is only on the screen (tool, place on the page, open boxes, view of the map, open text, example game), kept under its own key, never in S.
+   Written shortly after each tap or scroll and when the app goes to the background; read once in start() (core/boot).
+   Not kept: what is behind a cover (secret selections, SS_OPEN), a secret Tac Op and questions before something is deleted. */
+const RK = 'kt-place-v1';
+/* boxes that must not open by themselves */
+const RSNOT = /^(mytac|reset|newstart|rr)(\||$)/;
+let RSON = false, // the old place is shown, from now on the new one is kept
+  RST = 0;
+/* place in a box that scrolls: the heading or button at its top and how far it is from the top, else pixels (a font can make lines longer) */
+function rsAnchor() {
+  const top = ($('top').getBoundingClientRect().bottom || 0) + 1;
+  let b = null;
+  document.querySelectorAll(HOLDBOX).forEach(x =>
+    x.querySelectorAll(HOLDSEL).forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (r.height && r.top >= top && r.top < innerHeight && (!b || r.top < b[2])) b = [e, x, r.top];
+    }),
+  );
+  return b && [holdKey(b[0], b[1]), b[2]];
+}
+function rsNow() {
+  const sec = SS_OPEN !== null,
+    y = sec ? 0 : Math.round(scrollY),
+    i = !$('info').hidden && INFO_CUR,
+    info = i && !sec && ![i, ...INFO_ST].some(k => RSNOT.test(k));
+  return {
+    y,
+    at: y ? rsAnchor() : null,
+    side: $('side').scrollTop,
+    tool: TOOL ? 1 : 0,
+    bar: BARY,
+    open: [...OPEN],
+    rq: RQ,
+    mcq: MCQ,
+    mt: MAPTAB,
+    plb: PLBACK,
+    map: K.view(),
+    info: info ? [i, INFO_ST, INFO_SRC, document.querySelector('#info .icard').scrollTop] : null,
+    ex: window.KTEX ? KTEX.place() : null,
+  };
+}
+function rsSave() {
+  clearTimeout(RST);
+  RST = 0;
+  if (!RSON) return;
+  try {
+    localStorage.setItem(RK, JSON.stringify(rsNow()));
+  } catch (e) {} // save() tells when the storage is full
+}
+const rsSoon = () => {
+  clearTimeout(RST); // not in the middle of scrolling
+  RST = setTimeout(rsSave, 300);
+};
+['click', 'change', 'input', 'scroll', 'toggle', 'pointerup', 'wheel', 'keyup'].forEach(t => addEventListener(t, rsSoon, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => document.hidden && rsSave());
+addEventListener('pagehide', rsSave);
+
+/* before the first drawing */
+function rsRead() {
+  let p = null;
+  try {
+    p = ls.get(RK);
+    if (!p || typeof p !== 'object') return null;
+    /* n = how often this place was opened without anything after it: one that stops the app is not tried for ever */
+    if (p.n >= 2) return null;
+    localStorage.setItem(RK, JSON.stringify(Object.assign({}, p, { n: (p.n || 0) + 1 })));
+    (Array.isArray(p.open) ? p.open : []).forEach(k => OPEN.add(k));
+    TOOL = !!p.tool && narrow();
+    Object.assign(BARY, p.bar);
+    RQ = String(p.rq || '');
+    MCQ = p.mcq || {};
+    MAPTAB = p.mt || '';
+    PLBACK = +p.plb || 0;
+  } catch (e) {
+    console.warn(e);
+  }
+  return p;
+}
+/* after the first drawing */
+function rsShow(p) {
+  const done = () => (RSON = true);
+  if (!p) return done();
+  const part = f => {
+    try {
+      f();
+    } catch (e) {
+      console.warn(e);
+    }
+  };
+  let mine = true; // until somebody touches the page
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => addEventListener(t, () => (mine = false), { passive: true, capture: true, once: true }));
+  const scroll = () => {
+    if (!mine) return;
+    kwRun(); // marks keywords, which can change the height of a line
+    const e = p.at && holdLike(p.at[0])[p.at[0].n],
+      r = e && e.getBoundingClientRect(),
+      y = Math.max(0, r && r.height ? scrollY + r.top - p.at[1] : +p.y || 0);
+    scrollTo(0, y);
+    $('side').scrollTop = +p.side || 0;
+  };
+  barDraw();
+  part(() => K.view(p.map));
+  part(() => {
+    if (!p.info) return;
+    INFO_ST = p.info[1];
+    showInfo(p.info[0], true);
+    INFO_SRC = p.info[2];
+    if (INFO_SRC) showInfo(p.info[0], true);
+    document.querySelector('#info .icard').scrollTop = p.info[3];
+  });
+  part(scroll);
+  if (document.fonts) document.fonts.ready.then(() => part(scroll));
+  /* the script of the example games comes after this one */
+  const ex = () => {
+    part(() => p.ex && KTEX.resume(p.ex));
+    done();
+  };
+  window.KTEX ? ex() : document.addEventListener('DOMContentLoaded', ex);
+}
+/* the browser does not scroll by itself after loading */
+try {
+  history.scrollRestoration = 'manual';
+} catch (e) {}
 /* packs/prelim: Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops */
 const OPN1 = 'Not in the first TP and not while within control range of an enemy operative.';
 const OPC = {
@@ -50438,7 +50590,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v82', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v83', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -50497,7 +50649,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v82'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v83'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })
@@ -50553,9 +50705,11 @@ function start(data) {
     });
   } catch (e) {}
   if (!S.g && S.view === 'game') S.view = 'setup';
+  const at = rsRead();
   K.build(true);
   render();
   K.btn();
+  rsShow(at);
 }
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
@@ -51891,7 +52045,34 @@ function build() {
       if (openF) resize();
     }).observe(cv);
 }
-function open(i, id) {
+/* where the reader is, as data; resume(p) opens it again (ui/resume of the tracker) */
+let BACK = null; // is being opened again
+const kxMain = () => document.querySelector('#kx .kx-main');
+function place() {
+  if (BACK) return BACK;
+  if (!openF) return null;
+  return { id: SC.id, i: cur, o: ortho, c: [tYaw, tPitch, tDist], t: tTg, mv: MV.view(), sel, y: kxMain().scrollTop, b: $x('kx-body').scrollTop };
+}
+function resume(p) {
+  if (!SCN[p.id]) return;
+  BACK = p;
+  open(+p.i || 0, p.id, () => {
+    BACK = null;
+    if ([p.c, p.t].flat().every(Number.isFinite)) {
+      [yaw, pitch, dist] = [tYaw, tPitch, tDist] = p.c;
+      tTg = p.t.slice();
+      tg = p.t.slice();
+    }
+    MV.view(p.mv);
+    if (!!p.o !== ortho) $x('kx-view').click();
+    sel = p.sel || null;
+    showPop();
+    kxMain().scrollTop = +p.y || 0;
+    $x('kx-body').scrollTop = +p.b || 0;
+    dirty = true;
+  });
+}
+function open(i, id, then) {
   build();
   if (id && SCN[id] && (!SC || id !== SC.id || !ST.length)) {
     if (SC) SC.last = cur;
@@ -51917,6 +52098,7 @@ function open(i, id) {
   requestAnimationFrame(() => {
     resize();
     go(i != null ? i : KX.last || 0, true);
+    if (then) then();
     if (!raf) raf = requestAnimationFrame(loop);
   });
 }
@@ -52060,6 +52242,8 @@ function showPop() {
 /* public */
 window.KTEX = {
   open,
+  place,
+  resume,
   close,
   _KX: KX,
   doorPx: () => dhit.filter((q, i) => i === dhit.findLastIndex(z => z[2] === q[2])), // its label, otherwise the door itself

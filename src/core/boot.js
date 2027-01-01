@@ -31,9 +31,11 @@ function start(data) {
     });
   } catch (e) {}
   if (!S.g && S.view === 'game') S.view = 'setup';
+  const at = rsRead();
   K.build(true);
   render();
   K.btn();
+  rsShow(at);
 }
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);

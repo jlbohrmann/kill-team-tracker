@@ -96,6 +96,11 @@ function mapView(size, board, pad) {
       Object.assign(goal, { z: 1, a: 0, x: 0, y: 0 });
       if (jump) Object.assign(now, goal);
     },
+    /* the view as data; with v = shows this one at once (ui/resume) */
+    view(v) {
+      if (v) ['z', 'a', 'x', 'y'].forEach(p => Number.isFinite(v[p]) && (now[p] = goal[p] = v[p]));
+      return Object.assign({}, goal);
+    },
     /* one animation step towards the goal; true while the view is still changing */
     step(k) {
       let on = false;
