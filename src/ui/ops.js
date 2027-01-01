@@ -107,9 +107,20 @@ function opIncOne(p, o) {
 }
 /* the operative is back in play: what its loss brought no longer counts */
 const opUninc = o => opOn() && opDel(e => e.k === 'inc' && e.id === o.id);
+/* a question about a secret Tac Op: everything that the team could have, each with the condition that reveals it
+   (never only the selected one, that would give it away) */
+function opRevList(l) {
+  return `<p class="hint">Possible for this team, and what reveals it:</p><ul class="rl revl">${l
+    .map(n => {
+      const X = (OPX[S.cfg.pack] || {})[n] || {},
+        rev = X.rev || (findTac(n) || [])[2] || '';
+      return `<li><b>${esc(n)}</b>${ib(opKey(n), n + ' reveal')}<br>${esc(rev)}${/^First VP/.test(rev) && X.vp ? ' ' + esc(X.vp[0]) : ''}</li>`;
+    })
+    .join('')}</ul>`;
+}
 function opPendHtml(p) {
   if (p.k === 'op') return `<h3 style="color:${col(p.s)}">${esc(p.n)}${ib(opKey(p.n), p.n + ' reveal')}</h3><h4 class="ask">${esc(p.txt)}</h4>${opBtns(p.o, 'o:inc')}`;
-  return `<h3>${esc(p.txt)}</h3><h4 class="ask">${askBy(p.s)}: does this concern your secret Tac Op?</h4><p class="hint">Possible for this team: ${esc(p.l.join(', '))}. “Yes” reveals it.</p><div class="row"><button class="pri" data-a="o:incr" data-v="0">No</button><button data-a="o:incr" data-v="1">Yes, reveal it</button></div>`;
+  return `<h3>${esc(p.txt)}</h3><h4 class="ask">${askBy(p.s)}: does this concern your secret Tac Op?</h4>${opRevList(p.l)}<div class="row"><button class="pri" data-a="o:incr" data-v="0">No</button><button data-a="o:incr" data-v="1">Yes, reveal it</button></div>`;
 }
 /* ---------- Gambit step ---------- */
 /* choices that come before the first gambit: Stake Claim (from Turning Point 2) and Reboot */
@@ -315,7 +326,8 @@ function opQs() {
       if (opTac(s) && l.length && (!G.tacRev[s] || opAns(tp, 'late' + s) != null))
         L.push({
           k: 'late' + s,
-          t: `${pname(s)}: do you score VP for your secret Tac Op now? Possible for this team: ${l.map(x => x[0]).join(', ')}.`,
+          t: `${pname(s)}: do you score VP for your secret Tac Op now?`,
+          l: l.map(x => x[0]),
           o: [
             [0, 'No'],
             [1, 'Yes, reveal it'],
@@ -358,7 +370,7 @@ function opScoreHtml() {
     lab = x => (x.multi ? x.o.filter(([v]) => x.v.includes(v)).map(y => y[1]).join(', ') || 'none' : (x.o.find(([v]) => v === x.v) || ['', '?'])[1]);
   let h = '';
   if (q)
-    h += `<div class="box crq"><p class="sm mut">Question ${L.indexOf(q) + 1} of ${L.length}</p><h4 class="ask">${esc(q.t)}</h4>${
+    h += `<div class="box crq"><p class="sm mut">Question ${L.indexOf(q) + 1} of ${L.length}</p><h4 class="ask">${esc(q.t)}</h4>${q.l ? opRevList(q.l) : ''}${
       q.multi
         ? `<div class="acts">${q.o.map(([v, n]) => `<button data-a="o:mul" data-v="${esc(v)}" class="${opSel().includes(v) ? 'on' : ''}">${esc(n)}</button>`).join('')}</div><div class="row"><button class="pri" data-a="o:q" data-k="${esc(q.k)}" data-m="1">${opSel().length ? 'Done' : 'None'}</button></div>`
         : opBtns(q.o, 'o:q', `data-k="${esc(q.k)}"`)

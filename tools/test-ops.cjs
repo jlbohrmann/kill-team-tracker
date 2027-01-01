@@ -192,6 +192,12 @@ const HELP = () => {
   };
   /* Tac Ops: Anna has the one named, the Crit Op is Loot (no questions) */
   const tac = (pack, name, f) => async () => { await game(pack, 'Loot', name, ''); await f(); };
+  /* the question about a secret Tac Op: every op the team could have, each with its i and the condition that reveals it */
+  const revList = async (names, cond, m) => {
+    const l = await p.ev(() => [...document.querySelectorAll('#step .revl li')].map(e => [e.querySelector('b').textContent, e.textContent, !!e.querySelector('.ib')]));
+    same(l.map(x => x[0]), names, m + ', ops listed'); ok(l.length && l.every(x => x[2]), m + ', each with an i');
+    ok(names.every((n, i) => l[i] && l[i][1].includes(cond[i])), `${m}, conditions: ${JSON.stringify(l.map(x => x[1]))}`);
+  };
   const vt = async (A, tp) => (await p.T('end', A, tp))[0][1];
   const rev = () => p.ev(() => g().tacRev[0]);
   const tacs = {
@@ -228,12 +234,13 @@ const HELP = () => {
       await p.T('step', 'gambit', 2); await p.T('gam'); await p.T('step', 'fire', 2); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); await p.T('kill', 'b2'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); await p.T('act', 'a1', 'Blood Ritual'); same(await vt({}, 2), 0, 'nothing before the end'); await p.T('next'); same(await vt({}, 4), 3, 'end');
     }),
     Trophies: tac('ao26', 'Trophies', async () => {
-      await p.T('step', 'fire', 2); await p.T('kill', 'b1'); ok(await p.T('has', '[data-a="o:incr"]'), 'neutral question while it is secret'); await p.shot('secret-question'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); ok(await rev(), 'revealed');
+      await p.T('step', 'fire', 2); await p.T('kill', 'b1'); ok(await p.T('has', '[data-a="o:incr"]'), 'neutral question while it is secret'); await revList(['Trophies'], ['First trophy marker placed.'], 'one op'); await p.shot('secret-question'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); ok(await rev(), 'revealed');
       await p.T('act', 'a1', 'Claim Trophy'); await p.T('start', 'a2'); same(await p.T('why', 'Claim Trophy'), 'no trophy marker in the killzone', 'one trophy'); await p.T('stop'); same(await vt({}, 2), 1, 'VP');
     }),
     'Track Enemy': tac('ao25', 'Track Enemy', async () => {
       await game('ao25', 'Loot', '', 'Track Enemy'); await p.ev(() => { TD['plague-marines'].arch.push('Infiltration'); });
-      try { same((await p.T('end', { late1: 1, trk1: 1 }, 2))[1][1], 1, 'one operative'); await p.T('next'); same((await p.T('end', { trk1: 2 }, 3))[1][1], 2, 'two'); await p.T('next'); same((await p.T('end', { trk1: 1 }, 4))[1][1], 2, 'one in TP 4'); }
+      try { await p.T('step', 'endtp', 2); await revList(['Track Enemy'], ['First VP from this op. At the end of each TP from TP2: one tracked enemy operative 1VP'], 'end of the Turning Point'); await p.shot('secret-late');
+        same((await p.T('end', { late1: 1, trk1: 1 }, 2))[1][1], 1, 'one operative'); await p.T('next'); same((await p.T('end', { trk1: 2 }, 3))[1][1], 2, 'two'); await p.T('next'); same((await p.T('end', { trk1: 1 }, 4))[1][1], 2, 'one in TP 4'); }
       finally { await p.ev(() => { TD['plague-marines'].arch.pop(); }); }
     }),
     'Plant Devices': tac('ao25', 'Plant Devices', async () => { await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Plant Device', { m: 2 }); await p.T('act', 'a2', 'Plant Device', { m: 0 }); same(await vt({ ctl0: 0, ctl2: 1, 'con1|0': 0 }, 2), 1, 'enemy objective'); await p.T('next'); same(await vt({ ctl0: 0, ctl2: 1, 'con1|0': 1 }, 3), 2, 'and a contested one'); }),
@@ -247,7 +254,9 @@ const HELP = () => {
       await p.T('step', 'fire', 3); await p.T('kill', 'a3'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await vt({ 'mar0|0': 2 }, 3), 2, 'one token, controlled');
     }),
     Envoy: tac('ao25', 'Envoy', async () => { await p.T('step', 'gambit', 2); await p.T('gam', 'a1'); same(await vt({ env0: 2 }, 2), 2, 'VP'); await p.T('next'); await p.T('step', 'gambit', 3); await p.T('k', '[data-a="o:gam"]'); ok(!(await p.T('has', '[data-a="o:gsel"][data-id=a1]')), 'never the same one twice'); await p.T('k', '[data-a="o:gsel"][data-id=a2]'); same(await vt({ env0: 1 }, 3), 1, 'lost wounds'); }),
-    Rout: tac('ao25', 'Rout', async () => { await p.T('step', 'fire', 2); await p.T('kill', 'b2'); await p.T('k', '[data-a="o:incr"][data-v="0"]'); ok(!(await rev()), 'stays secret'); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await vt({}, 2), 2, '12 or more Wounds'); }),
+    Rout: tac('ao25', 'Rout', async () => { await p.T('step', 'fire', 2); await p.T('kill', 'b2');
+      await revList(['Dominate', 'Sweep & Clear', 'Rout'], ['incapacitated by a friendly operative.', 'while contesting an objective, or first Clear action.', 'First VP from this op. If a friendly operative within 6" of the enemy drop zone'], 'three ops'); await p.shot('secret-three');
+      await p.T('k', '[data-a="o:incr"][data-v="0"]'); ok(!(await rev()), 'stays secret'); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await vt({}, 2), 2, '12 or more Wounds'); }),
     'Sweep & Clear': tac('ao25', 'Sweep & Clear', async () => { await p.T('step', 'fire', 2); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v="2"]'); await p.T('act', 'a1', 'Clear', { m: 2 }); same(await vt({ ctl1: 0, 'con1|2': 0 }, 2), 2, 'cleared 1, swept and controlled 1'); }),
     Dominate: tac('ao25', 'Dominate', async () => {
       await p.T('step', 'fire', 2); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v=a1]'); await p.T('kill', 'b2'); await p.T('k', '[data-a="o:inc"][data-v=a2]');
