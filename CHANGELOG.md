@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v79 (2027-01-01)
+- Artifact version: `1798765761-ee00`
+- Artifact SHA-256: `87793c4fe0b213e0…`
+- “Reset everything” stands in the Menu at all times instead of “New game”: it ends a running game, asks twice and deletes everything except the favourite teams (also the button in the setup). Button “Reset all” in the free mode of the tabs Dice, Operatives and Ploys & Equipment
+
 ## v78 (2027-01-01)
 - Artifact version: `1798762382-9f51`
 - Artifact SHA-256: `3796adfd52f3b1c9…`

@@ -419,7 +419,7 @@ h4.ask{font-size:18px;margin:12px 0 4px}
   <button id="b-redo" data-a="redo" title="Redo the last undone step (up to 15)" aria-label="Redo">↷<span> Redo</span></button>
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary>Menu</summary><div class="mn">
-    <button type="button" id="mn-game" data-a="info" data-k="newgame" hidden>New game</button>
+    <button type="button" class="warn" id="mn-game" data-a="info" data-k="reset">Reset everything</button>
     <button type="button" id="mn-sim" data-sm="open">Simple score</button>
     <button type="button" data-gl="open">Match log</button>
     <label class="mnw"><input type="checkbox" id="mn-wake">Keep the screen on during a game</label>
@@ -3635,7 +3635,7 @@ const defS = () => ({
 /* the page itself: S is complete after start() (core/boot), when all packs are known */
 let S = defS(),
   LIB = {},
-  /* favourite kill teams (keys), on this device: they stay with "New game" */
+  /* favourite kill teams (keys), on this device: they stay with "New game" and "Reset everything" */
   FAVS = [];
 /* the device does not take the game (storage full or blocked): a message that stays until it works again or is closed */
 let NOSAVE = false;
@@ -3665,7 +3665,7 @@ const ls = {
     }
   },
 };
-/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
+/* "New game" after a battle: all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
 function newCfg() {
   const T = tutS();
   T.on = false;
@@ -10058,24 +10058,30 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
+  /* Reset in the Menu, always there, and in the setup (Herbert, 1 Jan 2027): asks twice and keeps only the favourite teams */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
-      s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the match log, the simple score and the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      s: g() ? 'The current game ends' : 'Start from scratch',
+      h: `<p>This deletes on this device:</p><ul class="rl">${g() ? '<li>the current game with its history and scoring</li>' : ''}<li>all settings: game mode, mission pack, map, names, kill teams, Tac Ops, operatives and equipment</li><li>the selections of the free mode and of the dice</li><li>the rosters, ploys and weapons remembered for each team</li><li>the match log, the simple score and the tutorial progress</li></ul><p><b>Your favourite teams stay.</b></p>${$('x-name') ? '<p>To keep a game or the match log, save a backup in the Menu first.</p>' : ''}<div class="row" style="margin-top:12px"><button class="pri warn" data-a="info" data-k="reset2">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
-  /* from the menu: to the setup; from the setup: straight into the new game */
-  if (ty === 'newgame' || ty === 'newstart')
+  /* the second warning. Cancel stands first here, so that two quick taps on the same place delete nothing */
+  if (ty === 'reset2')
+    return {
+      t: 'Are you sure?',
+      s: 'Second warning',
+      h: `<p>${g() ? 'The game in progress ends and everything' : 'Everything'} except your favourite teams is deleted. This can't be undone.</p><div class="row" style="margin-top:12px"><button data-a="info-x">Cancel</button><button class="pri warn" data-a="resetall-go">Reset now</button></div>`,
+    };
+  /* from the setup straight into the new game */
+  if (ty === 'newstart')
     return {
       t: 'Start a new game?',
       s: 'The current game is replaced',
       h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${
-        ty === 'newgame'
-          ? 'You come to the setup, and all settings are reset: game mode, mission, map, names, kill teams, Tac Ops and equipment.'
-          : lateSel()
-            ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
-            : 'The new game uses everything selected here in the setup.'
-      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+        lateSel()
+          ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
+          : 'The new game uses everything selected here in the setup.'
+      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="start">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
     };
   return null;
 }
@@ -19047,15 +19053,14 @@ const tutSel = () => [
   ],
 ];
 
+/* everything except the favourite teams (Herbert, 1 Jan 2027) */
 function resetAll() {
   S = defS();
   LIB = {};
-  FAVS = [];
   GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
-    localStorage.removeItem(FK);
     localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
@@ -21063,7 +21068,6 @@ function renderMenu() {
     h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish, the example game shows a ${/^n/.test(md) ? 'whole mission' : 'full match'}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
     el = $('mn-new');
   if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
-  $('mn-game').hidden = !g();
 }
 /* a choice in the menu or a tap beside it closes the menu */
 document.addEventListener('click', e => {
@@ -21215,7 +21219,7 @@ document.addEventListener('click', function onDocClick(e) {
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset.');
+      toast('Everything reset. Your favourite teams are still there.');
       break;
     case 'tut-go':
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));
@@ -24492,11 +24496,11 @@ function freeTake() {
 }
 /* ---------- display ---------- */
 const freeSw = () =>
-  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
+  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}${freeIs() ? '<button class="mini" data-a="fm:reset" aria-label="Reset the free mode">Reset all</button>' : ''}</div>`;
 const freeInfo = () => ({
   t: 'Free mode',
   s: 'Dice, Operatives, Ploys & Equipment',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li><li>“Reset all” clears the whole selection of the free mode in the three tabs. The game stays as it is.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
 /* name of a side */
@@ -24623,6 +24627,12 @@ function onFreeClick(k, t) {
       F.seen = 1;
       return true;
     }
+    case 'reset':
+      /* everything that was selected for the three tabs; seen: it stays empty and is not filled from the game again */
+      S.free = null;
+      Object.assign(freeS(), { on: 1, seen: 1 });
+      toast('Free mode reset.');
+      return true;
     case 'take':
       freeTake();
       return true;

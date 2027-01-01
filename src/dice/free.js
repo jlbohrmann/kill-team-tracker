@@ -175,11 +175,11 @@ function freeTake() {
 }
 /* ---------- display ---------- */
 const freeSw = () =>
-  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
+  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}${freeIs() ? '<button class="mini" data-a="fm:reset" aria-label="Reset the free mode">Reset all</button>' : ''}</div>`;
 const freeInfo = () => ({
   t: 'Free mode',
   s: 'Dice, Operatives, Ploys & Equipment',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li><li>“Reset all” clears the whole selection of the free mode in the three tabs. The game stays as it is.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
 /* name of a side */
@@ -306,6 +306,12 @@ function onFreeClick(k, t) {
       F.seen = 1;
       return true;
     }
+    case 'reset':
+      /* everything that was selected for the three tabs; seen: it stays empty and is not filled from the game again */
+      S.free = null;
+      Object.assign(freeS(), { on: 1, seen: 1 });
+      toast('Free mode reset.');
+      return true;
     case 'take':
       freeTake();
       return true;

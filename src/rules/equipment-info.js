@@ -194,24 +194,30 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
+  /* Reset in the Menu, always there, and in the setup (Herbert, 1 Jan 2027): asks twice and keeps only the favourite teams */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
-      s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the match log, the simple score and the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      s: g() ? 'The current game ends' : 'Start from scratch',
+      h: `<p>This deletes on this device:</p><ul class="rl">${g() ? '<li>the current game with its history and scoring</li>' : ''}<li>all settings: game mode, mission pack, map, names, kill teams, Tac Ops, operatives and equipment</li><li>the selections of the free mode and of the dice</li><li>the rosters, ploys and weapons remembered for each team</li><li>the match log, the simple score and the tutorial progress</li></ul><p><b>Your favourite teams stay.</b></p>${$('x-name') ? '<p>To keep a game or the match log, save a backup in the Menu first.</p>' : ''}<div class="row" style="margin-top:12px"><button class="pri warn" data-a="info" data-k="reset2">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
-  /* from the menu: to the setup; from the setup: straight into the new game */
-  if (ty === 'newgame' || ty === 'newstart')
+  /* the second warning. Cancel stands first here, so that two quick taps on the same place delete nothing */
+  if (ty === 'reset2')
+    return {
+      t: 'Are you sure?',
+      s: 'Second warning',
+      h: `<p>${g() ? 'The game in progress ends and everything' : 'Everything'} except your favourite teams is deleted. This can't be undone.</p><div class="row" style="margin-top:12px"><button data-a="info-x">Cancel</button><button class="pri warn" data-a="resetall-go">Reset now</button></div>`,
+    };
+  /* from the setup straight into the new game */
+  if (ty === 'newstart')
     return {
       t: 'Start a new game?',
       s: 'The current game is replaced',
       h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${
-        ty === 'newgame'
-          ? 'You come to the setup, and all settings are reset: game mode, mission, map, names, kill teams, Tac Ops and equipment.'
-          : lateSel()
-            ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
-            : 'The new game uses everything selected here in the setup.'
-      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+        lateSel()
+          ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
+          : 'The new game uses everything selected here in the setup.'
+      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="start">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
     };
   return null;
 }

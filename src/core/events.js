@@ -92,7 +92,7 @@ document.addEventListener('click', function onDocClick(e) {
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset.');
+      toast('Everything reset. Your favourite teams are still there.');
       break;
     case 'tut-go':
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));

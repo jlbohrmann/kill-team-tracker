@@ -41,8 +41,10 @@ const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) fails
   /* closed, new version published, opened again */
   let [c, p] = await start();
   ok((await shown(p)).includes('v1'), 'version 1 is shown first');
+  await p.evaluate(() => localStorage.setItem('kt-fav-v1', '["kasrkin"]'));
   await p.close(); ver = 2;
   p = await c.newPage(); await p.goto(URL0);
+  ok(await p.evaluate(() => localStorage.getItem('kt-fav-v1') === '["kasrkin"]' && !!document.querySelector('.tlf.on[data-k=kasrkin]')), 'favourite teams are still there in the new version');
   ok((await shown(p)).includes('v2'), 'opened again right after a release: shows ' + (await shown(p)));
   await p.waitForTimeout(800); await p.close(); up = false;
   p = await c.newPage(); await p.goto(URL0);

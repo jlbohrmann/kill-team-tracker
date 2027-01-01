@@ -488,15 +488,14 @@ const tutSel = () => [
   ],
 ];
 
+/* everything except the favourite teams (Herbert, 1 Jan 2027) */
 function resetAll() {
   S = defS();
   LIB = {};
-  FAVS = [];
   GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
-    localStorage.removeItem(FK);
     localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
