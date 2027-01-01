@@ -128,7 +128,9 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await ev(`S.cfg.p[0].name = 'Anna'; S.cfg.crit = 'Loot'; S.cfg.mode = 'pve'; freeS().on = 1; freeTeam(0, 'kasrkin'); FAVS = ['kasrkin']; ls.set(FK, FAVS); GLOG = [{ id: 'x' }]; ls.set(GK, GLOG)`);
   await yes(); await p.click('#info-b [data-a=resetall-go]');
   ok((await ev('!g() && !S.hist.length')) && (await p.isVisible('#setup [data-a=start]')) && !(await p.isVisible('#info')), 'new game from the menu');
-  ok(await ev(`JSON.stringify(S.cfg) === JSON.stringify(defS().cfg)`), 'a new game keeps settings'); ok(await ev('!S.free && !Object.keys(LIB).length && !GLOG.length && !localStorage.getItem(LK)'), 'Reset keeps something'); ok(await ev(`FAVS.join() === 'kasrkin' && ls.get(FK).join() === 'kasrkin'`), 'Reset deletes the favourites'); await ev(`favTap('kasrkin')`);
+  ok(await ev(`JSON.stringify(S.cfg) === JSON.stringify(defS().cfg)`), 'a new game keeps settings'); ok(await ev('!S.free && !Object.keys(LIB).length && !localStorage.getItem(LK)'), 'Reset keeps something'); ok(await ev(`GLOG.length === 1 && ls.get(GK)[0].id === 'x'`), 'Reset deletes the match log'); await ev('GLOG = []; ls.set(GK, GLOG)'); ok(await ev(`FAVS.join() === 'kasrkin' && ls.get(FK).join() === 'kasrkin'`), 'Reset deletes the favourites'); await ev(`favTap('kasrkin')`);
+  for (const m of ['pvp', 'pve', 'njo', 'nvs']) { await ev(`S.cfg.mode = '${m}'; render()`); ok(await p.isVisible('#setup h2') && !(await p.locator('#setup [data-a=resetall]').count()), 'Reset in the setup, ' + m); if (SHOTS && m !== 'pve') await shot('setup-' + m); }
+  await ev(`S.cfg.mode = 'pvp'; render()`);
   ok(!(await p.locator('#setup [data-f=crit]').count()), 'Crit Op in the setup');
   await p.click('#appmenu summary'); ok(await p.isVisible('#mn-game'), 'no Reset in the menu without a game'); await p.click('#appmenu summary');
   await ev(`S.cfg.p[0].name = 'Anna'; render()`); await yes(); await p.click('#info-b [data-a=resetall-go]'); ok(await ev(`S.cfg.p[0].name === defS().cfg.p[0].name`), 'Reset without a game');

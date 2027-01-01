@@ -195,12 +195,12 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
-  /* Reset in the Menu, always there, and in the setup: one short warning, only the favourite teams stay (Herbert, 1 Jan 2027) */
+  /* Reset in the Menu, always there: one short warning, the favourite teams and the match log stay (Herbert, 1 Jan 2027) */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
       s: '',
-      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters and the match log. Your favourite teams stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters. Your favourite teams and the match log stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the setup straight into the new game */
   if (ty === 'newstart')
