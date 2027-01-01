@@ -85,14 +85,11 @@ document.addEventListener('click', function onDocClick(e) {
     case 'totop':
       toTop();
       break;
-    case 'resetall':
-      showInfo('reset');
-      return;
     case 'resetall-go':
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset. Your favourite teams are still there.');
+      toast('Everything reset. Your favourite teams and the match log are still there.');
       break;
     case 'tut-go':
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));

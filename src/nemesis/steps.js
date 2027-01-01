@@ -363,7 +363,7 @@ function nEndHtml() {
     V = G.mv;
   let h = '';
   const btns = x =>
-    `<div class="row">${x || ''}<button data-a="newgame">New game</button><button data-a="rematch">Same mission again</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+    `<div class="row">${x || ''}<button data-a="newgame">New game</button><button data-a="rematch">Same mission again</button></div>`;
   if (njo()) {
     if ((id === 'jo2' && V.res == null) || (id === 'arc1' && V.res == null)) {
       const opts =

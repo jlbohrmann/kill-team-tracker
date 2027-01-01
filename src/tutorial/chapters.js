@@ -492,11 +492,9 @@ const tutSel = () => [
 function resetAll() {
   S = defS();
   LIB = {};
-  GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
-    localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
   save();

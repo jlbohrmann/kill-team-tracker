@@ -286,7 +286,7 @@ function endHtml() {
   const G = g();
   if (pve()) {
     const r = G.result;
-    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}${S.cfg.mission === 'escape' ? ` · escaped: ${escN()}` : ''}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}${S.cfg.mission === 'escape' ? ` · escaped: ${escN()}` : ''}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button></div>`;
   }
   const t0 = total(0),
     t1 = total(1);
@@ -298,7 +298,7 @@ function endHtml() {
   };
   return `<h2 style="font-size:44px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>
  ${PK().prim ? `<div class="box"><h3>Primary Ops revealed</h3><p>${esc(pname(0))}: ${pr(0)}<br>${esc(pname(1))}: ${pr(1)}</p></div>` : ''}
- <p class="hint">Kill Op: +1VP for the higher kill grade is included.</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button data-a="rematch">Rematch (same setup)</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+ <p class="hint">Kill Op: +1VP for the higher kill grade is included.</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button data-a="rematch">Rematch (same setup)</button></div>`;
 }
 function vpTable() {
   const G = g();

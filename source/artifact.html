@@ -10092,12 +10092,12 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
-  /* Reset in the Menu, always there, and in the setup: one short warning, only the favourite teams stay (Herbert, 1 Jan 2027) */
+  /* Reset in the Menu, always there: one short warning, the favourite teams and the match log stay (Herbert, 1 Jan 2027) */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
       s: '',
-      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters and the match log. Your favourite teams stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters. Your favourite teams and the match log stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the setup straight into the new game */
   if (ty === 'newstart')
@@ -17649,7 +17649,7 @@ function nEndHtml() {
     V = G.mv;
   let h = '';
   const btns = x =>
-    `<div class="row">${x || ''}<button data-a="newgame">New game</button><button data-a="rematch">Same mission again</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+    `<div class="row">${x || ''}<button data-a="newgame">New game</button><button data-a="rematch">Same mission again</button></div>`;
   if (njo()) {
     if ((id === 'jo2' && V.res == null) || (id === 'arc1' && V.res == null)) {
       const opts =
@@ -17998,7 +17998,7 @@ function renderNemSetup() {
     return '';
   };
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
+    `<div class="sec" data-ss="gen"><h2 style="margin:0 0 8px">Setup${ib('su|gen', 'About the setup')}</h2>
  <div class="fg">${modeSel()}${nMisSel()}
  ${kzSel()}${langSel()}</div>${nMisCard()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
@@ -19084,11 +19084,9 @@ const tutSel = () => [
 function resetAll() {
   S = defS();
   LIB = {};
-  GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
-    localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
   save();
@@ -19727,7 +19725,7 @@ function endHtml() {
   const G = g();
   if (pve()) {
     const r = G.result;
-    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}${S.cfg.mission === 'escape' ? ` · escaped: ${escN()}` : ''}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}${S.cfg.mission === 'escape' ? ` · escaped: ${escN()}` : ''}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button></div>`;
   }
   const t0 = total(0),
     t1 = total(1);
@@ -19739,7 +19737,7 @@ function endHtml() {
   };
   return `<h2 style="font-size:44px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>
  ${PK().prim ? `<div class="box"><h3>Primary Ops revealed</h3><p>${esc(pname(0))}: ${pr(0)}<br>${esc(pname(1))}: ${pr(1)}</p></div>` : ''}
- <p class="hint">Kill Op: +1VP for the higher kill grade is included.</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button data-a="rematch">Rematch (same setup)</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+ <p class="hint">Kill Op: +1VP for the higher kill grade is included.</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button data-a="rematch">Rematch (same setup)</button></div>`;
 }
 function vpTable() {
   const G = g();
@@ -21061,7 +21059,7 @@ function renderSetup() {
   }
   const C = S.cfg;
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
+    `<div class="sec" data-ss="gen"><h2 style="margin:0 0 8px">Setup${ib('su|gen', 'About the setup')}</h2>
  <div class="fg">${modeSel()}
  ${
    ML(C.mode) === 'pvp'
@@ -21239,14 +21237,11 @@ document.addEventListener('click', function onDocClick(e) {
     case 'totop':
       toTop();
       break;
-    case 'resetall':
-      showInfo('reset');
-      return;
     case 'resetall-go':
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset. Your favourite teams are still there.');
+      toast('Everything reset. Your favourite teams and the match log are still there.');
       break;
     case 'tut-go':
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));

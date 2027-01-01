@@ -130,7 +130,7 @@ function renderSetup() {
   }
   const C = S.cfg;
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
+    `<div class="sec" data-ss="gen"><h2 style="margin:0 0 8px">Setup${ib('su|gen', 'About the setup')}</h2>
  <div class="fg">${modeSel()}
  ${
    ML(C.mode) === 'pvp'
