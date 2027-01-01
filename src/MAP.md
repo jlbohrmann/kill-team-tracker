@@ -54,7 +54,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 81 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 244 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
-| rules/equipment-info.js | 259 | Long equipment explanations |
+| rules/equipment-info.js | 258 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 60 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
@@ -83,7 +83,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 153 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 148 | Nemesis setup screen |
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 850 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 849 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
@@ -92,13 +92,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
-| ui/setup.js | 224 | Setup screen and master render |
+| ui/setup.js | 223 | Setup screen and master render |
 | core/events.js | 716 | Click and input handling |
 | dice/roller.js | 1516 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 279 | Team data in setup and dice roller |
-| dice/free.js | 364 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
+| dice/free.js | 370 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2210 | 3D and top-down map: drawing, input, measuring, placing |

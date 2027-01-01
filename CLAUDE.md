@@ -25,6 +25,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
    Phone (up to 980 px): fixed bar at the bottom, either the game or one tool is on the screen: `src/ui/tab-bar.js` (`showTool(on)`, body class `tool`). Tests that look at both parts at once: `tools/both.cjs`.
    Operatives in the Firefight phase: one foldable line each (`ffLine` in `src/ui/datacards.js`), the active one as a card. Solid red is only the one main button (`src/ui/main-button.js` turns the others into class `alt`).
+   “Reset everything” stands in the Menu at all times and in the setup, asks once and keeps only the favourite teams (`reset` in `src/rules/equipment-info.js`, `resetAll`; Herbert, 1 Jan 2027).
    Match log (`src/ui/match-log.js`: finished games and games saved with “Save backup”), simple score (`src/ui/simple-score.js`), screen stays on (`src/ui/awake.js`): all in the Menu, tested in `test-app.cjs`.
    Guided Shoot asks about cover before the dice (`cvHtml` in `src/dice/roller.js`, answered by the map where both stand on it). After a move the app asks about Mines and similar markers (`trapHtml` in
    `src/rules/harm.js`; a new marker of this kind: `trap: 1` in the team's `ABTN` entry or the hook `trap`). Labels on the example maps: `labPut`, `labQ` in `src/example/02-map.js`.
@@ -44,7 +45,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    The topics of the Rules tab only link to Wahapedia (`srcWeb`), search results name both sources (Herbert, 30 Dec 2026).
    Lists where something with a rule is selected (mode, pack, mission, Crit Op, Tac Op, Nemesis ...) are fold-out lists with an i on every row: `pickSel` in `src/ui/pick-list.js`, never a plain drop-down.
    One of several rules of a kill team (Chapter Tactics, Marks, Boons, Commune ...): `ruleSel` in `src/rules/team-rules.js`, the same look. Every mission has [goal, how, end]: `br` in `src/nemesis/missions.js`, `MISSIONS[k][4]` in `src/data/packs.js`.
-   Free mode: one switch and one selection for the tabs Dice, Operatives and Ploys & Equipment (`S.free`, Herbert, 1 Jan 2027): teams, equipment and Chapter Tactics chosen in one tab are chosen in all
+   Free mode: one switch and one selection for the tabs Dice, Operatives and Ploys & Equipment (`S.free`, Herbert, 1 Jan 2027): teams, equipment and Chapter Tactics chosen in one tab are chosen in all, “Reset all” (`fm:reset`) clears it
    (`ofTeam`, `ofFromFx`, `ofToFx`, `ofShare` in `src/ui/ops-free.js`; checked by `test-free.cjs`). Operatives tab: `ofDo()` runs the boxes of the setup with its own state; checked by `test-select.cjs --only opsfree`.
    Objective markers on the map (who controls it, the mission action, the check before scoring): `src/ui/marker-claims.js`; when Guard is asked for: `src/rules/guard.js`. `node tools/test-markers.cjs` (`--only NAME`, `--shots DIR`).
    Look of the example missions: `src/ui/example-look.js` (`KT_UI`) hands the drawing functions of the tracker to `src/example/`; never copy a look there. Checked by `test-app.cjs`.

@@ -117,19 +117,21 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
 
   /* ---- a new game during a game: from the menu and from the setup, each after a warning ---- */
   await p.click('#appmenu summary'); await shot('menu-newgame'); await p.click('#mn-game'); await shot('newgame-warning');
-  ok(/current game is deleted/.test(await p.textContent('#info-b')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'no warning before a new game');
+  ok(/current game and all settings are deleted/.test(await p.textContent('#info-b')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'no warning before a new game');
   await p.click('#info-b [data-a=info-x]'); ok(await ev('!!g()'), 'Cancel ends the game');
+  const yes = async () => { await p.click('#appmenu summary'); await p.click('#mn-game'); };
   /* the section of a player was open last: the setup still shows its general part with the way to a new game */
   await ev(`S.view = 'game'; S.stab = 'p1'; render()`); await p.click('#b-setup');
   ok(await p.isVisible('#b-start'), 'no way to a new game in the setup'); await p.click('#b-start');
   await ev(`g().tp = 3`); await p.click('#info-b [data-a=start]');
   ok((await ev('g().tp')) !== 3 && !(await p.isVisible('#info')) && (await p.isVisible('#step')), 'new game from the setup');
-  await ev(`S.cfg.p[0].name = 'Anna'; S.cfg.crit = 'Loot'; S.cfg.mode = 'pve'`);
-  await p.click('#appmenu summary'); await p.click('#mn-game'); await p.click('#info-b [data-a=newgame]');
+  await ev(`S.cfg.p[0].name = 'Anna'; S.cfg.crit = 'Loot'; S.cfg.mode = 'pve'; freeS().on = 1; freeTeam(0, 'kasrkin'); FAVS = ['kasrkin']; ls.set(FK, FAVS); GLOG = [{ id: 'x' }]; ls.set(GK, GLOG)`);
+  await yes(); await p.click('#info-b [data-a=resetall-go]');
   ok((await ev('!g() && !S.hist.length')) && (await p.isVisible('#setup [data-a=start]')) && !(await p.isVisible('#info')), 'new game from the menu');
-  ok(await ev(`JSON.stringify(S.cfg) === JSON.stringify(defS().cfg)`), 'a new game keeps settings');
+  ok(await ev(`JSON.stringify(S.cfg) === JSON.stringify(defS().cfg)`), 'a new game keeps settings'); ok(await ev('!S.free && !Object.keys(LIB).length && !GLOG.length && !localStorage.getItem(LK)'), 'Reset keeps something'); ok(await ev(`FAVS.join() === 'kasrkin' && ls.get(FK).join() === 'kasrkin'`), 'Reset deletes the favourites'); await ev(`favTap('kasrkin')`);
   ok(!(await p.locator('#setup [data-f=crit]').count()), 'Crit Op in the setup');
-  await p.click('#appmenu summary'); ok(!(await p.isVisible('#mn-game')), 'New game in the menu without a game'); await p.click('#appmenu summary');
+  await p.click('#appmenu summary'); ok(await p.isVisible('#mn-game'), 'no Reset in the menu without a game'); await p.click('#appmenu summary');
+  await ev(`S.cfg.p[0].name = 'Anna'; render()`); await yes(); await p.click('#info-b [data-a=resetall-go]'); ok(await ev(`S.cfg.p[0].name === defS().cfg.p[0].name`), 'Reset without a game');
 
   /* ---- tutorial and example game are in the menu, the setup has no box for beginners and no switches for rules ---- */
   await ev(`S.g = null; S.view = 'setup'; S.stab = 'gen'; S.tut = { on: false, i: 0 }; render()`);
