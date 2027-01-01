@@ -3,15 +3,15 @@
 function renderOps() {
   const G = g();
   const el = $('p-ops');
-  if (ofIs()) {
-    el.innerHTML = ofSw() + ofHtml();
+  if (freeIs()) {
+    el.innerHTML = freeSw() + ofHtml();
     return;
   }
   if (!G) {
-    el.innerHTML = ofSw() + '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
+    el.innerHTML = freeSw() + '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `${ofSw()}<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `${freeSw()}<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */
@@ -133,9 +133,13 @@ const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 1 ? n + ' ready' : n 
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
+  if (freeIs()) {
+    el.innerHTML = freePloyHtml();
+    return;
+  }
   if (!G) {
     el.innerHTML =
-      freePloyHtml() +
+      freeSw() +
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
@@ -148,10 +152,6 @@ function renderPloy() {
           return l.length || e ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${L('S', 'Strategy Ploys')}${L('F', 'Firefight Ploys')}${e}</div>` : '';
         })
         .join('');
-    return;
-  }
-  if (freeIs()) {
-    el.innerHTML = freePloyHtml();
     return;
   }
   let h = freeSw();

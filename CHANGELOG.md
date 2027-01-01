@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v78 (2027-01-01)
+- Artifact version: `1798762382-9f51`
+- Artifact SHA-256: `3796adfd52f3b1c9…`
+- Free mode: one switch and one selection for the tabs Dice, Operatives and Ploys & Equipment. Team, equipment and Chapter Tactics chosen in one tab are chosen in all; the Operatives tab has a kill team for the attacker and one for the target, and the Dice tab lists the selected operatives with their weapons first. The team can be selected in the Ploys & Equipment tab. Line “Roll freely, even without a game in progress” removed from the Dice tab
+
 ## v77 (2026-12-31)
 - Artifact version: `1798757111-a1fc`
 - Artifact SHA-256: `ccd6b7778756eaf4…`
