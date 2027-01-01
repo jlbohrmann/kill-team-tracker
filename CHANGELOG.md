@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v83 (2027-01-01)
+- Artifact version: `1798822966-6534`
+- Artifact SHA-256: `a4789b6930f9f261…`
+- The app opens again exactly where it was left, on iPhone, iPad and PC: same step or tool, place on the page, open boxes, map view and example game. Secret selections stay covered.
+
 ## v82 (2027-01-01)
 - Artifact version: `1798769616-8554`
 - Artifact SHA-256: `b25a0e81de628428…`
