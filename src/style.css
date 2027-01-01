@@ -376,7 +376,7 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 #appmenu .mn{position:absolute;right:12px;top:calc(100% + 2px);z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
 #appmenu .mn #mn-new{display:grid;gap:6px;margin:0;padding:10px}#appmenu .mn #mn-new p{color:var(--ink)}
-#score>.scn{grid-column:1/-1;margin:0}
+#score>.scn{grid-column:1/-1;margin:0}.ops-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.ops-row button{flex:1 1 30%;min-width:0;padding:6px 8px;line-height:1.25;overflow-wrap:anywhere}.ops-row i{display:block;font-style:normal;font-size:13px;color:var(--mut)}
 /* team list: label and star; weapon buttons in groups */
 .cls{display:inline-block;border:1px solid var(--ok);border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ok);background:rgba(156,194,91,.14);white-space:nowrap;vertical-align:middle}.cls.leg{border-color:var(--grey);color:var(--soft);background:rgba(201,198,184,.08)}
 .cln{display:block;margin:2px 0;line-height:1.4}

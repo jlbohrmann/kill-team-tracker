@@ -71,6 +71,8 @@ const cfg = (mode, x) => ({
         await p.k('[data-a=rollwin][data-s="1"]'); ok((await p.g()).init === 1 && !(await p.has('[data-a=setinit]')), mode + ': NPOs that win always take it');
       }
       p = await at(cfg('nvs', { nv: 'no1', nem: [nemo('IMPERIUM'), nemo('CHAOS')] }), 'init', 2);
+      const row = p.locator('#score .ops-row button'); ok((await row.count()) === 1 && (await row.innerText()).includes('Mission'), 'Nemesis against Nemesis: the mission below the score cards');
+      await row.click(); ok((await p.locator('#info-b').innerText()).length > 80, 'the mission opens'); await p.locator('#info .ix').click();
       await p.k('[data-a=rollwin][data-s="1"]'); ok((await p.g()).init == null, 'Nemesis against Nemesis: the winner decides'); await p.k('[data-a=setinit][data-s="0"]'); ok((await p.g()).init === 0, 'winner gives the initiative away');
     },
     end: async () => {
