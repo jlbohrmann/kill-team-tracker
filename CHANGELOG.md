@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v81 (2027-01-01)
+- Artifact version: `1798767099-bd6c`
+- Artifact SHA-256: `9b83de7f444d7c1d…`
+- “Reset everything” only in the Menu (removed from the setup and the results page); it keeps the match log and the favourite teams
+
 ## v80 (2027-01-01)
 - Artifact version: `1798766401-0a29`
 - Artifact SHA-256: `56d7c3cc19299fc9…`

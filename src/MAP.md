@@ -83,7 +83,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 153 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 148 | Nemesis setup screen |
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 849 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 847 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
@@ -93,7 +93,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 223 | Setup screen and master render |
-| core/events.js | 716 | Click and input handling |
+| core/events.js | 713 | Click and input handling |
 | dice/roller.js | 1516 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |

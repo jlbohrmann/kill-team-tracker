@@ -25,7 +25,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
    Phone (up to 980 px): fixed bar at the bottom, either the game or one tool is on the screen: `src/ui/tab-bar.js` (`showTool(on)`, body class `tool`). Tests that look at both parts at once: `tools/both.cjs`.
    Operatives in the Firefight phase: one foldable line each (`ffLine` in `src/ui/datacards.js`), the active one as a card. Solid red is only the one main button (`src/ui/main-button.js` turns the others into class `alt`).
-   “Reset everything” stands in the Menu at all times and in the setup, asks once and keeps only the favourite teams (`reset` in `src/rules/equipment-info.js`, `resetAll`; Herbert, 1 Jan 2027).
+   “Reset everything” stands in the Menu at all times (nowhere else), asks once and keeps only the favourite teams and the match log (`reset` in `src/rules/equipment-info.js`, `resetAll`; Herbert, 1 Jan 2027).
    Match log (`src/ui/match-log.js`: finished games and games saved with “Save backup”), simple score (`src/ui/simple-score.js`), screen stays on (`src/ui/awake.js`): all in the Menu, tested in `test-app.cjs`.
    Guided Shoot asks about cover before the dice (`cvHtml` in `src/dice/roller.js`, answered by the map where both stand on it). After a move the app asks about Mines and similar markers (`trapHtml` in
    `src/rules/harm.js`; a new marker of this kind: `trap: 1` in the team's `ABTN` entry or the hook `trap`). Labels on the example maps: `labPut`, `labQ` in `src/example/02-map.js`.
