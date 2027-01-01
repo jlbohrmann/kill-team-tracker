@@ -10058,19 +10058,12 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
-  /* Reset in the Menu, always there, and in the setup (Herbert, 1 Jan 2027): asks twice and keeps only the favourite teams */
+  /* Reset in the Menu, always there, and in the setup: one short warning, only the favourite teams stay (Herbert, 1 Jan 2027) */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
-      s: g() ? 'The current game ends' : 'Start from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl">${g() ? '<li>the current game with its history and scoring</li>' : ''}<li>all settings: game mode, mission pack, map, names, kill teams, Tac Ops, operatives and equipment</li><li>the selections of the free mode and of the dice</li><li>the rosters, ploys and weapons remembered for each team</li><li>the match log, the simple score and the tutorial progress</li></ul><p><b>Your favourite teams stay.</b></p>${$('x-name') ? '<p>To keep a game or the match log, save a backup in the Menu first.</p>' : ''}<div class="row" style="margin-top:12px"><button class="pri warn" data-a="info" data-k="reset2">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
-    };
-  /* the second warning. Cancel stands first here, so that two quick taps on the same place delete nothing */
-  if (ty === 'reset2')
-    return {
-      t: 'Are you sure?',
-      s: 'Second warning',
-      h: `<p>${g() ? 'The game in progress ends and everything' : 'Everything'} except your favourite teams is deleted. This can't be undone.</p><div class="row" style="margin-top:12px"><button data-a="info-x">Cancel</button><button class="pri warn" data-a="resetall-go">Reset now</button></div>`,
+      s: '',
+      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters and the match log. Your favourite teams stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the setup straight into the new game */
   if (ty === 'newstart')

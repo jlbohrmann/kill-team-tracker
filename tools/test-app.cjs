@@ -117,12 +117,9 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
 
   /* ---- a new game during a game: from the menu and from the setup, each after a warning ---- */
   await p.click('#appmenu summary'); await shot('menu-newgame'); await p.click('#mn-game'); await shot('newgame-warning');
-  ok(/current game with its history/.test(await p.textContent('#info-b')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'no warning before a new game');
+  ok(/current game and all settings are deleted/.test(await p.textContent('#info-b')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'no warning before a new game');
   await p.click('#info-b [data-a=info-x]'); ok(await ev('!!g()'), 'Cancel ends the game');
-  /* Reset asks twice; on the second warning Cancel stands first */
-  const yes = async () => { await p.click('#appmenu summary'); await p.click('#mn-game'); await p.click('#info-b [data-k=reset2]'); };
-  await yes(); await shot('reset-second-warning'); ok(await ev('!!g()') && /Are you sure/.test(await p.textContent('#info')), 'no second warning'); ok((await p.locator('#info-b button').first().textContent()) === 'Cancel', 'Cancel does not stand first');
-  await p.click('#info-b [data-a=info-x]'); ok(await ev('!!g()'), 'Cancel of the second warning ends the game');
+  const yes = async () => { await p.click('#appmenu summary'); await p.click('#mn-game'); };
   /* the section of a player was open last: the setup still shows its general part with the way to a new game */
   await ev(`S.view = 'game'; S.stab = 'p1'; render()`); await p.click('#b-setup');
   ok(await p.isVisible('#b-start'), 'no way to a new game in the setup'); await p.click('#b-start');

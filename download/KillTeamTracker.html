@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v79 · 1798765761-ee00 · 2027-01-01">
+<meta name="kt-app-version" content="v79 · 1798766143-aa07 · 2027-01-01">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -490,7 +490,7 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
     <p class="vv">Version v79</p>
-    <p>Claude 1798765761-ee00 · Build 2027-01-01</p>
+    <p>Claude 1798766143-aa07 · Build 2027-01-01</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -10126,19 +10126,12 @@ function infoContent(k) {
       s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
-  /* Reset in the Menu, always there, and in the setup (Herbert, 1 Jan 2027): asks twice and keeps only the favourite teams */
+  /* Reset in the Menu, always there, and in the setup: one short warning, only the favourite teams stay (Herbert, 1 Jan 2027) */
   if (ty === 'reset')
     return {
       t: 'Reset everything?',
-      s: g() ? 'The current game ends' : 'Start from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl">${g() ? '<li>the current game with its history and scoring</li>' : ''}<li>all settings: game mode, mission pack, map, names, kill teams, Tac Ops, operatives and equipment</li><li>the selections of the free mode and of the dice</li><li>the rosters, ploys and weapons remembered for each team</li><li>the match log, the simple score and the tutorial progress</li></ul><p><b>Your favourite teams stay.</b></p>${$('x-name') ? '<p>To keep a game or the match log, save a backup in the Menu first.</p>' : ''}<div class="row" style="margin-top:12px"><button class="pri warn" data-a="info" data-k="reset2">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
-    };
-  /* the second warning. Cancel stands first here, so that two quick taps on the same place delete nothing */
-  if (ty === 'reset2')
-    return {
-      t: 'Are you sure?',
-      s: 'Second warning',
-      h: `<p>${g() ? 'The game in progress ends and everything' : 'Everything'} except your favourite teams is deleted. This can't be undone.</p><div class="row" style="margin-top:12px"><button data-a="info-x">Cancel</button><button class="pri warn" data-a="resetall-go">Reset now</button></div>`,
+      s: '',
+      h: `<p>${g() ? 'The current game and all settings are' : 'All settings are'} deleted, also the remembered rosters and the match log. Your favourite teams stay.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the setup straight into the new game */
   if (ty === 'newstart')
