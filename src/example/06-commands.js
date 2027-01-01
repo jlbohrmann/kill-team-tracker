@@ -6,7 +6,7 @@ let CH = [];
 /* ---------- scenarios: each example mission has its own map, sides, operatives, markers and steps ----------
    scenario(id, d) starts a new one; the step files that follow it add their steps to it.
    d: n (name in the list), mode (tracker game mode), lay (map), side, ops [id, side, short name, x, y, z, extra],
-   mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
+   crit, tac (Crit Op and the Tac Ops of both sides, see tacs() and reveal()), mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
    ctl (control value of an operative), ctlx (what changes the total of a side at a marker: [[name, value]]), ctlOn (1 = the label of a marker shows the totals), teams, nm, ops2 (for the tappable words), legend (keys of the tokens to explain), sb (score card line for a side without VP/CP), cp (starting CP). */
 const SCN = {},
   SCNL = [];
@@ -71,6 +71,7 @@ function initState() {
     notes: {},
     kills: [0, 0],
     sb: ['', ''],
+    tac: null,
   };
 }
 const O = id => S.ops.find(o => o.id === id);
@@ -318,6 +319,13 @@ function ply(s, t, n) {
 }
 function cp(s, n) {
   S.cp[s] += n;
+}
+/* the Tac Ops (tac of the scenario) are chosen, still hidden / side s reveals its Tac Op: shown in the row below the score cards */
+function tacs() {
+  S.tac = [0, 0];
+}
+function reveal(s) {
+  S.tac[s] = 1;
 }
 function eqAdd(e) {
   S.eq.push(e);

@@ -15,6 +15,8 @@ scenario('ao24', {
   n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
   mode: 'pvp',
   pack: 'ao24',
+  crit: 'Loot',
+  tac: ['Contain', 'Champion'],
   lay: {
     p: [
       ['A', 20.0, 13.75, 0],
@@ -98,12 +100,15 @@ st({
 });
 st({
   h: 'Mission: Crit Op Loot',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
+  fn: () => {
+    tacs();
+    S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
+  },
   b: () =>
     P("Volkus map 1 of 2024: stronghold B with the Angels of Death's marker on the left, stronghold A with the Goremongers' marker on the right, the centre marker at the north-east corner of ruin C.") +
     R('Crit Op Loot:', 'Loot (1AP) on a marker the operative controls, from TP 2, not within control range of an enemy, each marker once per Turning Point: 1VP each time, at most 2VP per Turning Point.') +
     R('Kill Op:', 'the kill grade rises with incapacitated enemies; each new grade scores 1VP, and the higher grade at the end 1VP more. Against 8 Goremongers the Angels of Death need 2, 3, 5, 6 and 8 kills; against 6 Angels of Death the Goremongers need 1, 2, 4, 5 and 6.') +
-    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): the Skullclaimer is their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
+    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): a gambit names one operative as their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
   f: { all: 1, d: 38, yaw: 0, p: 1.15 },
 });
 st({
@@ -597,6 +602,7 @@ st({
   ph: 'TP 2 · End',
   h: 'Score after TP 2',
   fn: () => {
+    reveal(0);
     unloot();
     vp(0, 2);
   },
@@ -605,7 +611,7 @@ st({
       'Loot: 1VP each (already counted).',
       'Kill Op: 1VP each for kill grade 1 (already counted).',
       '<b>Contain</b> (Angels of Death Tac Op, revealed with its first VP): no Goremonger within 6" of their drop zone (1VP) and none in their territory (1VP): <b>2VP</b>.',
-      'Champion: the Skullclaimer has not incapacitated anybody yet.',
+      'The Goremongers have not revealed their Tac Op yet.',
     ]) + P('Angels of Death 4VP, Goremongers 2VP.'),
   f: { all: 1, d: 38 },
 });
@@ -615,6 +621,7 @@ st({
   ph: PH(3, SP),
   h: 'Hunt for Blood',
   fn: () => {
+    reveal(1);
     readyAll();
     S.ini = 1;
     cp(1, 1);
@@ -631,6 +638,7 @@ st({
   },
   b: () =>
     P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
+    R('Champion:', 'the Goremongers reveal their Tac Op with its gambit and name the Skullclaimer as their champion.') +
     R('Hunt for Blood (1CP):', 'one Goremonger with a Conceal order changes to Engage and makes a free Charge of no more than 3". The Skullclaimer charges the Grenadier: 1.7" (2"). He is not activated by this.') +
     R('Gory Tenacity (1CP)', 'again for this Turning Point; 1CP left.') +
     P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant who made it free is gone): Balanced for ranged weapons within 6".'),
@@ -677,7 +685,7 @@ st({
     FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
     UL([
       '<b>Claim Skull</b>: he incapacitated an enemy with the great chainaxe: +1CP. Gore Tank empty → half (kill within control range).',
-      `<b>Champion</b> (Goremonger Tac Op, revealed now): 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
+      `<b>Champion</b> (Goremonger Tac Op): his first kill as the champion, 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
     ]),
   f: () => fo([13.4, 19.2], 20, { yaw: 2.8, p: 0.95 }),
 });

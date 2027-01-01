@@ -370,6 +370,11 @@ function plCard(s) {
     .map(p => `<button type="button" class="fxc kx-pc${p.nw ? ' nw' : ''}" style="--s:${KT_UI.col(p.t)}" data-pk="rl:${esc(p.k)}">${KT_UI.srcB(p.t)}<span>${esc(p.n)}</span></button>`)
     .join('')}</div></div>`;
 }
+/* row below the score cards, as in the tracker: crit and tac of the scenario, in the other modes the mission */
+function exOps(S) {
+  const c = exCtx();
+  return KT_UI.opsRow({ pack: c.pack, crit: SC.crit, nm: c.nm, ms: c.ms, tac: (S.tac || []).map((v, s) => [SIDE[s].n, SIDE[s].c, SC.tac[s], v]) });
+}
 /* names of ploys, faction rules, abilities and equipment in the text look like the badges of the tracker: the first time in each step, later as usual tappable words */
 function exBadges(root) {
   const seen = new Set(),
@@ -399,7 +404,7 @@ const GLY = { '●●': 'g2', '●○': 'g1', '○○': 'g0', '✠': 'orator', '
 const symHtml = h => h.replace(/ \([▲✷]\)/g, '').replace(/●●|●○|○○|[✠♨≈✚☣♦]/g, c => `<span class="kx-lt" style="color:${KT_UI.tok(GLY[c]).D.col}">${KT_UI.tokInfo(GLY[c]).svg}</span>`);
 function renderSide() {
   const S = ST[cur];
-  $x('kx-sb').innerHTML = SIDE.map((_, s) => plCard(s)).join('');
+  $x('kx-sb').innerHTML = SIDE.map((_, s) => plCard(s)).join('') + exOps(S);
   $x('kx-ops').innerHTML = SIDE
     .map((_, s) => {
       const l = S.ops.filter(o => o.s === s && !(o.res && o.off));

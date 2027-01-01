@@ -32,7 +32,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/match-log.js | 93 | Match log (Menu): finished games, and games that were saved with "Save backup" before their end. It is kept on the device and in every backup, also with "New game" |
 | ui/simple-score.js | 89 | Simple score (Menu): names, kill teams, CP and VP on one screen, without guided steps. The guided game stays as it is behind it. |
 | ui/awake.js | 45 | The screen stays on while a game (or the simple score) is running and somebody has tapped within the last 20 minutes; switched off in the Menu. |
-| ui/score.js | 104 | Header and score cards |
+| ui/score.js | 120 | Header and score cards |
 | ui/steps.js | 276 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 216 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 99 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
@@ -54,7 +54,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 81 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 244 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
-| rules/equipment-info.js | 259 | Long equipment explanations |
+| rules/equipment-info.js | 260 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 60 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
@@ -105,7 +105,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 202 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| ui/example-look.js | 124 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
+| ui/example-look.js | 125 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
@@ -165,19 +165,19 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/01-reference.js | 87 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 437 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 502 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 492 | Example game window: CSS, buttons, score cards |
+| example/04-ui.js | 497 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 93 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 436 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 301 | Steps: setup |
+| example/06-commands.js | 444 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/10-setup.js | 304 | Steps: setup |
 | example/11-tp1.js | 314 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
-| example/13-tp3.js | 418 | Steps: Turning Point 3 |
-| example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
+| example/13-tp3.js | 419 | Steps: Turning Point 3 |
+| example/14-tp4.js | 269 | Steps: Turning Point 4 and result |
 | example/30-coop.js | 650 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
 | example/40-nemesis.js | 875 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 779 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 542 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
-| example/70-prelim.js | 1213 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
+| example/50-ao24.js | 787 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 549 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/70-prelim.js | 1214 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
 | example/80-fracture.js | 1100 | Nemesis Ops, mission 04 Fracture Defences on Volkus: Sanctifiers + Penitent Engine against Plague Marines + Foetid Bloat-Drone. |
 | example/90-generatorium.js | 1138 | Adversary Ops, mission 02 Decaying Generatorium (Ambull mission pack) on Volkus: Sanctifiers against Plague Marines, the Ambull and its Borewyrms attack both. |
 | example/20-compile.js | 109 | Builds the states from the steps; pop-ups |

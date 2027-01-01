@@ -4967,9 +4967,12 @@ function renderScore() {
 }
 /* row below the score cards, in every step: the Crit Op and the Tac Ops, in the other modes the mission. Each button opens the text.
    A Tac Op that is not revealed yet asks first (myTacInfo); looking it up changes nothing in the game */
+const opsBtn = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+  opsTacLab = (c, n) => `Tac Op <b style="color:${c}">${esc(n)}</b>`,
+  opsBox = L => (L.length ? `<div class="ops-row">${L.join('')}</div>` : '');
 function opsRow() {
   const G = g(),
-    b = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+    b = opsBtn,
     L = [];
   if (nem()) {
     if (G.nm && NMIS[G.nm]) L.push(b('nm|' + G.nm, 'Mission', NMIS[G.nm].n));
@@ -4981,10 +4984,23 @@ function opsRow() {
       [0, 1].forEach(s => {
         if (!tacName(s)) return;
         const open = G.tacRev[s] || G.over;
-        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, `Tac Op <b style="color:${col(s)}">${esc(pname(s))}</b>`, open ? tacName(s) : 'hidden'));
+        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, opsTacLab(col(s), pname(s)), open ? tacName(s) : 'hidden'));
       });
   }
-  return L.length ? `<div class="ops-row">${L.join('')}</div>` : '';
+  return opsBox(L);
+}
+/* the same row in the example missions. x: pack, crit, tac = [[name, colour, Tac Op, 1 = revealed]], or ms / nm = key of the mission */
+function exOpsRow(x) {
+  if (x.nm) return opsBox([opsBtn('nm|' + x.nm, 'Mission', NMIS[x.nm].n)]);
+  if (x.ms) return opsBox([opsBtn('ms|' + x.ms, 'Mission', MISSIONS[x.ms][0])]);
+  return opsBox(
+    [opsBtn(`o|${x.pack}|${x.crit}`, 'Crit Op', x.crit)].concat((x.tac || []).map(([n, c, t, open]) => opsBtn(`${open ? 'o' : 'extac'}|${x.pack}|${t}`, opsTacLab(c, n), open ? t : 'hidden'))),
+  );
+}
+/* a Tac Op of an example mission that is not revealed yet: no secret for the reader, so it opens at once and says what the app does in a game */
+function exTacInfo(r) {
+  const c = opInfo(r[1], r.slice(2).join('|'));
+  return c && Object.assign(c, { h: `<p class="hint">Still secret in this step. In your own game the app first asks that only its player looks at the screen.</p>${c.h}` });
 }
 /* r = ['mytac', player, 1 = show an op with a name of its own] */
 function myTacInfo(r) {
@@ -10039,6 +10055,7 @@ function infoContent(k) {
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'mytac') return myTacInfo(r);
+  if (ty === 'extac') return exTacInfo(r);
   if (ty === 'tok') return tokInfo(r);
   if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
@@ -27963,6 +27980,7 @@ window.KT_UI = (() => {
     facs,
     tactic: n => esc(CTX[n]),
     ordSym,
+    opsRow: exOpsRow,
     TSYM,
     tok,
     kind,
@@ -51771,6 +51789,11 @@ function plCard(s) {
     .map(p => `<button type="button" class="fxc kx-pc${p.nw ? ' nw' : ''}" style="--s:${KT_UI.col(p.t)}" data-pk="rl:${esc(p.k)}">${KT_UI.srcB(p.t)}<span>${esc(p.n)}</span></button>`)
     .join('')}</div></div>`;
 }
+/* row below the score cards, as in the tracker: crit and tac of the scenario, in the other modes the mission */
+function exOps(S) {
+  const c = exCtx();
+  return KT_UI.opsRow({ pack: c.pack, crit: SC.crit, nm: c.nm, ms: c.ms, tac: (S.tac || []).map((v, s) => [SIDE[s].n, SIDE[s].c, SC.tac[s], v]) });
+}
 /* names of ploys, faction rules, abilities and equipment in the text look like the badges of the tracker: the first time in each step, later as usual tappable words */
 function exBadges(root) {
   const seen = new Set(),
@@ -51800,7 +51823,7 @@ const GLY = { '●●': 'g2', '●○': 'g1', '○○': 'g0', '✠': 'orator', '
 const symHtml = h => h.replace(/ \([▲✷]\)/g, '').replace(/●●|●○|○○|[✠♨≈✚☣♦]/g, c => `<span class="kx-lt" style="color:${KT_UI.tok(GLY[c]).D.col}">${KT_UI.tokInfo(GLY[c]).svg}</span>`);
 function renderSide() {
   const S = ST[cur];
-  $x('kx-sb').innerHTML = SIDE.map((_, s) => plCard(s)).join('');
+  $x('kx-sb').innerHTML = SIDE.map((_, s) => plCard(s)).join('') + exOps(S);
   $x('kx-ops').innerHTML = SIDE
     .map((_, s) => {
       const l = S.ops.filter(o => o.s === s && !(o.res && o.off));
@@ -51992,7 +52015,7 @@ let CH = [];
 /* ---------- scenarios: each example mission has its own map, sides, operatives, markers and steps ----------
    scenario(id, d) starts a new one; the step files that follow it add their steps to it.
    d: n (name in the list), mode (tracker game mode), lay (map), side, ops [id, side, short name, x, y, z, extra],
-   mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
+   crit, tac (Crit Op and the Tac Ops of both sides, see tacs() and reveal()), mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
    ctl (control value of an operative), ctlx (what changes the total of a side at a marker: [[name, value]]), ctlOn (1 = the label of a marker shows the totals), teams, nm, ops2 (for the tappable words), legend (keys of the tokens to explain), sb (score card line for a side without VP/CP), cp (starting CP). */
 const SCN = {},
   SCNL = [];
@@ -52057,6 +52080,7 @@ function initState() {
     notes: {},
     kills: [0, 0],
     sb: ['', ''],
+    tac: null,
   };
 }
 const O = id => S.ops.find(o => o.id === id);
@@ -52305,6 +52329,13 @@ function ply(s, t, n) {
 function cp(s, n) {
   S.cp[s] += n;
 }
+/* the Tac Ops (tac of the scenario) are chosen, still hidden / side s reveals its Tac Op: shown in the row below the score cards */
+function tacs() {
+  S.tac = [0, 0];
+}
+function reveal(s) {
+  S.tac[s] = 1;
+}
 function eqAdd(e) {
   S.eq.push(e);
 }
@@ -52427,6 +52458,8 @@ const AOD = 0,
 scenario('pvp', {
   n: 'Approved Ops 2025: Angels of Death vs Plague Marines (Secure)',
   mode: 'pvp',
+  crit: 'Secure',
+  tac: ['Plant Banner', 'Sweep & Clear'],
   lay: LAY,
   side: SIDE,
   ops: [
@@ -52568,6 +52601,7 @@ st({
 });
 st({
   h: 'Secret choices',
+  fn: tacs,
   b: () =>
     P('The equipment is selected in secret too and revealed together. Each player starts with <b>2CP</b>, then picks a Tac Op, which stays secret.') +
     P(
@@ -53584,6 +53618,7 @@ st({
   who: AOD,
   h: 'Grenadier plants the banner',
   fn: () => {
+    reveal(0);
     eqAdd({ id: 'banner', t: 'banner', x: 18.0, y: 14.5 });
     S.ov.push({
       k: 'zone',
@@ -53939,6 +53974,7 @@ st({
   who: PM,
   h: 'Champion clears the centre',
   fn: () => {
+    reveal(1);
     mkf('k', 'cl', 1);
     ex('cha');
     note(
@@ -55687,6 +55723,8 @@ scenario('ao24', {
   n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
   mode: 'pvp',
   pack: 'ao24',
+  crit: 'Loot',
+  tac: ['Contain', 'Champion'],
   lay: {
     p: [
       ['A', 20.0, 13.75, 0],
@@ -55770,12 +55808,15 @@ st({
 });
 st({
   h: 'Mission: Crit Op Loot',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
+  fn: () => {
+    tacs();
+    S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
+  },
   b: () =>
     P("Volkus map 1 of 2024: stronghold B with the Angels of Death's marker on the left, stronghold A with the Goremongers' marker on the right, the centre marker at the north-east corner of ruin C.") +
     R('Crit Op Loot:', 'Loot (1AP) on a marker the operative controls, from TP 2, not within control range of an enemy, each marker once per Turning Point: 1VP each time, at most 2VP per Turning Point.') +
     R('Kill Op:', 'the kill grade rises with incapacitated enemies; each new grade scores 1VP, and the higher grade at the end 1VP more. Against 8 Goremongers the Angels of Death need 2, 3, 5, 6 and 8 kills; against 6 Angels of Death the Goremongers need 1, 2, 4, 5 and 6.') +
-    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): the Skullclaimer is their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
+    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): a gambit names one operative as their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
   f: { all: 1, d: 38, yaw: 0, p: 1.15 },
 });
 st({
@@ -56269,6 +56310,7 @@ st({
   ph: 'TP 2 · End',
   h: 'Score after TP 2',
   fn: () => {
+    reveal(0);
     unloot();
     vp(0, 2);
   },
@@ -56277,7 +56319,7 @@ st({
       'Loot: 1VP each (already counted).',
       'Kill Op: 1VP each for kill grade 1 (already counted).',
       '<b>Contain</b> (Angels of Death Tac Op, revealed with its first VP): no Goremonger within 6" of their drop zone (1VP) and none in their territory (1VP): <b>2VP</b>.',
-      'Champion: the Skullclaimer has not incapacitated anybody yet.',
+      'The Goremongers have not revealed their Tac Op yet.',
     ]) + P('Angels of Death 4VP, Goremongers 2VP.'),
   f: { all: 1, d: 38 },
 });
@@ -56287,6 +56329,7 @@ st({
   ph: PH(3, SP),
   h: 'Hunt for Blood',
   fn: () => {
+    reveal(1);
     readyAll();
     S.ini = 1;
     cp(1, 1);
@@ -56303,6 +56346,7 @@ st({
   },
   b: () =>
     P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
+    R('Champion:', 'the Goremongers reveal their Tac Op with its gambit and name the Skullclaimer as their champion.') +
     R('Hunt for Blood (1CP):', 'one Goremonger with a Conceal order changes to Engage and makes a free Charge of no more than 3". The Skullclaimer charges the Grenadier: 1.7" (2"). He is not activated by this.') +
     R('Gory Tenacity (1CP)', 'again for this Turning Point; 1CP left.') +
     P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant who made it free is gone): Balanced for ranged weapons within 6".'),
@@ -56349,7 +56393,7 @@ st({
     FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
     UL([
       '<b>Claim Skull</b>: he incapacitated an enemy with the great chainaxe: +1CP. Gore Tank empty → half (kill within control range).',
-      `<b>Champion</b> (Goremonger Tac Op, revealed now): 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
+      `<b>Champion</b> (Goremonger Tac Op): his first kill as the champion, 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
     ]),
   f: () => fo([13.4, 19.2], 20, { yaw: 2.8, p: 0.95 }),
 });
@@ -56467,6 +56511,8 @@ scenario('ao26', {
   n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Sacred Ground)',
   mode: 'pvp',
   pack: 'ao26',
+  crit: 'Sacred Ground',
+  tac: ['Targeted for Elimination', 'Seekers'],
   teams: ['sanctifiers', 'plague-marines'],
   lay: {
     p: [
@@ -56545,7 +56591,10 @@ st({
 });
 st({
   h: 'Mission: Crit Op Sacred Ground',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
+  fn: () => {
+    tacs();
+    S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
+  },
   b: () =>
     P('Three markers: <b>South</b> by the small ruin E (Sanctifier territory), <b>North</b> by the heavy rubble G (Plague Marine territory) and <b>East</b> on the centreline, inside stronghold B. Its only door faces west.') +
     R('Sacred Ground:', 'at the end of each Turning Point after the first, every marker your operatives control that nobody has consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, from TP 2, not within control range of an enemy, not if an enemy contests the marker) removes the enemy\'s consecration from a marker you control: 1VP.') +
@@ -56703,6 +56752,8 @@ st({
   ph: PH(2, SP),
   h: 'A tie, and a card for the Sanctifiers',
   fn: () => {
+    reveal(0);
+    reveal(1);
     readyAll();
     S.ini = 1;
     cp(1, 1);
@@ -56998,6 +57049,7 @@ scenario('prelim', {
   n: 'Preliminary Ops: Sanctifiers vs Goremongers (Transmission)',
   mode: 'pvp',
   pack: 'prelim',
+  crit: 'Transmission',
   teams: ['sanctifiers', 'goremonger'],
   ops2: ['Transmission'],
   lay: {
