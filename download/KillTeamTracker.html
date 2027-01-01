@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v77 · 1798757111-a1fc · 2026-12-31">
+<meta name="kt-app-version" content="v78 · 1798762382-9f51 · 2027-01-01">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -451,6 +451,7 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 .mcs{margin:2px 0 6px;flex-wrap:wrap}.mcd{border-color:var(--ok)}.mcb .ckl{margin:6px 0}
 /* fold-out lists with an i on every row (ui/pick-list) */
 .pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
+.ofsd{display:flex;margin-bottom:10px}.ofsd button{flex:1;min-width:0;overflow-wrap:anywhere}.ofsd small{display:block;font-weight:400}
 .ofc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 /* match log and simple score (Menu) */
 .gl{padding:10px 12px;margin:8px 0;display:grid;gap:6px}.glh,.glp{display:flex;justify-content:space-between;align-items:center;gap:8px}.glp>span{min-width:0;overflow-wrap:break-word}.glv{font-family:var(--hd);font-size:20px}.glh .mini{flex:none}
@@ -488,8 +489,8 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v77</p>
-    <p>Claude 1798757111-a1fc · Build 2026-12-31</p>
+    <p class="vv">Version v78</p>
+    <p>Claude 1798762382-9f51 · Build 2027-01-01</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -10070,7 +10071,6 @@ function infoContent(k) {
   if (ty === 'vdr') return K.door(r[1]);
   if (ty === 'mlog') return mlInfo();
   if (ty === 'free') return freeInfo();
-  if (ty === 'ofree') return ofInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);
@@ -19792,19 +19792,33 @@ function vpTable() {
   };
   return `<table class="vp"><thead><tr><th>Op</th><th>TP1</th><th>TP2</th><th>TP3</th><th>TP4</th><th>Σ</th></tr></thead><tbody>${rows(0)}${rows(1)}</tbody></table>`;
 }
-/* ui/ops-free: Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup */
-/* S.ofree = { on, p: player like S.cfg.p[0], lib: the selections of this mode for each team }.
-   The boxes are those of the setup (teamSel, rosterHtml ...). Everything inside .ofrm is drawn and tapped within ofDo(): there S.cfg, S.g and LIB are those of the free mode. */
+/* ui/ops-free: Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice */
+/* S.free.of = { side: the one that is shown (0 attacker, 1 target), p: two players like S.cfg.p, lib: the selections of this mode for each team }.
+   The switch and the teams are those of the free mode of the dice (dice/free). The boxes are those of the setup (teamSel, rosterHtml ...).
+   Everything inside .ofrm is drawn and tapped within ofDo(): there S.cfg, S.g and LIB are those of the free mode. */
 let OFM = false,
   OFDRAW = false; // something has changed, the page must be drawn
-const ofS = () => S.ofree || (S.ofree = { on: 0, p: defP(0), lib: {} });
-const ofIs = () => !!(S.ofree && S.ofree.on);
+const ofS = () => freeS().of;
+/* Until v77 the Operatives tab had a free mode of its own (S.ofree, one kill team): it becomes the attacker, unless a team was chosen for the dice */
+function ofInit(F) {
+  const o = S.ofree;
+  delete S.ofree;
+  F.of = { side: 0, p: [defP(0), defP(1)], lib: (o && o.lib) || {} };
+  if (o && o.p && o.p.team && !F.team[0]) {
+    F.of.p[0] = Object.assign(defP(0), o.p);
+    F.team[0] = TD[o.p.team] ? o.p.team : '';
+    F.seen = 1;
+  } else ofTeam(0);
+  ofTeam(1);
+  if (o && o.on) F.on = 1;
+  [0, 1].forEach(i => (ofFromFx(i, 1), ofToFx(i)));
+}
 const ofEl = t => !OFM && !!(t.closest && t.closest('.ofrm'));
 function ofDo(f) {
   const F = ofS(),
     keep = [S.g, S.cfg, LIB];
   S.g = null;
-  S.cfg = Object.assign({}, keep[1], { mode: 'pvp', nem: undefined, p: [F.p, defP(1)] });
+  S.cfg = Object.assign({}, keep[1], { mode: 'pvp', nem: undefined, p: F.p });
   LIB = F.lib;
   OFM = true;
   try {
@@ -19814,25 +19828,102 @@ function ofDo(f) {
     OFM = false;
   }
 }
+/* ---------- the same selection in all tabs ---------- */
+const ofTd = t => (TD[t] ? t : '');
+/* the team chosen for the dice -> Operatives tab (with the operatives selected for this team before) */
+function ofTeam(i) {
+  const t = ofTd(freeS().team[i]);
+  if (ofTd(ofS().p[i].team) !== t) ofDo(() => setTeam(i, t));
+}
+/* equipment and Chapter Tactics have a place in both: [is it on, switch it] for a rule of freeCat, or null */
+const ofCts = i => (ofDo(() => ctVet(i)) ? ['ct1', 'ct2', 'ctv'] : ['ct1', 'ct2']);
+function ofEq(team, n) {
+  const e = EQUIP.find(x => glBare(x[1]) === n),
+    f = ((TD[team] || {}).eq || []).find(x => glBare(x[0]) === n);
+  return f ? 'f:' + f[0] : e ? e[0] : '';
+}
+function ofClear(i) {
+  Object.assign(ofS().p[i], { equip: {}, ct1: '', ct2: '', ctv: '' });
+}
+/* rules switched on -> kill team. add = only add */
+function ofFromFx(i, add) {
+  const F = freeS(),
+    p = ofS().p[i],
+    L = freeCat(F.team[i], null),
+    on = L.filter(e => F.fx[i][e.key]);
+  L.filter(e => e.g === 'E').forEach(e => {
+    const k = ofEq(F.team[i], e.n);
+    if (on.some(x => x.g === 'E' && x.n === e.n)) p.equip[k] = true;
+    else if (!add) delete p.equip[k];
+  });
+  if (!isCt(i)) return;
+  const ct = [...new Set(on.filter(e => e.g === 'R' && CTX[e.n]).map(e => e.n))],
+    P = ofCts(i);
+  if (!add) P.forEach(k => !ct.includes(p[k]) && (p[k] = ''));
+  ct.filter(n => !P.some(k => p[k] === n)).forEach(n => {
+    const k = P.find(k => !p[k]);
+    if (k) p[k] = n;
+  });
+}
+const isCt = i => ((TD[freeS().team[i]] || {}).fac || []).some(x => x[0] === 'Chapter Tactics');
+/* kill team -> rules switched on. was = Chapter Tactics selected before */
+function ofToFx(i, was) {
+  const F = freeS(),
+    p = ofS().p[i],
+    L = freeCat(F.team[i], null),
+    ct = isCt(i) ? ofCts(i).map(k => p[k]) : [],
+    set = (e, on) => {
+      const l = L.filter(x => x.g === e.g && x.n === e.n);
+      if (!on) l.forEach(x => delete F.fx[i][x.key]);
+      else if (!l.some(x => F.fx[i][x.key])) F.fx[i][l[0].key] = 1;
+    };
+  L.forEach(e => {
+    if (e.g === 'E') set(e, p.equip[ofEq(F.team[i], e.n)]);
+    else if (e.g === 'R' && CTX[e.n] && (ct.includes(e.n) || (was || []).includes(e.n))) set(e, ct.includes(e.n));
+  });
+}
+/* after a tap in the Operatives tab: the dice and the ploys follow */
+function ofShare(was) {
+  const F = freeS(),
+    d = F.d;
+  [0, 1].forEach(i => {
+    const p = ofS().p[i];
+    if (ofTd(p.team) !== ofTd(F.team[i])) {
+      Object.assign(F.team, { [i]: ofTd(p.team) });
+      F.op[i] = null;
+      F.fx[i] = {};
+      d.res = null;
+    }
+    freeKeep(() => ofToFx(i, was[i]));
+    /* the operative of the dice was one of the selection: its weapons may have changed, or it is no longer selected */
+    const c = F.op[i];
+    if (!c || !String(c.k).startsWith('r|')) return;
+    const W = i ? 'dw' : 'aw',
+      n = d[W].n,
+      x = freeRoster(i).find(x => x[0] === c.k);
+    if (x) Object.assign(c, x[2]);
+    else c.k = (freeCards(F.team[i]).find(y => y[1] === c.n) || [''])[0];
+    const l = freeWps(i, freeTy(i));
+    if (l.length && !l.some(w => w[0] === n)) {
+      freeWp(i);
+      d.res = null;
+    }
+  });
+}
 /* a tap or input in the boxes of the free mode: the usual handler, then draw with the real game again */
 function ofRun(e, f) {
   if (!ofEl(e.target)) return false;
   OFDRAW = false;
+  const was = ofS().p.map(p => [p.ct1, p.ct2, p.ctv]);
   ofDo(() => f(e));
+  ofShare(was);
   if (OFDRAW) render();
   else save();
   return true;
 }
-const ofSw = () =>
-  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of the operatives"><button data-a="of-on" data-v="0" class="${ofIs() ? '' : 'on'}" aria-pressed="${!ofIs()}">With the game</button><button data-a="of-on" data-v="1" class="${ofIs() ? 'on' : ''}" aria-pressed="${ofIs()}">Free mode</button></div>${ib('ofree', 'Explain the free mode')}</div>`;
-const ofInfo = () => ({
-  t: 'Free mode',
-  s: 'Operatives tab',
-  h: '<p>Put together any kill team at any time. The selection rules are the official ones, as in the setup.</p><ul class="rl"><li>The running game and its kill teams do not change.</li><li>Your selection for each team is kept here until you start a new game.</li></ul>',
-});
 /* datacards of what is selected: equal operatives with equal weapons once */
 function ofCards() {
-  const p = S.cfg.p[0],
+  const p = S.cfg.p[ofS().side],
     td = TD[p.team],
     L = [];
   p.roster.forEach(r => {
@@ -19847,25 +19938,31 @@ function ofCards() {
   if (!L.length) return '';
   return `<details class="fold" data-k="ofc" ${OPEN.has('ofc') ? 'open' : ''}><summary>Datacards of the selection</summary>${L.map(x => `<div class="ofc"><h3>${x.n > 1 ? x.n + ' × ' : ''}${esc(x.t.n)}</h3>${dcBody(Object.assign({}, x.t, { lo: null }))}</div>`).join('')}</details>`;
 }
-const ofHtml = () =>
-  ofDo(() => {
-    const p = S.cfg.p[0];
-    return `<div class="pbox ofrm" style="--c:var(--mut)">${teamSel(0)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="0" value="${esc(p.custom)}"></label>` : ''}${p.team ? `${ctSel(0)}${rosterHtml(0)}${equipHtml(0)}${tdEquip(0)}${ofCards()}` : ''}</div>`;
-  });
+/* which of the two kill teams is shown */
+const ofSides = () =>
+  `<div class="seg ofsd" role="group" aria-label="Kill team">${[0, 1].map(i => `<button data-a="of-side" data-v="${i}" class="${ofS().side === i ? 'on' : ''}" aria-pressed="${ofS().side === i}">${freeWho(i)}<small>${esc(freeTName(i))}</small></button>`).join('')}</div>`;
+const ofHtml = () => {
+  const i = ofS().side,
+    npo = freeS().team[i] === FREETM;
+  return `${ofSides()}${npo ? '<p class="hint">Nemesis and NPOs are selected for this side: they have no selection rules. Choose a kill team to replace them.</p>' : ''}${ofDo(() => {
+    const p = S.cfg.p[i];
+    return `<div class="pbox ofrm" style="--c:${freeCol(i)}">${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${p.team ? `${ctSel(i)}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}${ofCards()}` : ''}</div>`;
+  })}`;
+};
 /* ui/side-panels: Operatives, scoring, ploys and rules tabs; objective marker states */
 /* ================= SIDE PANELS ================= */
 function renderOps() {
   const G = g();
   const el = $('p-ops');
-  if (ofIs()) {
-    el.innerHTML = ofSw() + ofHtml();
+  if (freeIs()) {
+    el.innerHTML = freeSw() + ofHtml();
     return;
   }
   if (!G) {
-    el.innerHTML = ofSw() + '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
+    el.innerHTML = freeSw() + '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `${ofSw()}<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `${freeSw()}<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */
@@ -19987,9 +20084,13 @@ const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 1 ? n + ' ready' : n 
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
+  if (freeIs()) {
+    el.innerHTML = freePloyHtml();
+    return;
+  }
   if (!G) {
     el.innerHTML =
-      freePloyHtml() +
+      freeSw() +
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
@@ -20002,10 +20103,6 @@ function renderPloy() {
           return l.length || e ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${L('S', 'Strategy Ploys')}${L('F', 'Firefight Ploys')}${e}</div>` : '';
         })
         .join('');
-    return;
-  }
-  if (freeIs()) {
-    el.innerHTML = freePloyHtml();
     return;
   }
   let h = freeSw();
@@ -21160,8 +21257,8 @@ document.addEventListener('click', function onDocClick(e) {
   }
   const op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
-    case 'of-on':
-      ofS().on = +t.dataset.v;
+    case 'of-side':
+      ofS().side = +t.dataset.v;
       break;
     case 'tosetup':
       tutS().on = false;
@@ -22599,7 +22696,7 @@ function renderDice() {
     c = d.cond,
     G = g();
   const shoot = d.mode === 'shoot';
-  let h = `${freeSw()}<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  let h = `${freeSw()}<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div>${G ? '<span class="hint">Operatives from the current game can be selected</span>' : ''}</div>`;
   h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
@@ -24287,16 +24384,18 @@ function xRules(w) {
     : '';
 }
 /* dice/free: Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game */
-/* S.free = { on, d: dice state like S.dice, team: [attacker, target], op: [datacard of each side or null], fx: [{ key of freeCat: 1 }, ..], tg: 'side|id' }.
+/* One selection for the tabs Dice, Operatives and Ploys & Equipment (Herbert, 1 Jan 2027): the teams, equipment and Chapter Tactics chosen in one of them are chosen in all.
+   S.free = { on, d: dice state like S.dice, team: [attacker, target], op: [datacard of each side or null], fx: [{ key of freeCat: 1 }, ..], tg: 'side|id', of: kill teams of the Operatives tab (ui/ops-free) }.
    It never changes the game, except with the buttons of the box "Change the game". Its dice are not part of Undo.
    op = { n name, sv, w, mw, wp weapons, ab, id: [side, id] of an operative in the game, k key in the list } */
 const FREETM = '_n';
 function freeS() {
   if (!S.free) S.free = { on: 0, d: null, team: ['', ''], op: [null, null], fx: [{}, {}], tg: '' };
   if (!S.free.d || !S.free.d.cond) S.free.d = Object.assign(defD(), { ds: 1 });
+  if (!S.free.of) ofInit(S.free);
   return S.free;
 }
-const freeIs = () => !!(S.free && S.free.on);
+const freeIs = () => !!((S.free || S.ofree) && freeS().on);
 /* runs f with the dice of the free mode and without the game, so that only what is selected applies */
 function freeDo(f) {
   if (FRM) return f();
@@ -24376,6 +24475,22 @@ function freeWp(side, n) {
   if (x) d[side ? 'dw' : 'aw'] = wpObj(x);
   else if (!n && freeS().op[side]) d[side ? 'dw' : 'aw'] = defW(side ? 4 : 3);
 }
+/* the operatives selected in the Operatives tab, with their weapons, equal ones once: [key, name, card] */
+function freeRoster(side) {
+  const F = freeS(),
+    p = F.of.p[side],
+    td = TD[p.team],
+    L = [];
+  if (!td || p.team !== F.team[side]) return L;
+  p.roster.forEach(r => {
+    const t = td.ops.find(x => x.k === r.tpl);
+    if (!t) return;
+    const wp = loTpl(t, r).wp,
+      q = JSON.stringify([t.k, wp]);
+    if (!L.some(x => x[3] === q)) L.push(['r|' + r.id, t.n + ((r.lo || []).filter(Boolean).length ? ` (${r.lo.filter(Boolean).join(', ')})` : ''), { n: t.n, sv: t.sv, w: t.w, mw: t.w, wp, ab: t.ab }, q]);
+  });
+  return L;
+}
 /* k = key of the list, '' = no operative */
 function freePick(side, k) {
   const F = freeS(),
@@ -24395,7 +24510,7 @@ function freePick(side, k) {
       }
     }
   } else if (k) {
-    c = Object.assign({ k }, (freeCards(F.team[side]).find(x => x[0] === k) || [])[2]);
+    c = Object.assign({ k }, (freeRoster(side).concat(freeCards(F.team[side])).find(x => x[0] === k) || [])[2]);
     d.cond[side ? 'injD' : 'injA'] = false;
   }
   F.op[side] = c;
@@ -24412,6 +24527,8 @@ function freeTeam(side, t) {
   F.op[side] = null;
   F.fx[side] = {};
   F.d.res = null;
+  ofTeam(side);
+  ofToFx(side);
 }
 /* starts with what the dice helper already knows: operatives, weapons, conditions, Strategy Ploys in use and rules that are always on */
 function freeTake() {
@@ -24424,6 +24541,7 @@ function freeTake() {
     const s = i ? d.ds : d.as,
       o = dOp(i),
       w = JSON.stringify(d[i ? 'dw' : 'aw']);
+    ofClear(i);
     freeTeam(i, o && !isTeamOp(o) ? FREETM : teamOf(s) || '');
     if (o) freePick(i, `g|${s}|${o.id}`);
     F.d[i ? 'dw' : 'aw'] = JSON.parse(w);
@@ -24436,18 +24554,25 @@ function freeTake() {
       if (o && o.gore) ['Enhanced Violence', 'Augmented Endurance'].forEach(n => on.has(n + '|') && on.add(n + '|' + (o.gore > 1 ? 'full tank' : 'half tank')));
     }
     freeCat(F.team[i], F.op[i]).forEach(e => on.has(e.n + '|' + e.x) && (F.fx[i][e.key] = 1));
+    ofFromFx(i);
   });
   F.d.cond = JSON.parse(c);
 }
 /* ---------- display ---------- */
 const freeSw = () =>
-  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of the dice"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
+  `<div class="row frsw"><div class="seg" role="group" aria-label="Mode of this tab"><button data-a="fm:on" data-v="0" class="${freeIs() ? '' : 'on'}" aria-pressed="${!freeIs()}">With the game</button><button data-a="fm:on" data-v="1" class="${freeIs() ? 'on' : ''}" aria-pressed="${freeIs()}">Free mode</button></div>${ib('free', 'Explain the free mode')}</div>`;
 const freeInfo = () => ({
   t: 'Free mode',
-  s: 'Dice tab, Ploys & Equipment tab',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  s: 'Dice, Operatives, Ploys & Equipment',
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>The three tabs share one selection: a team, equipment or Chapter Tactic chosen in one of them is chosen in all.</li><li>In the Operatives tab you put together a kill team with the official selection rules. The Dice tab lists its operatives first.</li><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
+/* name of a side */
+const freeWho = i => (!i ? 'Attacker' : freeS().d.mode === 'shoot' ? 'Target' : 'Defender');
+const freeTName = i => (freeS().team[i] === FREETM ? 'Nemesis and NPOs' : TEAM[freeS().team[i] || freeS().of.p[i].team] || (freeS().of.p[i].team ? 'Own team' : 'no team'));
+/* the kill team of a side, in the Dice tab and in the Ploys & Equipment tab */
+const freeTeamSel = i =>
+  pickSel('Team', `data-a2="team" data-frs="${i}"`, [['', 'No team']].concat(TEAMS.flatMap(([g, l]) => l.filter(x => TD[x[1]]).map((x, j) => [x[1], x[0], 'su|tm|' + x[1], clsOf(x[1]), 0, j ? '' : g])), [[FREETM, 'Nemesis and NPOs', '', '', 0, 'Without a kill team']]), freeS().team[i], { k: 'frt-' + i, none: 'No team' });
 const freeCol = i => (i ? 'var(--p1)' : 'var(--p0)');
 /* does the rule change the dice of this attack? */
 const freeFits = (e, i) => (e.v || []).some(v => v[0].includes(freeS().d.mode === 'shoot' ? 's' : 'f') && v[1].includes(i ? 'd' : 'a'));
@@ -24480,12 +24605,12 @@ function freeSide(i) {
     W = i ? 'dw' : 'aw',
     wps = !i || !shoot ? freeWps(i, freeTy(i)) : [],
     o = (k, n) => `<option value="${esc(k)}" ${(c ? c.k : '') === k ? 'selected' : ''}>${esc(n)}</option>`,
-    team = `<select data-a2="team" data-frs="${i}" aria-label="Team"><option value="">No team</option>${Object.keys(TD).concat(FREETM).map(t => `<option value="${t}" ${F.team[i] === t ? 'selected' : ''}>${esc(t === FREETM ? 'Nemesis and NPOs' : TEAM[t] || t)}</option>`).join('')}</select>`,
-    ops = `<select data-a2="op" data-frs="${i}" aria-label="Operative"><option value="">Own values</option>${G ? [0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="In the game: ${esc(pname(s))}">${G.ops[s].filter(x => !x.inc).map(x => o(`g|${s}|${x.id}`, `${x.name} (${x.w}/${x.mw} W)`)).join('')}</optgroup>`).join('') : ''}${F.team[i] ? `<optgroup label="All datacards">${freeCards(F.team[i]).map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}</select>`;
+    mine = freeRoster(i),
+    ops = `<select data-a2="op" data-frs="${i}" aria-label="Operative"><option value="">Own values</option>${mine.length ? `<optgroup label="Selected in the Operatives tab">${mine.map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}${G ? [0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="In the game: ${esc(pname(s))}">${G.ops[s].filter(x => !x.inc).map(x => o(`g|${s}|${x.id}`, `${x.name} (${x.w}/${x.mw} W)`)).join('')}</optgroup>`).join('') : ''}${F.team[i] ? `<optgroup label="All datacards">${freeCards(F.team[i]).map(x => o(x[0], x[1])).join('')}</optgroup>` : ''}</select>`;
   const inj = `<label class="ckl"><input type="checkbox" data-df="cond.${i ? 'injD' : 'injA'}" ${d.cond[i ? 'injD' : 'injA'] ? 'checked' : ''}> Injured</label>`,
     wnd = `<label class="ckl">Wounds <input type="number" min="1" max="60" data-df="${i ? 'dW' : 'aW'}" value="${d[i ? 'dW' : 'aW']}" style="width:70px"></label>`;
   const fold = `frw-${i}`;
-  return `<div class="pbox" style="--c:${freeCol(i)}"><h3>${!i ? 'Attacker' : shoot ? 'Target' : 'Defender'}</h3><div class="fg">${team}${ops}</div>${
+  return `<div class="pbox" style="--c:${freeCol(i)}"><h3>${freeWho(i)}</h3>${freeTeamSel(i)}<div class="fg">${ops}</div>${
     wps.length ? `<div class="wpick"><div class="acts">${wps.map(x => `<button data-a="fm:wp" data-s="${i}" data-n="${esc(x[0])}" class="${d[W].n === x[0] ? 'on' : ''}" aria-pressed="${d[W].n === x[0]}">${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div></div>` : ''
   }${!i || !shoot ? (wps.length ? `<details class="sm fold" data-k="${fold}" ${OPEN.has(fold) ? 'open' : ''}><summary>Change weapon values</summary>${freeDo(() => weapHtml(W, i))}</details>` : freeDo(() => weapHtml(W, i))) + freeDo(() => activeRules(W) + xRules(S.dice[W])) : ''}
   <div class="row" style="margin-top:6px">${i && shoot ? `<label class="ckl">Save <select data-df="sv" data-num="1" style="width:auto">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label><label class="ckl">Order <select data-df="cond.tord" style="width:auto"><option value="E" ${d.cond.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${d.cond.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : inj}${i || !shoot ? wnd : ''}${shoot ? '' : freeDo(() => assHtml(i ? 'D' : 'A'))}</div>
@@ -24550,7 +24675,7 @@ function freeDiceHtml() {
 const freePloyHtml = () =>
   freeSw() +
   (freeIs()
-    ? `<p class="hint">Every rule can be switched on here. The Dice tab uses the same selection. <button class="mini" data-tab="dice">Go to the dice</button></p>${[0, 1].map(i => `<div class="pbox" style="--c:${freeCol(i)}"><h3>${i ? 'Target or defender' : 'Attacker'}: ${esc(freeS().team[i] === FREETM ? 'Nemesis and NPOs' : TEAM[freeS().team[i]] || 'no team')}</h3>${freeRules(i)}</div>`).join('')}${freeHand()}${freeGame()}`
+    ? `<p class="hint">Every rule can be switched on here. The tabs Dice and Operatives use the same selection. <button class="mini" data-tab="dice">Go to the dice</button></p>${[0, 1].map(i => `<div class="pbox" style="--c:${freeCol(i)}"><h3>${freeWho(i)}</h3>${freeTeamSel(i)}${freeRules(i)}</div>`).join('')}${freeHand()}${freeGame()}`
     : '');
 /* ---------- taps ---------- */
 function onFreeClick(k, t) {
@@ -24571,6 +24696,7 @@ function onFreeClick(k, t) {
       return true;
     case 'swap':
       ['team', 'op', 'fx'].forEach(x => F[x].reverse());
+      F.of.p.reverse();
       [F.d.aW, F.d.dW] = [F.d.dW, F.d.aW];
       [F.d.cond.injA, F.d.cond.injD] = [F.d.cond.injD, F.d.cond.injA];
       [F.d.cond.assA, F.d.cond.assD] = [F.d.cond.assD, F.d.cond.assA];
@@ -24591,10 +24717,14 @@ function onFreeClick(k, t) {
         /* one variant of a rule at a time */
         Object.keys(F.fx[s]).forEach(q => q.startsWith(base) && delete F.fx[s][q]);
         if (!on) F.fx[s][key] = 1;
+        ofFromFx(s);
       });
       return true;
     case 'none':
-      freeKeep(() => (F.fx[s] = {}));
+      freeKeep(() => {
+        F.fx[s] = {};
+        ofFromFx(s);
+      });
       return true;
     case 'dmg': {
       const o = freeGOp([s, t.dataset.id]);
@@ -50258,7 +50388,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v77', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v78', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -50317,7 +50447,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v77'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v78'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })

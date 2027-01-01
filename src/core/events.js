@@ -66,8 +66,8 @@ document.addEventListener('click', function onDocClick(e) {
   }
   const op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
-    case 'of-on':
-      ofS().on = +t.dataset.v;
+    case 'of-side':
+      ofS().side = +t.dataset.v;
       break;
     case 'tosetup':
       tutS().on = false;

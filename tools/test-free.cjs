@@ -184,6 +184,31 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
   await p.ev(() => { [...document.querySelectorAll('#p-ploy [data-a="fm:fx"][data-s="1"]')].find(b => /Contagion/.test(b.dataset.k)).click(); });
   await p.click('.tabs [data-tab=dice]');
   ok(await p.ev(() => [...document.querySelectorAll('#p-dice [data-a="fm:fx"].on')].some(b => /Contagion/.test(b.dataset.k))), 'the Ploys tab and the Dice tab share the selection');
+  /* one selection for the three tabs: team, operatives, equipment, Chapter Tactics; both directions; the game stays as it is */
+  const g0 = await p.ev(() => JSON.stringify([S.g, S.cfg, LIB])), tab = t => p.click(`.tabs [data-tab=${t}]`), onIn = (t, s, n) => p.ev(([t, s, n]) => [...document.querySelectorAll(`#p-${t} [data-a="fm:fx"][data-s="${s}"].on`)].some(b => b.dataset.k.split('|')[2] === n), [t, s, n]);
+  const choose = async (t, s, k) => { const d = p.locator(`#p-${t} details[data-k=frt-${s}]`); await d.locator('> summary .tlx').click(); await d.locator(`[data-a=pk][data-v="${k}"]`).click(); };
+  await p.ev(() => { S.free = null; freeS().on = freeS().seen = 1; render(); });
+  await tab('ploy'); await choose('ploy', 0, 'kasrkin'); await tab('dice'); await choose('dice', 1, 'angel-of-death');
+  ok(await p.ev(() => freeTName(0) === TEAM.kasrkin && ofS().p.map(x => x.team).join() === 'kasrkin,angel-of-death'), 'the teams of the Ploys tab and the Dice tab are not those of the Operatives tab');
+  await tab('ops'); const O = '#p-ops .ofrm ';
+  ok(/Kasrkin/.test(await p.textContent(O + '.tl > summary')), 'Operatives tab: attacker'); await p.click('#p-ops [data-a=of-side][data-v="1"]');
+  ok(/Angels of Death/.test(await p.textContent(O + '.tl > summary')), 'Operatives tab: target');
+  await p.locator(O + '[data-a=radt]:not([data-d])').first().click(); await p.locator(O + '[data-k="f:Purity Seals"]').check(); await p.locator(O + '[data-f=eq][data-k=ammo]').check();
+  await p.locator(O + '[data-fr=ct1], ' + O + '[data-a=frp][data-v=Hardy]').first().evaluate(e => e.tagName); await p.ev(() => { const b = [...document.querySelectorAll('#p-ops .ofrm [data-a=frp][data-v=Hardy]')][0]; b.click(); });
+  for (const t of ['dice', 'ploy']) { await tab(t); for (const n of ['Purity Seals', 'Ammo Cache', 'Hardy']) ok(await onIn(t, 1, n), `${n} selected in the Operatives tab is not on in the tab ${t}`); ok(!(await onIn(t, 0, 'Ammo Cache')), 'equipment of the other side is on, ' + t); }
+  await tab('dice'); const own = await p.ev(() => freeRoster(1)[0]); ok(own && (await p.locator('#p-dice select[data-a2=op][data-frs="1"] optgroup').first().getAttribute('label')) === 'Selected in the Operatives tab', 'the selected operatives are not in the list');
+  await p.locator('#p-dice select[data-a2=op][data-frs="1"]').selectOption(own[0]); ok(await p.ev(n => S.free.op[1].n === n, own[2].n), 'operative of the selection');
+  const sw = (s, n) => p.ev(([s, n]) => [...document.querySelectorAll(`#p-dice [data-a="fm:fx"][data-s="${s}"]`)].find(b => b.dataset.k.split('|')[2] === n).click(), [s, n]);
+  await sw(1, 'Purity Seals'); await sw(1, 'Hardy'); await sw(1, 'Aggressive');
+  ok(await p.ev(() => { const q = ofS().p[1]; return !q.equip['f:Purity Seals'] && q.equip.ammo && ![q.ct1, q.ct2].includes('Hardy') && [q.ct1, q.ct2].includes('Aggressive'); }), 'switched in the Dice tab, not changed in the Operatives tab');
+  await p.click('#p-dice [data-a="fm:swap"]'); ok(await p.ev(() => S.free.team.join() === 'angel-of-death,kasrkin' && ofS().p.map(x => x.team).join() === S.free.team.join() && ofS().p[0].roster.length === 1), 'Swap sides');
+  await tab('ops'); await p.click('#p-ops [data-a=of-side][data-v="0"]'); await p.locator(O + '[data-a=radt][data-d]').first().click(); ok(await p.ev(() => S.free.op[0].k.startsWith('c|') && !freeRoster(0).length), 'an operative that is no longer selected');
+  await p.locator(O + '.tl[data-k="tl-0"] > summary .tlx').click(); await p.click(O + '[data-a=pickteam][data-k=legionary]'); ok(await p.ev(() => S.free.team[0] === 'legionary' && !S.free.op[0]), 'team of the Operatives tab in the Dice tab');
+  await tab('dice'); await choose('dice', 0, '_n'); await tab('ops'); ok(/Nemesis and NPOs/.test(await p.textContent('#p-ops')) && !(await p.ev(() => ofS().p[0].team)), 'NPOs in the Operatives tab');
+  ok(g0 === (await p.ev(() => JSON.stringify([S.g, S.cfg, LIB]))), 'the shared selection has changed the game or the setup');
+  /* a saved state of v77: both free modes had their own team */
+  ok(await p.ev(() => { S.free = null; S.ofree = { on: 1, p: Object.assign(defP(0), { team: 'kasrkin', equip: { ammo: true } }), lib: {} }; render(); return freeIs() && S.free.team[0] === 'kasrkin' && Object.keys(S.free.fx[0]).length === 1 && !S.ofree; }), 'selection of an older version');
+  await tab('dice');
   /* taking over an attack that is stuck in the activation */
   await p.ev(() => {
     S.free = null;

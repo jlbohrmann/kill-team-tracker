@@ -221,7 +221,7 @@ function screens(mode, variant) {
     [1, 4].forEach(tp => add(`pvp simple score ${tp}`, () => { base(); S.sim = { on: true, tp, ini: 0, id: 'x', p: J(two) }; render(); }));
     add('pvp match log', () => { S.sim = null; base(); render(); ev('l => { GLOG = l; }')([['Approved Ops 2025', 1], ['Joint Ops: Sabotage', 0], ['Nemesis 04: Strongpoint Assault', 1]].map(([md, ov], i) => ({ id: 'e' + i, at: 1798700000000, md, mp: 'Volkus 3', cr: 'Transmission', tp: 3, ov: !!ov, r: '', p: two.map((q, k) => ({ n: q.n, t: 'XV26 Stealth Battlesuits', v: 18 - k, tac: 'Secure Perimeter' })) }))); ev('showInfo')('mlog'); });
   }
-  if (mode === 'pvp') add(`${mode} operatives free mode`, () => { base(); S.g = null; S.ofree = null; const F = ev('ofS')(); F.on = 1; F.p = J(S.cfg.p[0]); S.tab = 'ops'; ev('OPEN').add('ofc'); render(); }, { side: 1 });
+  if (mode === 'pvp') add(`${mode} operatives free mode`, () => { base(); S.g = null; S.free = null; const F = ev('freeS')(); F.on = F.seen = 1; ev('freeTeam')(0, S.cfg.p[0].team); F.of.p[0] = J(S.cfg.p[0]); S.tab = 'ops'; ev('OPEN').add('ofc'); render(); }, { side: 1 });
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
   if (!variant) ['Classified', 'Legacy', 'fav'].forEach(f => add(`${mode} setup team list filter ${f}`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; ev('tfTap')(f); render(); ev('tfTap')(f); }));
   if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));
