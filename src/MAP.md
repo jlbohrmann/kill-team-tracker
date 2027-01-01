@@ -38,15 +38,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/scouting.js | 99 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 87 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 531 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
-| ui/ops.js | 609 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 199 | Which actions, orders and weapons are possible right now, with the reason if not |
+| ui/ops.js | 682 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
+| rules/action-limits.js | 200 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/faction-rules.js | 230 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 664 | Abilities of single operatives |
 | rules/team-hooks.js | 118 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
 | rules/team-rules.js | 728 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
-| rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
+| rules/ops.js | 185 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 125 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 66 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
@@ -61,7 +61,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
 | rules/orks.js | 74 | What the Ork kill teams (Kommandos, Nobz Mob, Wrecka Krew) have in common: Dakka and Waaagh ploys, Just a Scratch, the Bomb Squig, weapons that explode around their own operative (Boom!, Kaboom!) |
 | rules/shared-kits.js | 263 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
-| rules/placing.js | 767 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
+| rules/placing.js | 777 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/measure.js | 375 | Distances and lines of sight between operatives that stand on the map: the app answers "within 6 inches?" and "visible?" itself. |
 | rules/control.js | 115 | Who controls a marker? Worked out from the operatives on the map: total APL of those that contest it (within control range), with every rule that counts there. |
@@ -87,14 +87,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/marker-claims.js | 306 | Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point |
+| ui/marker-claims.js | 307 | Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point |
 | ui/loadouts.js | 176 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 223 | Setup screen and master render |
 | core/events.js | 713 | Click and input handling |
-| dice/roller.js | 1516 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1540 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 279 | Team data in setup and dice roller |
@@ -108,7 +108,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/example-look.js | 125 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
 | ui/resume.js | 124 | The app opens again exactly where it was left. A phone throws the page away when the app was in the background for a while; the game itself is kept in S (core/state) |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
-| packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
+| packs/ao24.js | 620 | Approved Ops 2024: Crit Ops and Tac Ops, their full text and what the app does with them |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
 | packs/ao26.js | 598 | Approved Ops 2026: Crit Ops and Tac Ops, their full text and what the app does with them |
 | teams/angel-of-death.js | 534 | Angels of Death: datacards, ploys, equipment and what the app does with them |

@@ -34,10 +34,14 @@ const PLOV = {
   'Extract Key': { n: 'Key Marker', sh: 'Key', sym: 'key', pick: 1, by: 1 },
   'Intercept Enemy Plans': { n: 'Plan Marker', sh: 'Plans', sym: 'file', by: 1 },
   Retrieve: { n: 'Retrieval Marker', sh: 'Retrieval', sym: 'file', pick: 1, by: 1 },
+  'Plant Beacon': { n: 'Beacon', sym: 'voice', c: 'dzgap4 same6', h: 'within control range of the operative, no part underneath Vantage terrain' },
+  Wiretap: { n: 'Wiretap Marker', sh: 'Wiretap', sym: 'radio', r: 2, h: 'within control range of the operative' },
+  'Recover Items': { n: 'Item Marker', sh: 'Item', x: 3, sym: 'file', pick: 1, c: ['line gap2', 'terr2 gap2', 'terrgap6 gap2'], h: 'the opponent places markers 1 and 2, you place marker 3' },
   'gam:Flare Signal': { n: 'Flare Site', sh: 'Flare', x: 2, sym: 'star', c: 'foe mid2 side2 same3' },
   'gam:Blood Rites': { n: 'Ceremony Marker', sh: 'Ceremony', x: 3, sym: 'star', r: 3, c: 'same4' },
   'gam:Ritual': { n: 'Ritual Site', sh: 'Ritual', sym: 'star', c: 'foe side5' },
   'inc:Trophies': { n: 'Trophy Marker', sh: 'Trophy', sym: 'skull', h: 'within control range of the incapacitated operative' },
+  'inc:Confirm Kill': { n: 'Confirm Kill Marker', sh: 'Confirm Kill', sym: 'skull', h: 'within control range of the incapacitated operative' },
   'inc:Steal Intelligence': { n: 'Intelligence Marker', sh: 'Intel', sym: 'file', pick: 1, h: 'within control range of the incapacitated operative' },
 };
 /* actions and incapacitations that concern one of several markers: l = the markers in question, st = its state afterwards ('' = it is removed) */
@@ -56,13 +60,13 @@ const plEvKey = e => (e.k === 'gam' || e.k === 'inc' ? e.k + ':' + e.n : e.k);
 /* one entry of a table that brings x things */
 const plMany = (D, k, x) => {
   const n = D.x || 1;
-  return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
+  return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, Array.isArray(D.c) ? { c: D.c[i] } : {}, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
 };
 /* how many of an equipment that is placed: number, and uses of one that is used later */
 const eqTwo = (s, k) => ((PLEQ[k] || {}).x2 && isT(s, 'ratlings') && ((g() || {}).ops || [])[s] && g().ops[s].some(o => o.tpl === PLEQ[k].x2) ? 1 : 0);
 const eqMax = (s, k) => eqUses(k, S.cfg.p[s].equip || {}) + eqTwo(s, k);
 function plEq(s) {
-  if ((s && pve()) || (g().step === 'pre-deploy' && hookS('reveal'))) return [];
+  if ((s && pve()) || (g().step === 'pre-deploy' && (hookS('reveal') || opRecDue() != null))) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
@@ -79,6 +83,9 @@ function plOps(s) {
       D = e.s === s && PLOV[K];
     if (!D || (e.k === 'inc' && !e.v)) return;
     if (K === 'Scan Enemies' && !scan.includes(e.e)) return;
+    if (K === 'Sabotage' && S.cfg.crit === K) return; // Crit Op of 2024: no marker
+    if (K === 'Wiretap' && e.tp !== G.tp) return;
+    if (K === 'inc:Confirm Kill' && !opCfk(s, opEnd(G.tp) ? G.tp + 1 : G.tp).includes(e)) return;
     if (K === 'Intercept Enemy Plans' && (e.tp !== G.tp || opEnd(e.tp))) return;
     plMany(D, 'ov' + e.e, { ev: K, info: opKey(e.k === 'gam' || e.k === 'inc' ? e.n : opOfAct(e.k, s)), by: D.by ? e.id : null }).forEach(M => {
       n[K] = (n[K] || 0) + 1;
@@ -228,6 +235,7 @@ const sideOf = o => g().ops.findIndex(l => l.includes(o));
 const plPick = s =>
   tmkOn()
     .filter(({ m, M }) => M.pick === 2 || (M.pick && m.s === s))
+    .filter(({ M }) => M.ev !== 'Recover Items' || g().tp > 1)
     .map(({ m, M }) => ({ v: m.s + '|' + m.k, n: plName(m.s, M) }))
     .concat(plMkPick() ? mkNow().filter(m => !m.off).map(m => ({ v: '-1|obj' + m.i, n: opMkName(m.i) })) : []);
 /* an action of the active operative changes a thing: the old entry stands in field 10 of the action, so that it can be taken back.
@@ -495,6 +503,8 @@ const PLCT = {
   own: { t: (n, s) => `wholly within ${plWho(s)} territory`, f: (A, n, s) => plIs(plZone(s), z => plWithin(A, z, 0)) },
   foe: { t: (n, s) => `wholly within ${plWho(1 - s)} territory`, f: (A, n, s) => plIs(plZone(1 - s), z => plWithin(A, z, 0)) },
   dz: { t: (n, s) => (n ? `wholly within ${n}" of ` : 'wholly within ') + `${plWho(s)} drop zone`, f: (A, n, s) => plIs(plZone(s, 1), z => plWithin(A, z, n)) },
+  terr: { t: (n, s) => `within ${n}" of ${plWho(s)} territory`, f: (A, n, s) => plIs(plZone(s), z => Math.min(...plOut(A).map(p => plRectD(p, z))) <= n + 0.005) },
+  terrgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} territory`, d: (A, s) => plIs(plZone(s), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
   floor: { t: () => 'on the killzone floor', f: (A, n, s, X) => !(A.z0 > 0.05) && !plHits(A, plGeo().F.filter(f => f.z0 < 0.1)) },
   gap: { t: n => `more than ${n}" from other markers`, l: (s, X) => plOthers(s, X).filter(o => !o.M.b) },
   eq: { t: n => `more than ${n}" from other equipment terrain`, l: (s, X) => plOthers(s, X).filter(o => o.M.b) },

@@ -151,6 +151,7 @@ arrow buttons, heights, undo, list in the Killzone tab):
 - `c`: the conditions as words with their distance, `own` / `foe` = wholly within the territory, `dz4` = within 4" of the drop zone, `floor`, `gap2` other markers,
   `eq2` other equipment terrain, `door2`, `mid2` centreline, `side5` neutral edges, `edge3` all edges, `same4` markers of the same kind. All words: `PLCT` in the same file;
   a new condition is one line there. `h`: a condition that the app cannot see, it is only shown.
+- `c` of a thing with `x` pieces can be a list, one entry for each piece (Item markers of Approved Ops 2024).
 - `tp: 1`: it is removed in the next Ready step. `pick: 1` own operatives can pick it up, `pick: 2` all of them; `lost: 1` it is destroyed then; `by: 1` the operative carries it from the start; `mv`: conditions when it is moved later.
 
 Operatives can be placed as well (`src/rules/positions.js`): voluntary, the app never asks for it, because it is only an overview and a way to

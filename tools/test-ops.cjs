@@ -88,9 +88,10 @@ const HELP = () => {
     now = [pack, crit, ta, tb].filter(Boolean).join(' / ');
     [crit, ta, tb].forEach(k => k && used.add(k));
     await p.T('game', {
-      mode: 'pvp', pack, kz: 'volkus', layout: pack === 'ao26' ? 'ao26-volkus-5' : 'ao25-volkus-1', crit, mission: 'breach', ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
+      mode: 'pvp', pack, kz: 'volkus', layout: pack === 'ao26' ? 'ao26-volkus-5' : pack === 'ao24' ? 'ao24-volkus-1' : 'ao25-volkus-1', crit, mission: 'breach', ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
       p: [player('Anna', 'a', x.team || 'angel-of-death', x.ops || AOD, ta || '', x.equip), player('Ben', 'b', x.team2 || 'plague-marines', x.ops2 || PMO, tb || '', x.equip2)],
     }, pack === 'ao26' ? 1 : 0);
+    if (pack === 'ao24') ok(await p.ev(() => [1, 2, 3, 4, 5, 6].some(i => [0, 1].some(v => { S.cfg.layout = 'ao24-volkus-' + i; g().dzo = v; return opMkOwn(0) === 0 && opMkOwn(1) === 2; }))), 'a map with Anna, centre, Ben'), await p.ev(() => render());
   };
   const ctl = (...l) => Object.fromEntries(l.map((v, i) => ['ctl' + i, v]).filter(x => x[1] != null));
   const crits = {
@@ -254,6 +255,93 @@ const HELP = () => {
       same(await vt({}, 2), 0, 'not in TP 2'); await p.T('next'); same(await p.ev(() => opDom(0, 3).length), 4, 'two tokens each for 13 or more Wounds'); same(await vt({ dom0: [0, 1, 2] }, 3), 3, 'three'); await p.T('next'); same(await vt({}, 4), 1, 'the rest in TP 4');
     }),
   };
+  /* Approved Ops 2024, worked out from the cards */
+  const t24 = (name, f, x) => async () => { await game('ao24', 'Loot', name, '', x); await f(); };
+  const why = (id, k, x) => p.T('start', id, x).then(() => p.T('why', k)).then(async w => { await p.T('stop'); return w; });
+  const ao24 = {
+    async 'ao24 maps'() { await game('ao24', 'Loot'); for (let i = 1; i < 7; i++) ok(await p.ev(i => { S.cfg.layout = 'ao24-volkus-' + i; S.cfg.pack = 'ao24'; g().dzo = 0; return [0, 1, 2].map(opMkOwn).sort().join() === '0,1,2'; }, i), `map ${i}: whose markers they are`); },
+    async 'ao24 Upload'() {
+      await game('ao24', 'Upload'); await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Upload', { m: 0 }); await p.T('act', 'a2', 'Upload', { m: 1 }); await p.T('act', 'b1', 'Upload', { m: 1 }); same(await p.ev(() => [opUpl(0, 2).n, opUpl(1, 2).n]), [[1, 0, 0], [0, 1, 0]], 'points, enemy ones removed');
+      await p.T('start', 'a3'); await p.T('k', '[data-a="o:act"]'); ok(!(await p.T('has', '[data-a="o:mk"][data-v="0"]')), 'once per TP and marker'); await p.T('k', '[data-a="o:mk"][data-v="1"]'); same(await p.ev(() => [opUpl(0, 2).n, opUpl(1, 2).n]), [[1, 0, 0], [0, 0, 0]], 'it only removes the enemy point'); await p.T('stop');
+      same(await p.T('end', { upl0: [] }, 2), [[0, 0], [0, 0]], 'not scored yet'); await p.T('next'); await p.T('step', 'fire', 3); await p.T('act', 'a1', 'Upload', { m: 0 }); await p.T('act', 'b1', 'Upload', { m: 2 }); same(await p.ev(() => mksTxt(0)), '2 Upload points of Anna', 'map');
+      same(await p.T('end', { upl0: [0], upl1: [] }, 3), [[2, 0], [0, 0]], 'two points'); await p.T('next'); await p.T('step', 'fire', 4); await p.T('start', 'a1'); await p.T('k', '[data-a="o:act"]'); ok(!(await p.T('has', '[data-a="o:mk"][data-v="0"]')), 'already scored from it'); await p.T('k', '[data-a="o:mk"][data-v="1"]'); await p.T('stop'); await p.T('act', 'b1', 'Upload', { m: 2 });
+      same(await p.T('end', {}, 4), [[1, 0], [2, 0]], 'everything that is left'); same(await p.ev(() => g().vp.c[0]), [0, 0, 2, 1], 'the earlier VP stay');
+    },
+    async 'ao24 Intel'() {
+      await game('ao24', 'Intel'); await p.T('step', 'fire', 2); same(await why('a1', 'Pick up objective marker'), 'no Intel point', 'not without a point'); await p.T('act', 'a1', 'Compile Intel', { m: 0 }); await p.T('act', 'b1', 'Compile Intel', { m: 2 }); await p.T('step', 'fire', 3); await p.T('act', 'a1', 'Compile Intel', { m: 0 });
+      await p.T('act', 'a2', 'Pick up objective marker', { m: 0, keep: 1 }); ok(await p.ev(() => actOp().tok.carry && mkNow()[0].off === 'carried'), 'carried'); await p.T('stop'); await p.T('step', 'fire', 4); await p.T('start', 'a3'); await p.T('k', '[data-a="o:act"][data-k="Compile Intel"]'); ok(!(await p.T('has', '[data-a="o:mk"][data-v="0"]')), 'picked up: no more points'); await p.T('k', '[data-a="o:back"]'); await p.T('stop');
+      await p.ev(() => { g().mc = { 4: { 0: 0, 2: 1 } }; }); same(await p.T('end', {}, 4), [[2, 0], [1, 0]], 'end of TP 4');
+    },
+    async 'ao24 Extraction'() {
+      await game('ao24', 'Extraction'); await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Search', { m: 0 }); await p.T('act', 'b1', 'Search', { m: 2 }); same(await p.T('vp'), [[1, 0], [2, 0]], 'first and second'); same(await why('a2', 'Pick up objective marker'), 'only the extraction marker', 'not yet'); await p.T('act', 'a2', 'Search', { m: 1 }); same(await p.T('vp'), [[2, 0], [2, 0]], 'third');
+      await p.T('act', 'a3', 'Pick up objective marker', { m: 1 }); await p.T('start', 'a3', { order: 'E' }); same(await p.ev(() => ['dash', 'chg', 'rep'].map(k => actWhy(g().act, actOp(), k, 1, 9))), ['carries the extraction marker', 'carries the extraction marker', ''], 'no Dash, no Charge'); await p.T('k', '[data-a=do][data-k=sht]'); ok(await p.ev(() => effHit(0).L.some(x => x[0] === 'Extraction marker')), 'Hit 1 worse'); await p.T('k', '[data-a=at-cancel]'); await p.T('stop');
+      await p.ev(() => { g().mc = { 2: { 1: 0 }, 4: { 1: 1 } }; }); same(await p.T('end', {}, 2), [[3, 0], [2, 0]], 'controlled'); await p.T('next'); same(await p.T('end', {}, 4), [[0, 0], [2, 0]], '2VP in TP 4');
+    },
+    async 'ao24 Sabotage'() {
+      await game('ao24', 'Sabotage'); await p.T('step', 'fire', 2); await p.T('start', 'a1'); await p.T('k', '[data-a="o:act"]'); same(await p.ev(() => [...document.querySelectorAll('#step [data-a="o:mk"]')].map(e => e.dataset.v)), ['2'], 'only the enemy marker'); await p.T('k', '[data-a="o:mk"]'); await p.T('stop'); same(await why('a2', 'Sabotage'), 'only the marker in enemy territory', 'once per TP');
+      ok(await p.ev(() => !plOps(0).length), 'no marker to place'); same(await p.T('end', { ctl0: 0, ctl1: 0 }, 2), [[2, 0], [0, 0]], 'no more than 2VP'); await p.T('next'); same(await p.T('end', ctl(0, 1, 1), 3), [[1, 0], [2, 0]], 'own marker and centreline');
+      /* without a map the players say which marker is whose */
+      await game('ao24', 'Sabotage'); await p.ev(() => { g().dzo = null; }); same(await p.T('end', { ...ctl(1, 0, 0), ter0: 1, ter1: 0 }, 2), [[2, 0], [1, 0]], 'asked when the map does not tell'); await p.T('next'); same(await p.T('end', ctl(1, 2, 0), 3), [[1, 0], [1, 0]], 'only asked once');
+    },
+    async 'ao24 Power Surge'() {
+      await game('ao24', 'Power Surge'); await p.T('step', 'gambit', 2); ok(!(await p.T('has', '[data-a="o:gam"][data-v=surge]')), 'not the player with the initiative'); await p.T('k', '[data-a=gb-pass]'); ok(await p.T('has', '[data-a=gb-pass][disabled]'), 'Ben has to select'); await p.shot('surge'); await p.T('k', '[data-a="o:gam"][data-v=surge]'); await p.T('k', '[data-a="o:surge"][data-v="1"]');
+      ok(await p.ev(() => gbG().t === 0 && opSurge(2) === 1), 'a gambit, then the other player'); await p.T('k', '[data-a="o:gamdel"]'); ok(await p.ev(() => opSurge(2) == null && gbG().t === 1), 'taken back'); await p.T('k', '[data-a="o:gam"][data-v=surge]'); await p.T('k', '[data-a="o:surge"][data-v="1"]');
+      await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Reroute Power', { m: 1 }); same(await why('b1', 'Reroute Power'), 'not surged', 'already rerouted'); same(await p.T('end', ctl(0, 0, 1), 2), [[2, 0], [0, 0]], 'no more than 2VP'); await p.T('next');
+      await p.T('step', 'gambit', 3); ok(await p.T('has', '[data-a="o:gam"][data-v=surge]'), 'then Anna'); await p.T('k', '[data-a="o:gam"][data-v=surge]'); ok(!(await p.T('has', '[data-a="o:surge"][data-v="1"]')), 'each marker once'); await p.T('k', '[data-a="o:surge"][data-v="2"]'); same(await p.T('end', ctl(0, 0, 1), 3), [[1, 0], [1, 0]], 'surged marker and majority');
+    },
+    async 'ao24 Coordinates'() {
+      await game('ao24', 'Coordinates'); await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Input Coordinates', { m: 0 }); await p.T('act', 'b1', 'Input Coordinates', { m: 0 }); await p.T('act', 'a2', 'Input Coordinates', { m: 1 }); same(await p.T('end', {}, 2), [[0, 0], [0, 0]], 'nothing before the end'); await p.T('next');
+      await p.T('step', 'fire', 3); await p.T('act', 'a1', 'Input Coordinates', { m: 0 }); await p.T('act', 'a2', 'Input Coordinates', { m: 2 }); same(await p.ev(() => mksTxt(0)), 'Objective points: Anna 2, Ben 1', 'map'); same(await p.T('end', {}, 4), [[7, 0], [2, 0]], 'end of TP 4');
+    },
+    'ao24 Surveillance': t24('Surveillance', async () => { await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Surveillance'); ok(await rev(), 'revealed'); same(await why('a2', 'Surveillance', { order: 'E' }), 'Engage order', 'Engage'); same(await vt({}, 2), 2, 'the app knows order and place'); await p.T('k', '[data-a="o:qx"][data-k=srv0]'); await p.T('k', '[data-a="o:q"][data-k=srv0][data-v="0"]'); same(await p.T('vp'), [[0, 1], [0, 0]], 'changed'); }),
+    'ao24 Implant shot': t24('Implant', async () => {
+      await p.ev(() => { TD['angel-of-death'].arch.push('Infiltration'); });
+      try {
+        await p.T('step', 'fire', 2); await p.T('start', 'a1', { order: 'E' }); await p.T('k', '[data-a=do][data-k=sht]');
+        await p.T('k', '[data-a=at-tg][data-id=b1]');
+        await p.ev(() => { const d = D(); g().act.atk.st = 'res'; d.res = { a: [6, 5, 5, 1].map(v => ({ v })), d: [1, 1, 1].map(v => ({ v })) }; flowRender(); });
+        const dmg = () => p.ev(() => shotParts().dmg), d0 = await dmg(); ok(d0 > 0, 'damage'); await p.shot('implant-shot'); await p.T('k', '[data-a="o:imp"][data-i=n]'); ok(await rev(), 'revealed'); ok((await dmg()) === d0 - (await p.ev(() => effDmg('aw', 1).nd)), 'one normal success less'); await p.shot('implant-shot-done'); await p.T('k', '[data-a="o:impx"]'); same(await dmg(), d0, 'taken back'); await p.T('k', '[data-a="o:imp"][data-i=c]'); ok((await dmg()) === d0 - (await p.ev(() => effDmg('aw', 1).cd)), 'the critical one');
+        await p.T('k', '[data-a=at-next]'); same(await p.T('vp'), [[0, 1], [0, 0]], 'VP at once'); await p.ev(() => { g().act = null; g().pend = []; }); same(await vt({}, 2), 2, 'still in the killzone');
+        await p.T('next'); await p.ev(() => { Object.assign(T.op('b1'), { inc: true, w: 0 }); }); same(await vt({}, 3), 0, 'gone');
+      } finally { await p.ev(() => { TD['angel-of-death'].arch.pop(); }); }
+    }),
+    'ao24 Implant fight': t24('Implant', async () => {
+      await p.ev(() => { TD['angel-of-death'].arch.push('Infiltration'); });
+      try {
+        const fight = async () => { await p.T('step', 'fire', 2); await p.T('start', 'a1', { order: 'E' }); await p.ev(() => { g().act.cr = 1; flowRender(); }); await p.T('k', '[data-a=do][data-k=fgt]'); await p.T('k', '[data-a=at-tg][data-id=b1]'); await p.ev(() => { g().act.atk.st = 'res'; const k = (n, c) => Array.from({ length: n }, () => ({ k: c })); D().res = { a: [], b: [], f: { turn: 0, tok: [k(2, 'n'), k(1, 'n')], dmg: [0, 0], log: [], pick: null, tr: [] } }; flowRender(); }); await p.T('k', '[data-a=d-fpick][data-i="0"]'); };
+        await p.T('game', await p.ev(() => S.cfg), 0); await p.ev(() => (S.cfg.p[0].tac = 'Wiretap')); await fight(); ok(await p.T('has', '[data-a="o:imp"]'), 'neutral while secret'); await p.T('k', '[data-a="o:imp"]'); ok(!(await rev()) && !(await p.ev(() => opEv('imp').length)), 'another Tac Op: nothing happens');
+        await p.ev(() => { S.cfg.p[0].tac = 'Implant'; g().act = null; }); await fight(); await p.shot('implant-fight'); await p.T('k', '[data-a="o:imp"]'); ok(await p.ev(() => D().res.f.tok[0][0].u && D().res.f.dmg[1] === 0 && D().res.f.turn === 1), 'the dice is used up, no damage'); same(await p.T('vp'), [[0, 1], [0, 0]], 'VP');
+        ok(!(await p.ev(() => opImpOK(0, T.op('b1')))) && (await p.ev(() => opImpOK(0, T.op('b2')))), 'each operative once'); ok(!(await p.ev(() => { g().tp = 1; const r = opImpOK(0, T.op('b2')); g().tp = 2; return r; })), 'not in TP 1');
+        await p.ev(() => { g().act.atk.hand = 1; flowRender(); }); await p.ev(() => (document.querySelector('#step [data-k=imph]').open = true)); await p.T('k', '[data-a="o:imp"][data-id=b2]'); same(await p.ev(() => opEv('imp', 0).length), 2, 'entered by hand');
+      } finally { await p.ev(() => { TD['angel-of-death'].arch.pop(); }); }
+    }),
+    'ao24 Wiretap': t24('Wiretap', async () => { await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Wiretap'); same(await why('a2', 'Wiretap'), 'already performed in this Turning Point', 'once'); same(await p.ev(() => plOps(0).length), 1, 'marker'); same(await vt({ wta0: 1, wtb0: 0 }, 2), 1, 'one'); await p.T('next'); same(await p.ev(() => plOps(0).length), 0, 'removed'); same(await vt({}, 3), 0, 'nothing'); await p.T('step', 'fire', 3); await p.T('act', 'a1', 'Wiretap'); same(await vt({ wta0: 1, wtb0: 1 }, 3), 2, 'both'); }),
+    'ao24 Confirm Kill': t24('Confirm Kill', async () => {
+      await p.ev(() => { g().tacRev[0] = true; ['b2', 'b3', 'b4'].forEach(i => (T.op(i).mw = 8)); }); await p.T('step', 'fire', 1); await p.T('kill', 'b1'); await p.T('kill', 'b2'); await p.T('end', {}, 1); await p.T('next'); await p.T('step', 'fire', 2); await p.T('kill', 'b3'); same(await p.ev(() => plOps(0).length), 3, 'markers');
+      same(await vt({ cfk0: [1] }, 2), 1, 'fewer than 12 Wounds'); same(await p.ev(() => plOps(0).length), 2, 'removed from the map'); await p.T('next'); same(await vt({ cfk0: [0, 1] }, 3), 2, 'no more than 2VP'); await p.T('next'); same(await vt({}, 4), 0, 'none left');
+    }, { ops2: ['champ', 'war', 'icon', 'hg', 'bomb', 'fight'] }),
+    async 'ao24 Recover Items'() {
+      await game('ao24', 'Loot', 'Recover Items', ''); await p.ev(() => { TD['angel-of-death'].arch.push('Recon'); });
+      try {
+        await p.T('step', 'pre-deploy', 1); await p.ev(() => { g().eq = [{ mines: 1 }, {}]; flowRender(); }); ok(!(await p.T('has', '[data-a="o:dep"]')) && !(await p.ev(() => plEq(0).length)), 'asked before equipment'); await p.shot('recover'); await p.T('k', '[data-a="o:rec"][data-v="0"]'); ok(!(await rev()), 'No'); await p.T('k', '[data-a="o:recx"]'); await p.T('k', '[data-a="o:rec"][data-v="1"]');
+        ok(await rev(), 'revealed'); same(await p.ev(() => plOps(0).map(M => [M.n, M.c])), [['Item Marker 1', 'line gap2'], ['Item Marker 2', 'terr2 gap2'], ['Item Marker 3', 'terrgap6 gap2']], 'three markers'); ok(await p.ev(() => plOps(0).every(M => plCheck(0, M, { x: 15, y: 11, z: 0 }).every(c => c.t && !/undefined|NaN/.test(c.t)))), 'conditions'); ok(/Item Marker 3/.test(await p.text()), 'to be placed'); await p.shot('recover-done');
+        same(await vt({}, 2), 0, 'nothing before the end'); await p.T('next'); same(await vt({ itm0: 2 }, 4), 4, '2VP each');
+      } finally { await p.ev(() => { TD['angel-of-death'].arch.pop(); }); }
+    },
+    'ao24 Plant Beacons': t24('Plant Beacons', async () => { await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Plant Beacon', { v: 'own' }); await p.T('act', 'a2', 'Plant Beacon', { v: 'own' }); same(await p.T('vp'), [[0, 1], [0, 0]], 'once'); await p.T('act', 'a3', 'Plant Beacon', { v: 'foe' }); same(await vt({}, 2), 2, 'both territories'); await p.T('next'); await p.T('step', 'fire', 3); await p.T('act', 'a1', 'Plant Beacon', { v: 'mid' }); same(await vt({}, 3), 0, 'neither'); }),
+    'ao24 Contain': t24('Contain', async () => { same(await vt({ late0: 1, cta0: 1, ctb0: 1 }, 2), 2, 'both'); await p.T('next'); same(await vt({ cta0: 0, ctb0: 1 }, 3), 1, 'one'); }),
+    'ao24 Take Ground': t24('Take Ground', async () => { same(await vt({ late0: 1, grd0: 2 }, 2), 2, 'stronghold'); await p.T('next'); same(await vt({ grd0: 1 }, 3), 1, 'ruin'); }),
+    'ao24 Secure Centre': t24('Secure Centre', async () => { same(await vt({ late0: 0 }, 2), 0, 'not revealed'); await p.T('next'); same(await vt({ late0: 1, cen0: 1, lin0: 1 }, 3), 2, 'both'); }),
+    'ao24 Overrun': t24('Overrun', async () => {
+      await p.T('step', 'fire', 1); await p.T('kill', 'b3'); ok(!/Overrun/.test(await p.text()), 'not in TP 1'); await p.T('step', 'fire', 2); await p.T('kill', 'b1'); ok(/Overrun/.test(await p.text()), 'neutral question'); await p.T('k', '[data-a="o:incr"][data-v="1"]'); await p.T('k', '[data-a="o:inc"][data-v=a1]'); same(await p.T('vp'), [[0, 1], [0, 0]], 'VP at once');
+      await p.T('kill', 'b2'); await p.T('k', '[data-a="o:inc"][data-v="0"]'); same(await vt({ ovr0: 1 }, 2), 2, '3 APL');
+    }),
+    'ao24 Storm Objectives': t24('Storm Objectives', async () => { same(await vt({ late0: 1, stm0: [1, 2], ctl1: 1, ctl2: 0 }, 2), 2, 'stormed and controlled'); await p.T('next'); same(await vt({ stm0: [2], ctl2: 2 }, 3), 1, 'only stormed'); await p.T('next'); same(await vt({ stm0: [] }, 4), 0, 'none'); }),
+    'ao24 Champion': t24('Champion', async () => {
+      await p.ev(() => { T.op('b2').mw = 8; }); await p.T('step', 'gambit', 2); await p.T('gam', 'a1'); ok(await rev(), 'revealed'); await p.T('step', 'fire', 2); await p.T('kill', 'b2'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await p.T('vp'), [[0, 1], [0, 0]], 'below 12 Wounds'); await p.T('kill', 'b1'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await vt({}, 2), 2, 'no more than 2VP'); await p.T('next');
+      await p.T('step', 'fire', 3); await p.T('kill', 'b3'); ok(!(await p.T('has', '[data-a="o:inc"]')), 'no champion, no question'); await p.T('step', 'gambit', 4); await p.T('gam', 'a1'); await p.T('step', 'fire', 4); await p.T('kill', 'b4'); await p.T('k', '[data-a="o:inc"][data-v="1"]'); same(await vt({}, 4), 2, 'the same champion again, 12 or more Wounds');
+    }),
+  };
   const other = {
     async initiative() {
       now = 'initiative'; await game('ao26', 'Secure'); await p.ev(() => { g().cards = [{ c1: false }, { rr: false, c2: false }]; }); await p.T('step', 'init', 3);
@@ -269,8 +357,9 @@ const HELP = () => {
     },
     async setup() { await game('ao26', 'Secure'); now = 'setup'; await p.T('step', 'pre-deploy', 1); ok(await p.T('has', '[data-a=next][disabled]'), 'waits'); await p.shot('setup'); for (const s of [0, 1]) await p.T('k', `[data-a="o:dep"][data-s="${s}"]`); ok(!(await p.T('has', '[data-a=next][disabled]')), 'one tap per player'); },
     async 'corrections and older packs'() {
-      await game('ao24', 'Upload', 'Contain', 'Implant'); now = 'ao24'; await p.T('step', 'fire', 2); await p.T('start', 'a1'); ok(await p.T('has', '[data-a=do][data-k=mis]'), 'general mission action stays'); await p.T('stop');
-      await p.T('step', 'endtp', 2); await p.T('k', '[data-a=vp][data-s="0"][data-k=c][data-d="1"]'); await p.T('next'); ok(await p.ev(() => g().vp.c[0][1] === 1), 'VP by hand');
+      await p.ev(() => { window.__u = OPSC.Upload; delete OPSC.Upload; }); // an op without an entry
+      await game('ao24', 'Upload', 'Contain', 'Implant'); now = 'by hand'; await p.T('step', 'fire', 2); await p.T('start', 'a1'); ok(await p.T('has', '[data-a=do][data-k=mis]'), 'general mission action stays'); await p.T('stop');
+      await p.T('end', { late0: 0, late1: 0 }, 2); await p.T('k', '[data-a=vp][data-s="0"][data-k=c][data-d="1"]'); await p.T('next'); ok(await p.ev(() => g().vp.c[0][1] === 1), 'VP by hand'); await p.ev(() => { OPSC.Upload = window.__u; });
       await game('ao26', 'Loot'); now = 'corrections'; await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Loot', { m: 0 }); await p.T('end', {}, 2); await p.T('k', '[data-a="o:ok"][data-s="0"]'); await p.T('k', '[data-a=vp][data-s="0"][data-k=c][data-d="1"]'); same(await p.T('vp'), [[2, 0], [0, 0]], 'corrected by hand'); ok(await p.T('has', '[data-a="o:ok"][data-s="0"]'), 'a correction needs a new confirmation');
     },
     /* row below the score cards: look up the ops or the mission at any time (Herbert, 1 Jan 2027) */
@@ -293,11 +382,11 @@ const HELP = () => {
       await p.ev(() => { S.cfg.mode = 'pve'; render(); }); same(await row(), ['Mission ' + (await p.ev(() => MISSIONS[S.cfg.mission][0]))], 'joint ops'); await tap(0); ok((await info()).length > 80, 'mission opens'); await close();
     },
     async 'nothing missing'() {
-      now = 'coverage'; const l = await p.ev(() => ['ao25', 'ao26'].flatMap(k => PACKS[k].crit.map(x => [k, x[0], !!OPSC[x[0]]]).concat(ARCH.flatMap(a => PACKS[k].tac[a].map(x => [k, x[0], !!OPST[x[0]]])))));
+      now = 'coverage'; const l = await p.ev(() => ['ao24', 'ao25', 'ao26'].flatMap(k => PACKS[k].crit.map(x => [k, x[0], !!OPSC[x[0]]]).concat(ARCH.flatMap(a => PACKS[k].tac[a].map(x => [k, x[0], !!OPST[x[0]]])))));
       l.forEach(([k, x, d]) => { ok(d, `${k} ${x} has no entry`); if (!ONLY) ok(used.has(x), `${k} ${x} is not played by this test`); });
     },
   };
-  for (const [k, f] of [...Object.entries(crits), ...Object.entries(tacs), ...Object.entries(other)]) {
+  for (const [k, f] of [...Object.entries(crits), ...Object.entries(tacs), ...Object.entries(ao24), ...Object.entries(other)]) {
     if (ONLY && !k.toLowerCase().includes(ONLY)) continue;
     now = k;
     try { await f(); } catch (e) { bad.push(now + ': ' + e.message.replace(/\s+/g, ' ').slice(0, 600)); }

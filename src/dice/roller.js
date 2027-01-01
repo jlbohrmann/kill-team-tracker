@@ -127,6 +127,10 @@ function effHit(side) {
     L.push([inj && !ig ? 'Injured' : 'Contagion', 'Hit ' + +w.hit + '+ → ' + Math.min(6, h) + '+']);
     if (inj && !ig && con) L.push(['Contagion', 'Not cumulative with injured']);
   }
+  if (!FRM && !no && opLoad(dOp(side))) {
+    h++;
+    L.push(['Extraction marker', 'Hit 1 worse']);
+  }
   if (nReflex(side)) {
     h++;
     L.push(['Lightning Reflexes', 'Hit 1 worse']);
@@ -536,6 +540,9 @@ function resolveShot(A, ds, P) {
     out = dragOn() && d.res && d.res.dc ? d.res.dc.map((n, i) => Math.min(n, thr[i])) : [0, 0];
   best.remC -= out[0];
   best.remN -= out[1];
+  /* Implant (Tac Op of 2024): one success that got through implants the target instead of inflicting damage */
+  const im = d.res && d.res.im && best.remC + best.remN ? (d.res.im === 'c' ? (best.remC ? 'c' : 'n') : best.remN ? 'n' : 'c') : '';
+  if (im) best[im === 'c' ? 'remC' : 'remN']--;
   const L = [];
   if (dom) L.push(dom);
   if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : dFx('trans') ? 'Transhuman Physiology' : rName(1, 'd2c')) + ': one normal save counts as critical');
@@ -549,6 +556,7 @@ function resolveShot(A, ds, P) {
   const nn = Math.min(NS - 2 * best.b, Math.max(0, A.N - (CS - best.a)));
   if (nn > 0) L.push(nn > 1 ? nn + ' normal saves block ' + nn + ' normal successes' : '1 normal save blocks 1 normal success');
   if (out[0] + out[1]) L.push(`Drag: ${[[out[0], 'critical'], [out[1], 'normal']].filter(x => x[0]).map(([n, k]) => n + ' ' + k).join(' and ')} success${out[0] + out[1] > 1 ? 'es' : ''} discarded`);
+  if (im) L.push(`Implant: one ${im === 'c' ? 'critical' : 'normal'} success implants the target and inflicts no damage`);
   const gone = Math.min(ig, best.remN),
     ih = gone && igs[0] !== rosNm() ? 1 : 0;
   igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
@@ -815,6 +823,20 @@ function tapBar() {
   const d = D();
   return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
+/* Implant: one success that got through implants the target */
+function impHtml(X) {
+  const d = D(),
+    v = dOp(1),
+    o = dOp(0);
+  if (FRM || !v) return '';
+  if (d.res.im) return `<p class="sm"><b>Implant:</b> ${esc(v.name)} is implanted. <button class="mini" data-a="o:impx">Take back</button></p>`;
+  if (!X.best.remC && !X.best.remN) return '';
+  if (!opImpOK(d.as, v, o)) return '';
+  return `<p class="sm"><b>Tac Op Implant:</b> ${esc(pname(d.as))} can use one success to implant the target instead of inflicting damage${mDist(o, v) == null ? ', if it is within 6"' : ''}.</p><div class="row" style="margin-bottom:8px">${[['n', 'normal', X.best.remN], ['c', 'critical', X.best.remC]]
+    .filter(x => x[2])
+    .map(([k, n]) => `<button data-a="o:imp" data-id="${esc(v.id)}" data-i="${k}">Implant with 1 ${n}</button>`)
+    .join('')}</div>`;
+}
 /* the parts of a shot: attack dice, defence dice, result without buttons, damage */
 function shotParts() {
   const d = D(),
@@ -833,7 +855,7 @@ function shotParts() {
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev && !nullHit() ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} ${overN(d.as)}` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
- ${dragHtml(X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
+ ${dragHtml(X)}${impHtml(X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
  <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
   return { a, d: dd, out, dmg: X.dmg };
@@ -906,8 +928,10 @@ function fightParts() {
         less = drOn(dr, dm, t.k === 'c') ? (dr[2] > 1 ? `. ${dr[0]}: 1 less on a ${dr[2]}+` : '. Sickening Resilience: 1 less') : '';
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
-        can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || hf, less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+        can = fBlocks(F, s, t),
+        v = dOp(o),
+        impBtn = !FRM && F.bs !== s && F.fanat !== s && F.must !== s && lw(o) && opImpOK(s ? d.ds : d.as, v) ? `<button data-a="o:imp" data-id="${esc(v.id)}" data-f="1"><b>Implant</b><span>Tac Op: no damage, the success is used up</span></button>` : '';
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}${impBtn}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || hf, less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   if (F.done) h += hookS('fightEnd', F); // what is still possible before the damage is applied

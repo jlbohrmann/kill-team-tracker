@@ -17,7 +17,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    `node tools/test-attack.cjs` plays every kind of attack, every ploy and every interruption (20 s, `--only shot|fight|...`, `--shots DIR`).
    Crit Ops and Tac Ops (mission actions, gambits, questions at the end of the Turning Point, VP): tables in `src/rules/ops.js`, screens in `src/ui/ops.js`;
    `node tools/test-ops.cjs` plays every one of 2025 and 2026 and checks the VP (30 s, `--only NAME`, `--shots DIR`). An op without an entry falls back to the
-   general “Mission action”, VP entered by hand and confirmed (all of Approved Ops 2024).
+   general “Mission action”, VP entered by hand and confirmed (only own Tac Ops). Approved Ops 2024: `src/packs/ao24.js`, its texts stand on Herbert's cards (no photos in the repository); Implant in the dice: `impHtml` in `src/dice/roller.js`.
    Games against NPOs (guided NPO turn, end of the battle, Sabotage, Escape): `src/rules/joint.js`; Nemesis missions: `src/nemesis/`;
    Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout|weapons`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left

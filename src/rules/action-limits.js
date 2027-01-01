@@ -111,6 +111,7 @@ function actWhy(a, o, k, c, apl, twice) {
   const cr = crWhy(a, o, k);
   if (cr) return cr;
   if (k === 'dash' && opKeyHold(a, o)) return 'carries the key marker';
+  if (/^(dash|chg)$/.test(k) && opLoad(o)) return 'carries the extraction marker';
   if (k === 'pick' && (o.tok || {}).carry && !opTwo(a.s)) return 'already carries a marker';
   if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
   if (a.ca && !a.int && a.wrB && a.acts.some(x => a.wrB.includes(x[0])) && a.wrB.includes(k)) return `${a.wrN}: not Shoot and Fight in one counteraction`;

@@ -108,7 +108,7 @@ st({
     P("Volkus map 1 of 2024: stronghold B with the Angels of Death's marker on the left, stronghold A with the Goremongers' marker on the right, the centre marker at the north-east corner of ruin C.") +
     R('Crit Op Loot:', 'Loot (1AP) on a marker the operative controls, from TP 2, not within control range of an enemy, each marker once per Turning Point: 1VP each time, at most 2VP per Turning Point.') +
     R('Kill Op:', 'the kill grade rises with incapacitated enemies; each new grade scores 1VP, and the higher grade at the end 1VP more. Against 8 Goremongers the Angels of Death need 2, 3, 5, 6 and 8 kills; against 6 Angels of Death the Goremongers need 1, 2, 4, 5 and 6.') +
-    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): a gambit names one operative as their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
+    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): from TP 2, a gambit names one operative as their champion for the Turning Point: 1VP for each enemy it incapacitates, 2VP if that enemy has 12 or more Wounds (at most 2VP per Turning Point). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is wholly within 6" of their drop zone, 1VP if none is wholly within their territory.'),
   f: { all: 1, d: 38, yaw: 0, p: 1.15 },
 });
 st({
@@ -610,7 +610,7 @@ st({
     UL([
       'Loot: 1VP each (already counted).',
       'Kill Op: 1VP each for kill grade 1 (already counted).',
-      '<b>Contain</b> (Angels of Death Tac Op, revealed with its first VP): no Goremonger within 6" of their drop zone (1VP) and none in their territory (1VP): <b>2VP</b>.',
+      '<b>Contain</b> (Angels of Death Tac Op, revealed with its first VP): no Goremonger wholly within 6" of their drop zone (1VP) and none wholly within their territory (1VP): <b>2VP</b>.',
       'The Goremongers have not revealed their Tac Op yet.',
     ]) + P('Angels of Death 4VP, Goremongers 2VP.'),
   f: { all: 1, d: 38 },
@@ -638,7 +638,7 @@ st({
   },
   b: () =>
     P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
-    R('Champion:', 'the Goremongers reveal their Tac Op with its gambit and name the Skullclaimer as their champion.') +
+    R('Champion:', 'the Goremongers reveal their Tac Op with its gambit and name the Skullclaimer as their champion for this Turning Point.') +
     R('Hunt for Blood (1CP):', 'one Goremonger with a Conceal order changes to Engage and makes a free Charge of no more than 3". The Skullclaimer charges the Grenadier: 1.7" (2"). He is not activated by this.') +
     R('Gory Tenacity (1CP)', 'again for this Turning Point; 1CP left.') +
     P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant who made it free is gone): Balanced for ranged weapons within 6".'),
@@ -655,7 +655,7 @@ st({
     dmg('gskc', 6);
     dmg('grn', 3);
     gt('gskc', 1);
-    vp(1, 2);
+    vp(1, 3);
     cp(1, 1);
     ex('gskc');
     note('op:gskc', '4/10, injured. Champion: 1 enemy incapacitated.');
@@ -685,7 +685,7 @@ st({
     FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
     UL([
       '<b>Claim Skull</b>: he incapacitated an enemy with the great chainaxe: +1CP. Gore Tank empty → half (kill within control range).',
-      `<b>Champion</b> (Goremonger Tac Op): his first kill as the champion, 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
+      `<b>Champion</b> (Goremonger Tac Op): his first kill as the champion. The Grenadier has 14 Wounds, 12 or more count double: 2VP, the most for one Turning Point. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
     ]),
   f: () => fo([13.4, 19.2], 20, { yaw: 2.8, p: 0.95 }),
 });
@@ -726,7 +726,7 @@ st({
       `The ${N('war')} loots stronghold B again: 1VP.`,
       `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
       'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
-      '<b>End of TP 3</b>: Contain: the Skullclaimer stands in Angels of Death territory, but more than 6" from their drop zone: 1VP.',
+      '<b>End of TP 3</b>: Contain: the Skullclaimer stands wholly within Angels of Death territory, but not within 6" of their drop zone: 1VP.',
     ]),
   fn2: null,
   f: { all: 1, d: 36 },
@@ -758,11 +758,11 @@ st({
   },
   b: () =>
     UL([
-      'The Angels of Death win the roll-off and take the initiative. Ready: Angels of Death +1CP, Goremongers +2CP.',
+      'The Angels of Death win the roll-off and take the initiative. Ready: Angels of Death +1CP, Goremongers +2CP. They name the Skullclaimer as their champion again.',
       `Their ${N('snp')} shoots the Impaler on the centre marker. 10 damage, but Runes of Khorne stop it at 8 and the Impaler had 7: <b>incapacitated</b>. 4 Goremongers down: still kill grade 2.`,
       `The ${G24('gbt', 'Bloodtaker')} steps onto the free centre marker and loots it (1VP).`,
       `The ${N('war')} loots stronghold B a third time (1VP).`,
-      `The ${G24('gskc')} has no target in reach of his 2 remaining wounds; he waits behind stronghold B.`,
+      `The ${G24('gskc')} has no target in reach of his 2 remaining wounds; he waits behind stronghold B. Without another kill, Champion scores nothing in this Turning Point.`,
       'Nobody else can reach an enemy: the remaining operatives hold their positions with Conceal.',
     ]),
   f: { all: 1, d: 36 },
@@ -781,7 +781,7 @@ st({
       'Contain scores 1VP for TP 4. Kill Op at the end: both have kill grade 2 (4 and 3 kills), so nobody gets the extra 1VP.',
       'The secret <b>Primary Ops</b> are revealed: the Angels of Death chose their Tac Op (Contain scored 4VP): half of it, rounded up, is <b>+2VP</b>. The Goremongers chose the Crit Op (Loot scored 3VP): <b>+2VP</b>.',
     ]) +
-    P('<b>Result: Angels of Death 11VP, Goremongers 8VP.</b> The Angels of Death win.') +
+    P('<b>Result: Angels of Death 11VP, Goremongers 9VP.</b> The Angels of Death win.') +
     R('What made the difference:', 'the Goremongers won fights where they reached them (Stalker, Skullclaimer), but lost four operatives to long shots on the way. Runes of Khorne kept many alive, yet the Angels of Death scored Contain every Turning Point.'),
   f: { all: 1, d: 38 },
 });

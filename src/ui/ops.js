@@ -83,7 +83,7 @@ function opIncAsk(s, o) {
   [0, 1].forEach(p => {
     const T = opTac(p),
       own = p === s,
-      fits = D => D.inc && !!D.inc.own === own;
+      fits = D => D.inc && !!D.inc.own === own && G.tp >= (D.inc.tp || 1);
     if (G.tacRev[p]) {
       if (T && fits(T)) opIncOne(p, o);
       return;
@@ -100,7 +100,7 @@ function opIncOne(p, o) {
   if (I.no && I.no(p, o)) return;
   if (I.auto) {
     opAdd({ k: 'inc', n, s: p, id: o.id, v: 1 });
-    log(`${o.name}: intelligence marker placed (${pname(p)})`);
+    log(`${o.name}: ${I.log || 'intelligence marker placed'} (${pname(p)})`);
     return;
   }
   abPend('op', p, n, I.ask(o, p).t, { op: o.id, o: I.ask(o, p).o });
@@ -179,8 +179,22 @@ function opGamBtn(s) {
   if (!opGamDef(s) || opGamWhy(s)) return '';
   return `<div class="acts">${withInfo(`<button data-a="o:gam" data-v="1">${esc(n)}<i>Tac Op</i></button>`, opKey(n), n)}</div>`;
 }
-/* the open selection: G.gb.op = {s, st: look, pick, opp; ids} */
+/* Power Surge: player s selects the marker of this Turning Point, first the one without the initiative, then in turns. It has to be done before this player passes */
+function opSurgeDue(s) {
+  const G = g();
+  if (!(opCrit() || {}).surge || G.tp < 2 || opSurge(G.tp) != null || !opSurgeL().length) return false;
+  const e = opEv('surge').slice(-1)[0];
+  return s === 1 - (e ? e.s : G.init || 0);
+}
+const opSurgeL = () => opAll().filter(i => !opEv('surge').some(e => e.m === i));
+const opSurgeBtn = s => (opSurgeDue(s) ? `<div class="acts">${withInfo(`<button data-a="o:gam" data-v="surge">Power Surge<i>select a marker</i></button>`, opKey(S.cfg.crit), 'Power Surge')}</div>` : '');
+/* the open selection: G.gb.op = {s, st: look, pick, opp, surge; ids} */
 function opGamHtml() {
+  if (gbG().op.st === 'surge')
+    return `<h4 class="ask">${askBy(gbG().op.s)}: which objective marker is surged in this Turning Point?</h4><p class="sm">Each marker once per battle.</p>${opBtns(
+      opSurgeL().map(i => [i, opMkName(i)]),
+      'o:surge',
+    )}<div class="row"><button data-a="o:gamx">Back</button></div>`;
   const p = gbG().op,
     s = p.s,
     n = tacName(s),
@@ -213,7 +227,8 @@ function opGamDone(s, ids) {
 const opGamUsed = s =>
   opOn()
     ? opEv('gam', s, g().tp)
-        .map(e => `<span class="chip on">${esc(e.n)}${e.ids ? ': ' + esc(opNames(opGamDef(s).pick === 'en3' ? 1 - s : s, e.ids)) : ''}<button class="chx" data-a="o:gamdel" data-s="${s}" data-id="${e.e}" aria-label="Take back ${esc(e.n)}">✕</button></span>`)
+        .concat(opEv('surge', s, g().tp))
+        .map(e => `<span class="chip on">${esc(e.n)}${e.k === 'surge' ? ': ' + esc(opMkName(e.m)) : ''}${e.ids ? ': ' + esc(opNames(opGamDef(s).pick === 'en3' ? 1 - s : s, e.ids)) : ''}<button class="chx" data-a="o:gamdel" data-s="${s}" data-id="${e.e}" aria-label="Take back ${esc(e.n)}">✕</button></span>`)
         .join('')
     : '';
 /* scouts, targets, Seekers and the envoy of this Turning Point */
@@ -520,6 +535,13 @@ function onOpClick(k, t) {
     case 'gam': {
       const b = gbG(),
         p = b.t;
+      if (v === 'surge') {
+        if (!opSurgeDue(p)) return false;
+        push();
+        b.op = { s: p, st: 'surge', ids: [] };
+        b.w = { s: p, n: 'Power Surge' };
+        return true;
+      }
       if (v === '?') {
         push();
         b.op = { s: p, st: 'look', ids: [] };
@@ -539,6 +561,57 @@ function onOpClick(k, t) {
       }
       return true;
     }
+    case 'surge': {
+      const p = gbG().op.s;
+      push();
+      opAdd({ k: 'surge', n: 'Power Surge', s: p, m: +v });
+      log(`${pname(p)}: ${opMkName(+v)} is surged (Power Surge)`);
+      gbG().op = null;
+      gbUsed(p);
+      return true;
+    }
+    case 'rec': {
+      push();
+      G.rec = G.rec || [null, null];
+      const y = v === '1' && tacName(s) === 'Recover Items';
+      if (v === '1' && !y) toast('Your Tac Op is not revealed by this.');
+      G.rec[s] = y ? 1 : 0;
+      if (y) {
+        opReveal(s);
+        opAdd({ k: 'Recover Items', s });
+      }
+      return true;
+    }
+    case 'recx':
+      push();
+      [0, 1].forEach(p => (G.rec || [])[p] && (G.tacRev[p] = false));
+      opDel(e => e.k === 'Recover Items');
+      G.rec = [null, null];
+      return true;
+    /* Implant: in a fight (v = the success is used up), with a success of a shot that got through (i = c or n), or entered by hand */
+    case 'imp': {
+      const x = G.ops.flat().find(y => y.id == t.dataset.id);
+      if (!x || !opImpOK(1 - sideOf(x), x)) return false;
+      push();
+      const e = opImpDo(1 - sideOf(x), x),
+        R = D().res;
+      if (!e) return true;
+      if (t.dataset.i) Object.assign(R, { im: t.dataset.i, ie: e });
+      if (t.dataset.f) {
+        const F = R.f;
+        F.tok[F.turn][F.pick].u = 1;
+        F.bs = null;
+        F.log.push(`${fNames()[F.turn]} uses a ${F.tok[F.turn][F.pick].k === 'c' ? 'critical' : 'normal'} success to implant ${x.name}.`);
+        fNext();
+      }
+      return true;
+    }
+    case 'impx':
+      push();
+      opDel(y => y.e === D().res.ie);
+      delete D().res.im;
+      delete D().res.ie;
+      return true;
     case 'gamx':
       push();
       gbG().op = null;

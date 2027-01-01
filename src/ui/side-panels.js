@@ -47,7 +47,7 @@ function mksGet(i) {
 }
 function mksTxt(i) {
   const m = mksGet(i);
-  if (!m || (!m.st && m.o == null)) return '';
+  if (!m || (!m.t && !m.st && m.o == null)) return '';
   if (m.t) return m.t;
   return (m.st ? MKSL[m.st] || m.st : '') + (m.o != null ? (m.st ? ' · ' : '') + pname(m.o) : '');
 }

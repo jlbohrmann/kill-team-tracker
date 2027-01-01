@@ -425,12 +425,12 @@ T['markers of mission actions and gambits'] = async () => {
   const r = await p.ev(() => Object.keys(PLOV).flatMap(k => {
     const [t, n] = /:/.test(k) ? k.split(':') : [k, null];
     /* the pack and the Tac Op or Crit Op it belongs to */
-    const has = x => x === n || (!n && ((OPST[x] || OPSC[x] || {}).act || []).some(d => d.k === k));
-    const own = ['ao26', 'ao25'].flatMap(q => Object.values(PACKS[q].tac).flat().filter(x => has(x[0])).map(x => [q, x[0]]))[0], crit = ['ao26', 'ao25'].flatMap(q => PACKS[q].crit.filter(x => has(x[0])).map(x => [q, x[0]]))[0];
+    const has = x => x === n || x === k || (!n && ((OPST[x] || OPSC[x] || {}).act || []).some(d => d.k === k));
+    const own = ['ao26', 'ao25', 'ao24'].flatMap(q => Object.values(PACKS[q].tac).flat().filter(x => has(x[0])).map(x => [q, x[0]]))[0], crit = ['ao26', 'ao25', 'ao24'].flatMap(q => PACKS[q].crit.filter(x => has(x[0])).map(x => [q, x[0]]))[0];
     if (!own && !crit) return [k + ': belongs to no op'];
     S.cfg.pack = (own || crit)[0];
     S.cfg.p[0].tac = own ? own[1] : '__c';
-    S.cfg.crit = crit ? crit[1] : 'Secure';
+    S.cfg.crit = crit && !own ? crit[1] : 'Secure';
     S.g.ov = []; S.g.tmk = [];
     opAdd(Object.assign({ k: t, s: 0, id: S.g.ops[t === 'inc' ? 1 : 0][0].id }, n ? { n, v: 1 } : {}));
     const l = tmkDefs(0), out = [];
@@ -457,7 +457,7 @@ T['nothing that is placed is forgotten'] = async () => {
     EQUIP.forEach(e => PLEQ[e[0]] || NOT.includes(e[0]) || out.push('equipment ' + e[1]));
     Object.values(OPX).forEach(P => Object.entries(P).forEach(([n, X]) => {
       (X.act || []).forEach(a => /objective marker/.test((txt(a[2]).match(PUT) || [''])[0]) || !PUT.test(txt(a[2])) || PLOV[a[0]] || out.push(n + ', action ' + a[0]));
-      (X.add || []).filter(t => PUT.test(t) && !/objective marker/.test(t.match(PUT)[0])).forEach(() => ['gam:', 'inc:'].some(k => PLOV[k + n]) || out.push(n));
+      (X.add || []).filter(t => PUT.test(t) && !/objective marker/.test(t.match(PUT)[0])).forEach(() => ['', 'gam:', 'inc:'].some(k => PLOV[k + n]) || out.push(n));
     }));
     Object.entries(TD).forEach(([k, t]) => t.ploys.concat(t.fac, t.eq, t.ops.flatMap(o => o.ab || [])).forEach(r => {
       const m = txt(r.slice(1)).match(PUT);
