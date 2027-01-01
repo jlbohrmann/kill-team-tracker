@@ -60,7 +60,40 @@ function renderScore() {
   };
   /* explained once, when the score cards appear for the first time */
   const note = G.step === 'pre-setup' ? `<p class="hint scn">VP and CP are counted here. ${pve() ? 'You start with <b>2CP</b>, the NPOs have none' : 'Each player starts with <b>2CP</b>'}: the app adds them in the next step.</p>` : '';
-  el.innerHTML = P(0) + P(1) + note;
+  el.innerHTML = P(0) + P(1) + opsRow() + note;
+}
+/* row below the score cards, in every step: the Crit Op and the Tac Ops, in the other modes the mission. Each button opens the text.
+   A Tac Op that is not revealed yet asks first (myTacInfo); looking it up changes nothing in the game */
+function opsRow() {
+  const G = g(),
+    b = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+    L = [];
+  if (nem()) {
+    if (G.nm && NMIS[G.nm]) L.push(b('nm|' + G.nm, 'Mission', NMIS[G.nm].n));
+  } else if (cpve()) {
+    if (MISSIONS[S.cfg.mission]) L.push(b('ms|' + S.cfg.mission, 'Mission', MISSIONS[S.cfg.mission][0]));
+  } else {
+    if (S.cfg.crit) L.push(b(opKey(S.cfg.crit), 'Crit Op', S.cfg.crit));
+    if (PK().tac)
+      [0, 1].forEach(s => {
+        if (!tacName(s)) return;
+        const open = G.tacRev[s] || G.over;
+        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, `Tac Op <b style="color:${col(s)}">${esc(pname(s))}</b>`, open ? tacName(s) : 'hidden'));
+      });
+  }
+  return L.length ? `<div class="ops-row">${L.join('')}</div>` : '';
+}
+/* r = ['mytac', player, 1 = show an op with a name of its own] */
+function myTacInfo(r) {
+  const s = +r[1],
+    t = g() && tacName(s);
+  if (!t) return null;
+  if (r[2] || g().tacRev[s] || g().over) return { t, s: 'Tac Op', h: '<p>This op is not stored in the tracker. You find its text on your card.</p>' };
+  return {
+    t: `Only ${pname(s)} looks at the screen now`,
+    s: 'Tac Op',
+    h: `<p>Your Tac Op stays secret in the game.</p><div class="row"><button type="button" class="pri" data-a="info" data-k="${findTac(t) ? esc(opKey(t)) : `mytac|${s}|1`}">Show my Tac Op</button></div>`,
+  };
 }
 function cardsHtml(s) {
   const c = g().cards[s];

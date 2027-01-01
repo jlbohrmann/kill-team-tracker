@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v79 · 1798766143-aa07 · 2027-01-01">
+<meta name="kt-app-version" content="v80 · 1798766401-0a29 · 2027-01-01">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -394,7 +394,7 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 #appmenu .mn{position:absolute;right:12px;top:calc(100% + 2px);z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
 #appmenu .mn #mn-new{display:grid;gap:6px;margin:0;padding:10px}#appmenu .mn #mn-new p{color:var(--ink)}
-#score>.scn{grid-column:1/-1;margin:0}
+#score>.scn{grid-column:1/-1;margin:0}.ops-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.ops-row button{flex:1 1 30%;min-width:0;padding:6px 8px;line-height:1.25;overflow-wrap:anywhere}.ops-row i{display:block;font-style:normal;font-size:13px;color:var(--mut)}
 /* team list: label and star; weapon buttons in groups */
 .cls{display:inline-block;border:1px solid var(--ok);border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ok);background:rgba(156,194,91,.14);white-space:nowrap;vertical-align:middle}.cls.leg{border-color:var(--grey);color:var(--soft);background:rgba(201,198,184,.08)}
 .cln{display:block;margin:2px 0;line-height:1.4}
@@ -443,8 +443,8 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v79</p>
-    <p>Claude 1798766143-aa07 · Build 2027-01-01</p>
+    <p class="vv">Version v80</p>
+    <p>Claude 1798766401-0a29 · Build 2027-01-01</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -4985,7 +4985,40 @@ function renderScore() {
   };
   /* explained once, when the score cards appear for the first time */
   const note = G.step === 'pre-setup' ? `<p class="hint scn">VP and CP are counted here. ${pve() ? 'You start with <b>2CP</b>, the NPOs have none' : 'Each player starts with <b>2CP</b>'}: the app adds them in the next step.</p>` : '';
-  el.innerHTML = P(0) + P(1) + note;
+  el.innerHTML = P(0) + P(1) + opsRow() + note;
+}
+/* row below the score cards, in every step: the Crit Op and the Tac Ops, in the other modes the mission. Each button opens the text.
+   A Tac Op that is not revealed yet asks first (myTacInfo); looking it up changes nothing in the game */
+function opsRow() {
+  const G = g(),
+    b = (k, lab, n) => `<button type="button" data-a="info" data-k="${esc(k)}"><i>${lab}</i> ${esc(n)}</button>`,
+    L = [];
+  if (nem()) {
+    if (G.nm && NMIS[G.nm]) L.push(b('nm|' + G.nm, 'Mission', NMIS[G.nm].n));
+  } else if (cpve()) {
+    if (MISSIONS[S.cfg.mission]) L.push(b('ms|' + S.cfg.mission, 'Mission', MISSIONS[S.cfg.mission][0]));
+  } else {
+    if (S.cfg.crit) L.push(b(opKey(S.cfg.crit), 'Crit Op', S.cfg.crit));
+    if (PK().tac)
+      [0, 1].forEach(s => {
+        if (!tacName(s)) return;
+        const open = G.tacRev[s] || G.over;
+        L.push(b(open && findTac(tacName(s)) ? opKey(tacName(s)) : 'mytac|' + s, `Tac Op <b style="color:${col(s)}">${esc(pname(s))}</b>`, open ? tacName(s) : 'hidden'));
+      });
+  }
+  return L.length ? `<div class="ops-row">${L.join('')}</div>` : '';
+}
+/* r = ['mytac', player, 1 = show an op with a name of its own] */
+function myTacInfo(r) {
+  const s = +r[1],
+    t = g() && tacName(s);
+  if (!t) return null;
+  if (r[2] || g().tacRev[s] || g().over) return { t, s: 'Tac Op', h: '<p>This op is not stored in the tracker. You find its text on your card.</p>' };
+  return {
+    t: `Only ${pname(s)} looks at the screen now`,
+    s: 'Tac Op',
+    h: `<p>Your Tac Op stays secret in the game.</p><div class="row"><button type="button" class="pri" data-a="info" data-k="${findTac(t) ? esc(opKey(t)) : `mytac|${s}|1`}">Show my Tac Op</button></div>`,
+  };
 }
 function cardsHtml(s) {
   const c = g().cards[s];
@@ -10027,6 +10060,7 @@ function infoContent(k) {
   if (ty === 'free') return freeInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
+  if (ty === 'mytac') return myTacInfo(r);
   if (ty === 'tok') return tokInfo(r);
   if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
@@ -50345,7 +50379,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v79', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v80', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -50404,7 +50438,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v79'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v80'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })

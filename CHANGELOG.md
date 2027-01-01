@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v80 (2027-01-01)
+- Artifact version: `1798766401-0a29`
+- Artifact SHA-256: `56d7c3cc19299fc9…`
+- Row below the score cards in every step: the Crit Op and both Tac Ops, or the mission in games against NPOs and with Nemesis operatives, open their text at any time. A secret Tac Op asks first and stays secret
+
 ## v79 (2027-01-01)
 - Artifact version: `1798766143-aa07`
 - Artifact SHA-256: `bea08d6fc7a677e1…`

@@ -48,6 +48,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Free mode: one switch and one selection for the tabs Dice, Operatives and Ploys & Equipment (`S.free`, Herbert, 1 Jan 2027): teams, equipment and Chapter Tactics chosen in one tab are chosen in all, “Reset all” (`fm:reset`) clears it
    (`ofTeam`, `ofFromFx`, `ofToFx`, `ofShare` in `src/ui/ops-free.js`; checked by `test-free.cjs`). Operatives tab: `ofDo()` runs the boxes of the setup with its own state; checked by `test-select.cjs --only opsfree`.
    Objective markers on the map (who controls it, the mission action, the check before scoring): `src/ui/marker-claims.js`; when Guard is asked for: `src/rules/guard.js`. `node tools/test-markers.cjs` (`--only NAME`, `--shots DIR`).
+   Row below the score cards in every step (Crit Op and Tac Ops, in the other modes the mission; a secret Tac Op asks first and stays secret): `opsRow`, `myTacInfo` in `src/ui/score.js`, `test-ops.cjs --only "below the score"`.
    Look of the example missions: `src/ui/example-look.js` (`KT_UI`) hands the drawing functions of the tracker to `src/example/`; never copy a look there. Checked by `test-app.cjs`.
    Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) get the colour, outline and letter of its badge by themselves: `src/rules/categories.js`.
    Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).

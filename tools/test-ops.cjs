@@ -273,6 +273,25 @@ const HELP = () => {
       await p.T('step', 'endtp', 2); await p.T('k', '[data-a=vp][data-s="0"][data-k=c][data-d="1"]'); await p.T('next'); ok(await p.ev(() => g().vp.c[0][1] === 1), 'VP by hand');
       await game('ao26', 'Loot'); now = 'corrections'; await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Loot', { m: 0 }); await p.T('end', {}, 2); await p.T('k', '[data-a="o:ok"][data-s="0"]'); await p.T('k', '[data-a=vp][data-s="0"][data-k=c][data-d="1"]'); same(await p.T('vp'), [[2, 0], [0, 0]], 'corrected by hand'); ok(await p.T('has', '[data-a="o:ok"][data-s="0"]'), 'a correction needs a new confirmation');
     },
+    /* row below the score cards: look up the ops or the mission at any time (Herbert, 1 Jan 2027) */
+    async 'ops below the score'() {
+      const row = () => p.ev(() => [...document.querySelectorAll('#score .ops-row button')].map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+      const tap = i => p.locator('#score .ops-row button').nth(i).click(), info = () => p.ev(() => document.getElementById('info').hidden ? '' : document.getElementById('info').innerText), close = () => p.ev(() => hideInfo());
+      const pic = async f => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, f + '.png') }); };
+      await game('ao25', 'Loot', 'Rout', 'Martyrs'); now = 'ops below the score';
+      for (const st of ['ready', 'gambit', 'fire', 'endtp']) { await p.T('step', st, 2); same(await row(), ['Crit Op Loot', 'Tac Op Anna hidden', 'Tac Op Ben hidden'], 'row in step ' + st); }
+      await p.ev(() => scrollTo(0, 0)); await pic('row');
+      await tap(0); ok(/Loot/.test(await info()) && /Victory points/i.test(await info()), 'Crit Op opens'); await close();
+      const before = await p.ev(() => JSON.stringify(S));
+      await tap(1); ok(/Only Anna looks at the screen now/.test(await info()) && !/Rout/.test(await info()), 'the secret one asks first'); await pic('row-ask');
+      await p.click('#info-b button'); ok(/Rout/.test(await info()) && /Reveal:/.test(await info()), 'then it opens'); await pic('row-open'); await close();
+      ok(!(await rev()) && before === (await p.ev(() => JSON.stringify(S))), 'looking changes nothing in the game');
+      ok(!/Rout|Martyrs/.test(await p.ev(() => document.getElementById('score').innerHTML)), 'the name stands nowhere in the row');
+      await p.ev(() => { g().tacRev[0] = true; render(); }); same((await row())[1], 'Tac Op Anna Rout', 'revealed'); await tap(1); ok(/Reveal:/.test(await info()), 'revealed: opens at once'); await close();
+      await game('ao25', 'Loot', '', ''); await p.T('step', 'fire', 2); same(await row(), ['Crit Op Loot'], 'no Tac Op selected');
+      await p.ev(() => { Object.assign(S.cfg.p[0], { tac: '__c', tacCustom: 'My own op' }); render(); }); await tap(1); await p.click('#info-b button'); ok(/My own op/.test(await info()), 'op with a name of its own'); await close();
+      await p.ev(() => { S.cfg.mode = 'pve'; render(); }); same(await row(), ['Mission ' + (await p.ev(() => MISSIONS[S.cfg.mission][0]))], 'joint ops'); await tap(0); ok((await info()).length > 80, 'mission opens'); await close();
+    },
     async 'nothing missing'() {
       now = 'coverage'; const l = await p.ev(() => ['ao25', 'ao26'].flatMap(k => PACKS[k].crit.map(x => [k, x[0], !!OPSC[x[0]]]).concat(ARCH.flatMap(a => PACKS[k].tac[a].map(x => [k, x[0], !!OPST[x[0]]])))));
       l.forEach(([k, x, d]) => { ok(d, `${k} ${x} has no entry`); if (!ONLY) ok(used.has(x), `${k} ${x} is not played by this test`); });

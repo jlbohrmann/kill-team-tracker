@@ -141,6 +141,7 @@ function infoContent(k) {
   if (ty === 'free') return freeInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
+  if (ty === 'mytac') return myTacInfo(r);
   if (ty === 'tok') return tokInfo(r);
   if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
