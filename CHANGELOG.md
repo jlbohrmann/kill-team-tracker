@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v82 (2027-01-01)
+- Artifact version: `1798769616-8554`
+- Artifact SHA-256: `b25a0e81de628428…`
+- Example missions: the row below the score cards shows the Crit Op and the Tac Ops (hidden until they are revealed), in the other modes the mission; tap one to read it. 2024 example: Champion is revealed by its Strategic Gambit
+
 ## v81 (2027-01-01)
 - Artifact version: `1798767099-bd6c`
 - Artifact SHA-256: `9b83de7f444d7c1d…`
