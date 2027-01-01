@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v84 (2027-01-01)
+- Artifact version: `1798835585-07a9`
+- Artifact SHA-256: `db316ac5b6c18cff…`
+- Approved Ops 2024 guided like 2025 and 2026: mission actions, reveals, Implant and VP of all Crit Ops and Tac Ops; example mission 2024 updated (11:9). Clarified: when Blocking terrain counts as intervening.
+
 ## v83 (2027-01-01)
 - Artifact version: `1798822966-6534`
 - Artifact SHA-256: `a4789b6930f9f261…`

@@ -125,16 +125,16 @@ const HELP = () => {
           }
           return out;
         });
-        r.forEach(([k, d]) => ok(d === 1 || (d === 0 && /Send Data|Reboot|Desecrate/.test(k)), `${k}: ${d === 2 ? 'not entered' : 'not possible'}`));
+        r.forEach(([k, d]) => ok(d === 1 || (d === 0 && /Send Data|Reboot|Desecrate|Reroute Power|Pick up objective marker/.test(k)), `${k}: ${d === 2 ? 'not entered' : 'not possible'}`));
       }
     },
     async 'ao24 by hand'() {
-      const c = await p.ev(() => PACKS.ao24.crit.map(x => x[0]).find(x => !OPSC[x]));
+      const c = 'Upload'; await p.ev(() => { window.__u = OPSC.Upload; delete OPSC.Upload; }); // an op without an entry
       await p.T('game', { pack: 'ao24', layout: 'ao24-volkus-1', crit: c }); await p.T('step', 'fire', 2);
       await p.T('map', 0); await p.ev(() => { const e = document.querySelector('#kzinfo [data-mks=o]'); e.value = '1'; e.dispatchEvent(new Event('change', { bubbles: true })); });
       ok(/Ben/.test(await p.ev(() => mksTxt(0))) && (await p.ev(() => document.querySelector('#kzinfo [data-mks=o]').value)) === '1', 'the lists take the choice');
       await p.T('start', 'a1'); await p.T('claim', 0, 'mis', 'a1'); ok(/^a1: Mission action, Objective 1/.test((await st()).did[0]), 'performed');
-      await p.T('step', 'endtp', 2); ok(await p.locator(box).count(), 'check box');
+      await p.T('step', 'endtp', 2); ok(await p.locator(box).count(), 'check box'); await p.ev(() => { OPSC.Upload = window.__u; });
     },
     async sabotage() {
       await p.T('game', { mode: 'pve', mission: 'sabotage', layout: 'ao24-volkus-1', npo: [await npc()] }); await p.T('step', 'fire', 2);

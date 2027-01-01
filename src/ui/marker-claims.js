@@ -18,6 +18,7 @@ function mcPrefill() {
   const G = g(),
     c = (G.mc || {})[G.tp] || {};
   opQs().forEach(q => {
+    if (q.auto != null) G.oq[G.tp].a[q.k] = q.auto;
     const m = /^ctl(\d+)$/.exec(q.k);
     if (!m) return;
     const v = c[m[1]] != null ? c[m[1]] : (ctlOf(+m[1]) || {}).w;

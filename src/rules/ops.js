@@ -2,15 +2,17 @@
 /* What happened is stored as a list of events, G.ov = [{e: id, k: kind or action, s: player, tp, m: marker, v: choice, id: operative, ids}].
    The state of the markers and the VP are always worked out from it, so taking back an action removes its event and everything fits again.
    G.oq[tp] = {a: answers of the end of that Turning Point, ok: who has confirmed}; G.rd[tp] = answers of its Ready step.
-   An op without an entry here (Approved Ops 2024, own Tac Ops) keeps the general "Mission action" and VP entered by hand.
+   An op without an entry here (own Tac Ops) keeps the general "Mission action" and VP entered by hand.
 
    entry: act    mission actions {k: name, ap: number or (tp) => number, tp: first Turning Point (2), cr: 0 = also within control range,
                  no(s, a, o) = reason against it, mk(i, s, a, o) = marker is selected, reason against marker i ('' = possible), ask(e, a, o) = {t, o: [[value, label]]}, car: carries a marker afterwards}
           gam    Strategic Gambit of a Tac Op {no(s, tp) = reason against it, pick: own3, en3 (the opponent selects two of three) or own1, not: operatives that are not possible, t: what to do}
           start  choices that are due at the start of the Gambit step (ui/ops)
-          inc    an operative is incapacitated {own: 1 = own one, no(s) = does not apply, ask(o, s) = {t, o}, auto(o) = no question}
+          surge  1 = one player selects a marker as a gambit in every Turning Point from the second one (ui/ops)
+          inc    an operative is incapacitated {own: 1 = own one, no(s) = does not apply, ask(o, s) = {t, o}, auto(o) = no question (log: text for the log),
+                 tp: first Turning Point, rev: 1 = the Tac Op was revealed before, no question while it is secret}
           ctl    (tp) => markers whose control is asked at the end of the Turning Point
-          q      (s, tp) => further questions [{k, t, o, multi}]
+          q      (s, tp) => further questions [{k, t, o, multi, auto: answer that the app knows, can be changed}]
           vp     (s, tp, end) => [[VP, reason]]; end = the questions of this Turning Point are open or answered;   max = most VP per Turning Point
           mks    (i, tp) => {t: text on the map, o: player} */
 const opOn = () => !!g() && !pve() && !nem();
@@ -174,5 +176,10 @@ const opActBy = k => {
 };
 /* carries the enemy key: no Dash */
 const opKeyHold = (a, o) => opOn() && S.cfg.crit === 'Key Extraction' && !!(o.tok || {}).carry && opEv('Extract Key', a.s).some(e => e.id === o.id);
+/* carries the extraction marker: no Charge, no Dash, the Hit stat of its weapons is 1 worse */
+const opLoad = o => {
+  const e = opOn() && S.cfg.crit === 'Extraction' && !!o && (o.tok || {}).carry && opLast(opEv('Pick up objective marker'));
+  return !!e && e.id === o.id;
+};
 /* two intelligence markers can be carried */
 const opTwo = s => opOn() && g().tacRev[s] && tacName(s) === 'Steal Intelligence' && !!opTac(s);
