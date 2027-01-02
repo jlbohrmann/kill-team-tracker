@@ -12,6 +12,7 @@ EQD.totem = ['Gory Totem', 'Faction equipment · Goremongers', 'Set up wholly wi
 EQD.cadaver = ['Bloody Cadaver', 'Faction equipment · Goremongers', 'Set up wholly within Goremonger territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of a Goremonger that controls it increases (not while within control range of an enemy).'];
 const LOOT = '<b>Crit Op Loot:</b> Loot (1AP) on a marker the operative controls, not in TP 1, not within control range of an enemy and only once per marker per Turning Point: 1VP each time, at most 2VP per Turning Point.';
 scenario('ao24', {
+  teams: ['angel-of-death', 'goremonger'],
   n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
   mode: 'pvp',
   pack: 'ao24',
@@ -68,6 +69,7 @@ scenario('ao24', {
   mkd: {
     or: ['Objective marker', 'One of the three markers of the 2024 map 1: one inside each stronghold, one at the corner of ruin C on the centreline. ' + LOOT],
   },
+  tac4: { all: ['Aggressive', 'Sharpshooter'], sgt: ['Hardy'], snp: ['Stealthy'] },
   ctl: o => (DC[o.id] ? DC[o.id].apl : 2),
   mkInfo: (m, s) => `<p>${s.loot ? '<b>Looted in this Turning Point by ' + esc(SIDE[s.loot - 1].n) + '.</b> ' : ''}${LOOT}</p>`,
   cp: [2, 2],
@@ -94,7 +96,7 @@ st({
     UL([
       'What is different in 2024: a <b>Scouting</b> step after setting up decides the initiative in TP 1, and there are no initiative cards. The Crit Op comes from the 2024 list.',
       'The Goremongers bring their own rules: <b>Gore Tanks</b> (the dots next to their names), <b>Sanguavitae</b> and <b>Runes of Khorne</b>.',
-      'Dice results are made up, but resolved by the rules. TP 1 and TP 2 are shown action by action, TP 3 and TP 4 in short. The official rules are binding.',
+      'Dice results are made up, but resolved by the rules. Every activation and every counteraction is told. The official rules are binding.',
     ]),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
@@ -162,14 +164,13 @@ st({
     S.ini = 1;
     cp(0, 1);
     cp(1, 1);
-    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Devastator');
   },
   b: () =>
     UL([
       'There is no roll-off in TP 1: the Goremongers won the Scouting and choose to have the <b>initiative</b>.',
       'Ready: each player gains 1CP (3CP each).',
-      'Gambits: both pick their <b>Primary Op</b> in secret (revealed at the end). The Angels of Death play <b>Combat Doctrine: Devastator</b> (1CP, 2CP left): ranged weapons have Balanced against targets more than 6" away. The Goremongers pass.',
+      'Gambits: both pick their <b>Primary Op</b> in secret (revealed at the end). The Angels of Death play <b>Combat Doctrine: Devastator</b>, free through the Sergeant\'s Doctrine Warfare (once per battle): ranged weapons have Balanced against targets more than 6" away. The Goremongers pass.',
     ]),
   f: { all: 1, d: 36 },
 });
@@ -201,9 +202,9 @@ st({
   },
   b: () =>
     P(`The ${N('hvy')} gets an <b>Engage</b> order and shoots the Aspirant with the focused heavy bolter, 15" away. He has not moved: Sharpshooter gives Accurate 1 and Severe; Devastator gives Balanced.`) +
-    DI(
+    AD(
       [
-        ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one normal success without rolling; Balanced re-rolls the miss, which hits', 'a c6 n5 n3 r2>n4'],
+        ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one normal success without rolling; Balanced re-rolls the miss, which hits', 'a:Accurate c6 n5 n3 r2>n4'],
         ['Aspirant · saves on 5+: a critical hit was kept, so Piercing Crits 1 takes one of his defence dice away', 'c6 f1', 1],
       ],
       'The critical save blocks the critical hit. Four normal hits remain: 4 × 4 = 16 damage. <b>Runes of Khorne</b>: no more than 8 in one Shoot action. The Aspirant survives with 2 wounds.',
@@ -238,7 +239,7 @@ st({
   },
   b: () =>
     P(`The ${N('sgt')} uses all three AP: <b>Reposition</b> 5.9" (counted 6") into the gap south of stronghold B, <b>Shoot</b> at the wounded Aspirant 7.7" away, then a <b>Dash</b> of 2.8" (3") to the heavy rubble H, next to the centre marker.`) +
-    DI(
+    AD(
       [
         ['Sergeant · bolt rifle: 4 dice, hits on 3+, damage 3 (critical 4). He moved, so no Sharpshooter; Balanced (Devastator doctrine) re-rolls one miss, which hits', 'n5 n4 r1>n3 f1'],
         ['Aspirant · saves on 5+', 'n5 f3 f1', 1],
@@ -261,10 +262,10 @@ st({
   b: () =>
     P(`The ${G24('gher', 'Blood Herald')} (<b>Engage</b>) makes a <b>Reposition</b> of 6.2" (7") next to the Gory Totem and shoots the Sergeant with the Icon of Khorne (Range 8", Saturate), 5.5" away.`) +
     R('Saturate:', 'the heavy rubble H right beside the Sergeant would give him cover, but Saturate means the defender cannot keep cover saves.') +
-    DI(
+    AD(
       [
         ['Blood Herald · Icon of Khorne: 4 dice, hits on 2+, damage 4 (critical 4), Saturate', 'c6 n4 n3 f1'],
-        ['Sergeant · saves on 3+; Hardy makes a 5 a critical save', 'c5 n3 f2', 1],
+        ['Sergeant · saves on 3+; Hardy makes a 5 a critical save', 'n5>c:Hardy n3 f2', 1],
       ],
       'The critical save blocks the critical hit, the 3 a normal one. 4 damage: Sergeant 11/15.',
     ),
@@ -276,7 +277,7 @@ st({
   h: 'The Sniper and the Chaos Sigil',
   fn: () => {
     act('snp', 'E');
-    shot('snp', 'gher', 'Bolt sniper rifle (mortis)');
+    shot('snp', 'gher', 'Bolt sniper rifle (mortis)', { dn: 3, d: [['Chaos Sigil', 'Piercing 1 lower']] });
     dmg('gher', 6);
     ex('snp');
     note('op:gher', '5/11. Impending Apotheosis used (once per battle). Chaos Sigil used in TP 1.');
@@ -284,9 +285,9 @@ st({
   b: () =>
     P(`The ${N('snp')} does not move (Sharpshooter: Accurate 1 and Severe) and shoots the Herald with the mortis profile, 16" away: Atk 4, Hit 2+, damage 3/3, Devastating 3, Piercing 1.`) +
     R('Chaos Sigil (Goremonger equipment):', 'once per Turning Point, at the start of the Roll Defence Dice step: the Piercing of the weapon gets 1 worse. Piercing 1 is gone: the Herald rolls all three defence dice.') +
-    DI(
+    AD(
       [
-        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+, damage 3 (critical 3), Devastating 3, Piercing 1. Accurate 1 keeps one success without rolling; Balanced re-rolls the miss, still a miss', 'a c6 n3 r1>f1'],
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+, damage 3 (critical 3), Devastating 3, Piercing 1. Accurate 1 keeps one success without rolling; Balanced re-rolls the miss, still a miss', 'a:Accurate c6 n3 r1>f1'],
         ['Blood Herald · saves on 5+, all three dice (Chaos Sigil)', 'n5 f3 f2', 1],
       ],
       'Devastating 3: the critical success inflicts 3 damage at once. The 5 blocks one normal hit. Left: the critical (3) and one normal (3). <b>Impending Apotheosis</b> (once per battle): the Herald ignores the Normal Dmg. 6 damage in total: Herald 5/11.',
@@ -295,42 +296,94 @@ st({
 });
 st({
   ph: PH(1, FP),
-  h: 'Both teams move up',
+  who: 1,
+  h: 'The Impaler comes round the stronghold',
   fn: () => {
     act('gimp', 'C');
     mv('gimp', [[24.61, 9.89], [22.85, 10.1]], { max: 7 });
     ex('gimp');
+  },
+  b: () => P(`The ${G24('gimp')} takes a <b>Conceal</b> order and makes a <b>Reposition</b> to the south side of stronghold A. His fleshskewer reaches 8": next Turning Point the centre is in range.`),
+  f: () => fo('gimp', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Warrior enters stronghold B',
+  fn: () => {
     act('war', 'C');
     mv('war', [[9.25, 10.0]], { max: 6 });
     mv('war', [[9.25, 11.9]], { max: 3, door: 1, a: 'Dash' });
     ex('war');
+  },
+  b: () => P(`The ${N('war')} (<b>Conceal</b>) makes a <b>Reposition</b> of 5" and a <b>Dash</b> through the door of stronghold B (2" + 1" for the door). He stops under its upper floor, close to the marker inside.`),
+  f: () => fo('war', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The Bloodtaker picks up the Cadaver',
+  fn: () => {
     act('gbt', 'C');
     mv('gbt', [[26.3, 9.1]], { max: 7 });
     eqDel('cad');
     tok('gbt', 'cad');
     ex('gbt');
+    note('op:gbt', 'Carries the Bloody Cadaver (Pick Up Marker, 1AP).');
+  },
+  b: () => P(`The ${G24('gbt')} (<b>Conceal</b>) makes a <b>Reposition</b> to the ${LK('eq:cad', 'Bloody Cadaver')} and picks it up (<b>Pick Up Marker</b>, 1AP). From now on he controls it wherever he goes.`),
+  f: () => fo('gbt', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Gunner runs along the south edge',
+  fn: () => {
     act('gun', 'C');
     mv('gun', [[4.95, 1.1], [6.95, 1.0]], { max: 6 });
     mv('gun', [[9.9, 0.95]], { max: 3, a: 'Dash' });
     ex('gun');
+  },
+  b: () => P(`The ${N('gun')} (<b>Conceal</b>) makes a <b>Reposition</b> and a <b>Dash</b> along the south edge and stops behind ruin C. The third AP is not used.`),
+  f: () => fo('gun', 24, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The Skullclaimer goes north',
+  fn: () => {
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
     ex('gskc');
+  },
+  b: () => P(`The ${G24('gskc')} (<b>Conceal</b>) makes a <b>Reposition</b> past the north side of the light rubble I. No enemy is near, so that is all he does.`),
+  f: () => fo('gskc', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Grenadier guards the north',
+  fn: () => {
     act('grn', 'C');
     mv('grn', [[9.8, 19.6]], { max: 6 });
     ex('grn');
+  },
+  b: () => P(`The ${N('grn')} (<b>Conceal</b>) makes a <b>Reposition</b> to the north side of stronghold B and waits there. With him, every Angel of Death is expended.`),
+  f: () => fo('grn', 22, { yaw: -0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The second Aspirant stays back',
+  fn: () => {
     act('gas2', 'C');
     mv('gas2', [[23.0, 18.1]], { max: 7 });
     ex('gas2');
-    note('op:gbt', 'Carries the Bloody Cadaver (Pick Up Marker, 1AP).');
   },
   b: () =>
-    P('The players keep alternating. In short:') +
-    UL([
-      `Goremongers: the ${G24('gimp', 'Impaler')} waits south of stronghold A. The ${G24('gbt', 'Bloodtaker')} moves to the Bloody Cadaver and picks it up (<b>Pick Up Marker</b>, 1AP): from now on he controls it wherever he goes. The ${G24('gskc', 'Skullclaimer')} goes north of the light rubble I, the second ${G24('gas2', 'Aspirant')} stays in reserve. All Conceal.`,
-      `Angels of Death: the ${N('war')} moves 5" and dashes through the door into stronghold B (2" + 1" for the door), under its upper floor. The ${N('gun')} runs along the south edge behind ruin C, the ${N('grn')} goes north. All Conceal.`,
-    ]),
-  f: { all: 1, d: 36 },
+    P(`The second ${G24('gas2')} (<b>Conceal</b>) makes a short <b>Reposition</b> and stays in reserve north of stronghold A.`) +
+    P('The Angels of Death have nobody ready any more, the Goremongers still have the Stalker: the Angels of Death could <b>counteract</b> (Astartes with any order). Nothing worth a shot is in view, they pass.'),
+  f: () => fo('gas2', 22, { yaw: 0.3, p: 0.8 }),
 });
 st({
   ph: PH(1, FP),
@@ -344,7 +397,7 @@ st({
   },
   b: () =>
     P(
-      `All Angels of Death are expended. They could counteract now (Astartes may do so with any order), but nothing is in reach. The ${G24('gstk')} is the last operative of the Turning Point: <b>Reposition</b> up the north edge of ruin D and across its upper floor to the west side, 3.55" up.`,
+      `The ${G24('gstk')} is the last operative of the Turning Point: <b>Reposition</b> up the north edge of ruin D and across its upper floor to the west side, 3.55" up.`,
     ) +
     R('Climbing Picks:', 'whenever the Stalker climbs up, the vertical distance counts as 2", however high. So: 1" + 1" + climb 2" + 3" on the floor = 7" of his 7".') +
     P('From up there he looks down on the Sergeant by the centre marker. The Goremongers gamble that they win the next roll-off.'),
@@ -364,6 +417,7 @@ st({
     cp(1, -2);
     ply(1, 'S', 'Enhanced Violence');
     ply(1, 'S', 'Gory Tenacity');
+    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Assault');
     note('op:gbt', 'Gore Tank full: the Bloody Cadaver he carries fed it in the Ready step.');
   },
@@ -374,10 +428,10 @@ st({
       ['Angels of Death', 'f3'],
     ]) +
     UL([
-      'Ready: Goremongers +1CP (4CP), Angels of Death +2CP (4CP).',
+      'Ready: Goremongers +1CP (4CP), Angels of Death +2CP (5CP).',
       `<b>Bloody Cadaver</b>: the ${G24('gbt', 'Bloodtaker')} controls it and no enemy is near: his Gore Tank goes up to full (●●).`,
       '<b>Enhanced Violence</b> (1CP): Goremongers with a half tank have Balanced on their melee weapons, with a full tank Relentless. <b>Gory Tenacity</b> (1CP): the first strike against a fighting Goremonger is halved. 2CP left.',
-      "<b>Combat Doctrine: Assault</b> for the Angels of Death, free through the Sergeant's Doctrine Warfare: Balanced in melee.",
+      "<b>Combat Doctrine: Assault</b> for the Angels of Death (1CP, 4CP left): Balanced in melee.",
     ]),
   f: { all: 1, d: 36 },
 });
@@ -392,6 +446,7 @@ st({
     dmg('sgt', 2);
     cp(1, -1);
     ply(1, 'F', 'Unbridled Aggression');
+    ft('gstk', 'sgt');
     dmg('sgt', 9);
     dmg('gstk', 3);
     gt('gstk', 1);
@@ -405,10 +460,10 @@ st({
     R('Rake (Sanguavitae):', 'after the charge move, D3 damage to an enemy within control range: 2. Gore Tank half → empty. Sergeant 9/15. With an empty tank, Enhanced Violence gives him nothing.') +
     R('Rooftop Stalker:', 'he dropped from Vantage at least 2" up in this activation: his pickrippers have Relentless.') +
     R('Unbridled Aggression (1CP):', 'he charged this activation: at the end of the Roll Attack Dice step his weapons gain Severe.') +
-    DI(
+    AD(
       [
-        ['Stalker · pickrippers: 4 dice, hits on 3+, damage 4 (critical 5), Rending. Relentless lets him re-roll the two misses, both hit. He has no critical, so Severe turns one normal success into a critical (Rending then does nothing): 1 critical and 3 normal successes', 'n4 n4 r2>n5 r1>n3'],
-        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5), Rending (Aggressive). Balanced (Assault doctrine) re-rolls the 1, still a miss. Rending turns one normal success into a critical: 2 critical and 1 normal success', 'c6 n5 n3 r1>f2'],
+        ['Stalker · pickrippers: 4 dice, hits on 3+, damage 4 (critical 5), Rending. Relentless lets him re-roll the two misses, both hit. He has no critical, so Severe turns one normal success into a critical (Rending then does nothing): 1 critical and 3 normal successes', 'n4>c:Severe n4 r2>n5 r1>n3'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5), Rending (Aggressive). Balanced (Assault doctrine) re-rolls the 1, still a miss. Rending turns one normal success into a critical: 2 critical and 1 normal success', 'c6 n5>c:Rending n3 r1>f2'],
       ],
     ) +
     FI(
@@ -432,7 +487,7 @@ st({
     vp(1, 1);
     act('gun', 'E');
     mv('gun', [[15.9, 0.85]], { max: 6 });
-    shot('gun', 'gstk', 'Krak grenade launcher', { seen: 1 });
+    shot('gun', 'gstk', 'Aux. grenade launcher (krak)', { seen: 1, dn: 3, d: [['Chaos Sigil', 'Piercing 1 lower']] });
     dmg('gstk', 7);
     ex('gun');
   },
@@ -442,10 +497,10 @@ st({
       '<b>Chaos Sigil</b> (once per Turning Point, a new Turning Point): Piercing 1 is ignored, the Stalker keeps all three defence dice.',
       'The east wall of ruin C is within 1" of the Stalker (his control range) and between them: he is in cover and keeps one normal save without rolling.',
     ]) +
-    DI(
+    AD(
       [
         ['Gunner · krak grenade launcher: 4 dice, hits on 3+, damage 4 (critical 5), Piercing 1 (ignored: Chaos Sigil). He moved, so no Sharpshooter', 'c6 n5 n4 n3'],
-        ['Stalker · saves on 5+: one normal save kept for cover, both rolled dice miss', 'cv f2 f1', 1],
+        ['Stalker · saves on 5+: one normal save kept for cover, both rolled dice miss', 'cv:Cover_save f2 f1', 1],
       ],
       'The cover save blocks one normal hit. 5 + 4 + 4 = 13 damage, Runes of Khorne caps it at 8: more than his 7 wounds. The Stalker is <b>incapacitated</b>.',
     ) +
@@ -467,9 +522,9 @@ st({
   },
   b: () =>
     P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 3.3" away.`) +
-    DI(
+    AD(
       [
-        ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
+        ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4>c:Rending r2>n5 r2>n3'],
         ['Gunner · saves on 3+', 'n3 f2 f1', 1],
       ],
       'Devastating 1: each of the two critical successes inflicts 1 damage at once (2). The 3 blocks one normal hit. Left: 2 + 2 + 2 = 6. In total 8: Gunner 6/14, now injured (Move −2", Hit 1 worse). He gets a <b>Bleeding</b> token (♦).',
@@ -529,9 +584,9 @@ st({
   },
   b: () =>
     P(`The ${N('hvy')} stays put (Sharpshooter) and shoots the Herald on the centre marker, 12" away. Conceal does not protect him: the heavy rubble H is within 1" of him, but not between them, so he is not in cover.`) +
-    DI(
+    AD(
       [
-        ['Heavy Intercessor · heavy bolter: Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a c5 n3 f2 f1'],
+        ['Heavy Intercessor · heavy bolter: Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a:Accurate n5>c:Severe n3 f2 f1'],
         ['Blood Herald · saves on 5+: Piercing Crits 1 takes one dice away (the Chaos Sigil was already used this Turning Point)', 'c6 n5', 1],
       ],
       'The critical save blocks the critical hit, the 5 one normal hit. 4 damage: Herald 4/11. He keeps the marker.',
@@ -555,7 +610,7 @@ st({
   },
   b: () =>
     P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 4.8" away.`) +
-    DI(
+    AD(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
         ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
@@ -566,37 +621,94 @@ st({
 });
 st({
   ph: PH(2, FP),
-  h: 'The rest of TP 2',
+  who: 0,
+  h: 'The Sniper hits the Impaler',
   fn: () => {
-    act('snp', 'C');
+    act('snp', 'E');
+    shot('snp', 'gimp', 'Bolt sniper rifle (mortis)');
+    dmg('gimp', 3);
     ex('snp');
+  },
+  b: () =>
+    P(`The ${N('snp')} (<b>Engage</b>) does not move and shoots the Impaler, who stands in the open.`) +
+    AD(
+      [
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+, damage 3 (critical 3), Devastating 3, Piercing 1. Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 4 into one', 'a:Accurate n4>c:Severe f1 f1'],
+        ['Impaler · saves on 5+, two dice: Piercing 1 takes one away (the Chaos Sigil was already used this Turning Point)', 'c6 n5', 1],
+      ],
+      'Devastating 3: the critical success inflicts 3 damage at once. Then the two saves block both hits. Impaler 7/10.',
+    ),
+  f: () => fo([11, 8], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Transfusion Ritual',
+  fn: () => {
     act('gbt', 'C');
     mv('gbt', [[22.0, 8.9]], { max: 7 });
     gt('gbt', 1);
     gt('gimp', 1);
     ex('gbt');
-    act('gun', 'E');
-    shot('gun', 'gimp', 'Bolt rifle');
-    dmg('gimp', 3);
-    untok('gun', 'stun');
-    ex('gun');
-    act('gskc', 'C');
-    mv('gskc', [[17.0, 20.5], [15.9, 18.9]], { max: 7 });
-    ex('gskc');
+  },
+  b: () => P(`The ${G24('gbt')} (<b>Conceal</b>) makes a <b>Reposition</b> of 4.3" (5") with the Cadaver and uses <b>Transfusion Ritual</b> (1AP): his tank goes from full to half, the tank of the ${G24('gimp')} 2.9" away from empty to half.`),
+  f: () => fo('gbt', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Grenadier moves east',
+  fn: () => {
     act('grn', 'C');
     mv('grn', [[12.6, 19.6]], { max: 6 });
     ex('grn');
+  },
+  b: () => P(`The ${N('grn')} (<b>Conceal</b>) makes a <b>Reposition</b> of 2.8" (3") to the north-east corner of stronghold B. With him, all Angels of Death are expended.`),
+  f: () => fo('grn', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Skullclaimer creeps closer',
+  fn: () => {
+    act('gskc', 'C');
+    mv('gskc', [[17.0, 20.5], [15.9, 18.9]], { max: 7 });
+    ex('gskc');
+  },
+  b: () => P(`The ${G24('gskc')} (<b>Conceal</b>) makes a <b>Reposition</b> to the light rubble J, only 2.1" from the Grenadier. A Charge needs an Engage order, and he wants both of his AP for the fight: he waits for the next Turning Point.`),
+  f: () => fo('gskc', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Gunner counteracts',
+  fn: () => {
+    ctr('gun');
+    shot('gun', 'gimp', 'Bolt rifle');
+  },
+  b: () =>
+    P(`The Goremongers still have a ready operative, the Angels of Death have none: one of them may <b>counteract</b>, a free 1AP action by an expended operative. The ${N('gun')} (1 wound left) shoots back at the Impaler.`) +
+    AD(
+      [
+        ['Gunner · bolt rifle: 4 dice, injured: hits on 4+', 'n4 f3 f2 f1'],
+        ['Impaler · saves on 5+', 'n5 f2 f1', 1],
+      ],
+      'The save blocks the only hit. No damage.',
+    ) +
+    R('No Sharpshooter:', 'this Chapter Tactic does not work in a counteraction.') +
+    R('Stun:', 'the Gunner keeps his −1 APL, it lasts until the end of his next activation. A counteraction is not an activation.'),
+  f: () => fo([18, 3.5], 16, { yaw: 0.3, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Last activation: the Aspirant waits',
+  fn: () => {
     act('gas2', 'C');
     ex('gas2');
   },
-  b: () =>
-    UL([
-      `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
-      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (2.9" away) empty → half.`,
-      `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
-      `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 2.1" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
-    ]),
-  f: { all: 1, d: 36 },
+  b: () => P(`The second ${G24('gas2')} keeps <b>Conceal</b> and does nothing. Now every operative is expended, so nobody can counteract any more: the Firefight phase ends.`),
+  f: () => fo('gas2', 22, { yaw: 0.3, p: 0.8 }),
 });
 st({
   ph: 'TP 2 · End',
@@ -630,18 +742,17 @@ st({
     cp(1, -2);
     ply(1, 'S', 'Hunt for Blood');
     ply(1, 'S', 'Gory Tenacity');
-    act('gskc', 'E');
+    ord('gskc', 'E');
     mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, a: 'Charge' });
-    O('gskc').act = false;
     cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Tactical');
   },
   b: () =>
-    P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
+    P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 2CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
     R('Champion:', 'the Goremongers reveal their Tac Op with its gambit and name the Skullclaimer as their champion for this Turning Point.') +
     R('Hunt for Blood (1CP):', 'one Goremonger with a Conceal order changes to Engage and makes a free Charge of no more than 3". The Skullclaimer charges the Grenadier: 1.7" (2"). He is not activated by this.') +
-    R('Gory Tenacity (1CP)', 'again for this Turning Point; 1CP left.') +
-    P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant who made it free is gone): Balanced for ranged weapons within 6".'),
+    R('Gory Tenacity (1CP)', 'again for this Turning Point; no CP left.') +
+    P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant, who could make it free, is gone): Balanced for ranged weapons within 6".'),
   f: () => fo([13, 19], 22, { yaw: 2.8, p: 0.95 }),
 });
 st({
@@ -651,8 +762,10 @@ st({
   fn: () => {
     act('gskc', 'E');
     gt('gskc', 0);
+    ft('gskc', 'grn');
     dmg('grn', 11);
     dmg('gskc', 6);
+    ft('gskc', 'grn');
     dmg('grn', 3);
     gt('gskc', 1);
     vp(1, 3);
@@ -662,7 +775,7 @@ st({
   },
   b: () =>
     P(`The ${G24('gskc')} uses <b>Fury</b> (Sanguavitae, tank half → empty): two Fight actions in this activation, the second one free. Great chainaxe: 4 dice, 3+, damage 5/6, <b>Brutal</b> (the Grenadier can only block with critical successes).`) +
-    DI(
+    AD(
       [
         ['Fight 1 · Skullclaimer · great chainaxe: 4 dice, hits on 3+, damage 5 (critical 6), Brutal: 1 critical and 1 normal success', 'c6 n4 f2 f1'],
         ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5), Rending: 2 normal successes, which Brutal does not let him use to block', 'n5 n4 f2 f2 f1'],
@@ -678,9 +791,9 @@ st({
         ['grn', 'n', 4, 'The Skullclaimer is now injured: Hit 1 worse.'],
       ],
     ) +
-    DI([
+    AD([
       ['Fight 2 (free) · Skullclaimer, injured: hits on 4+ now: 1 critical success', 'c6 f3 f3 f2'],
-      ['Grenadier: 1 normal success, useless for blocking (Brutal)', 'n3 f2 f1 f1 f1'],
+      ['Grenadier, injured too: hits on 4+, 1 normal success, useless for blocking (Brutal)', 'n4 f2 f1 f1 f1'],
     ]) +
     FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
     UL([
@@ -691,94 +804,298 @@ st({
 });
 st({
   ph: PH(3, FP),
-  h: 'TP 3 in short',
+  who: 0,
+  h: 'The Sniper takes down the Herald',
   fn: () => {
     act('snp', 'E');
-    shot('snp', 'gher', 'Mortis');
+    shot('snp', 'gher', 'Bolt sniper rifle (mortis)', { dn: 3, d: [['Chaos Sigil', 'Piercing 1 lower']] });
     dmg('gher', 4);
-    ex('snp');
     vp(0, 1);
+    ex('snp');
+  },
+  b: () =>
+    P(`The ${N('snp')} (<b>Engage</b>) stays where he is and shoots the Herald on the centre marker (4 wounds left). The Goremongers use the <b>Chaos Sigil</b> again: Piercing 1 is ignored.`) +
+    AD(
+      [
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+. Accurate 1 keeps one success without rolling', 'a:Accurate c6 n4 f1'],
+        ['Blood Herald · saves on 5+, all three dice (Chaos Sigil)', 'n5 f2 f1', 1],
+      ],
+      'Devastating 3 inflicts 3 damage at once, the 5 blocks one normal hit. The critical (3) and one normal hit (3) remain: 9 damage against 4 wounds, and his Impending Apotheosis is used up. The Herald is <b>incapacitated</b>.',
+    ) +
+    P(KD('3 Goremongers', 2, 1)),
+  f: () => fo([10, 9], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'The Inciter finishes the Gunner',
+  fn: () => {
     act('ginc', 'E');
     shot('ginc', 'gun', 'Dual autopistols (focused)');
     dmg('gun', 1);
     gt('ginc', 2);
+    mv('ginc', [[22.6, 3.6]], { max: 3, a: 'Dash' });
     ex('ginc');
-    act('war', 'C');
+  },
+  b: () =>
+    P(`The ${G24('ginc')} (<b>Engage</b>) shoots the Gunner (1 wound), 1.9" away.`) +
+    AD(
+      [
+        ['Inciter · focused autopistols: 4 dice, hits on 3+, Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 1s, one hits. Rending turns a normal success into a critical', 'c6 n4>c:Rending r1>n3 r1>f2'],
+        ['Gunner: incapacitated before he can roll defence dice', ''],
+      ],
+      'Devastating 1: each critical success inflicts 1 damage at once. The Gunner is <b>incapacitated</b>.',
+    ) +
+    UL([
+      'The Gunner was visible and within 2": her Gore Tank goes from half to full. (<b>Incite the Hunt</b> would only work from more than 2" away.)',
+      'With her second AP she makes a <b>Dash</b> of 2.8" (3") back into ruin D.',
+      KD('3 Angels of Death', 2, 0, 'Still the same grade, no VP.'),
+    ]),
+  f: () => fo([19.5, 2.5], 18, { yaw: 0.3, p: 0.75 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Warrior loots and shoots',
+  fn: () => {
+    act('war', 'E');
     loot('m1', 0);
+    shot('war', 'gskc', 'Heavy bolt pistol', { seen: 1 });
     ex('war');
+  },
+  b: () =>
+    P(`The ${N('war')} gets an <b>Engage</b> order and <b>loots</b> the marker in stronghold B again: <b>1VP</b>. Then he shoots through the wall openings at the Skullclaimer outside.`) +
+    AD(
+      [
+        ['Warrior · heavy bolt pistol: 4 dice, hits on 3+. Accurate 1 keeps one success without rolling, Balanced (Tactical doctrine, within 6") re-rolls one miss, still a miss. He has no critical, so Severe turns the 3 into one', 'a:Accurate n3>c:Severe r2>f1 f1'],
+        ['Skullclaimer · saves on 5+: Piercing Crits 1 leaves him two dice, one normal save is kept for cover (the wall of stronghold B)', 'cv:Cover_save c6', 1],
+      ],
+      'Both hits are blocked. Skullclaimer still 4/10.',
+    ),
+  f: () => fo([12.5, 16.5], 18, { yaw: 2.6, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'The Impaler loots the centre',
+  fn: () => {
     act('gimp', 'C');
     mv('gimp', [[16.47, 6.71]], { max: 7 });
     loot('m2', 1);
     ex('gimp');
-    act('hvy', 'C');
+  },
+  b: () => P(`The ${G24('gimp')} (7/10) changes to <b>Conceal</b>, makes a <b>Reposition</b> of 2.6" (3") to the free centre marker and <b>loots</b> it: <b>1VP</b>.`),
+  f: () => fo('gimp', 18, { yaw: 0.2, p: 0.75 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'Heavy bolter at the Bloodtaker',
+  fn: () => {
+    act('hvy', 'E');
+    shot('hvy', 'gbt', 'Heavy bolter (focused)');
+    dmg('gbt', 4);
     ex('hvy');
+  },
+  b: () =>
+    P(`The ${N('hvy')} (<b>Engage</b>) stays put and picks the Bloodtaker, who feeds the tanks of the others. South of stronghold A he stands in the open, so Conceal does not protect him.`) +
+    AD(
+      [
+        ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a:Accurate n5>c:Severe f2 f2 f1'],
+        ['Bloodtaker · saves on 5+: Piercing Crits 1 leaves him two dice', 'c6 f3', 1],
+      ],
+      'The critical save blocks the critical hit, one normal hit gets through: Bloodtaker 6/10. With him, all Angels of Death are expended.',
+    ),
+  f: () => fo([13, 9], 32, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'The Bloodtaker takes shelter',
+  fn: () => {
     act('gbt', 'C');
-    mv('gbt', [[18.6, 8.8]], { max: 7 });
+    mv('gbt', [[21.9, 7.4]], { max: 7 });
     ex('gbt');
+  },
+  b: () => P(`The ${G24('gbt')} (<b>Conceal</b>) makes a <b>Reposition</b> of 1.5" (2") behind the heavy rubble G. There he is in cover, and with <b>Conceal</b> that means he is not a valid target.`),
+  f: () => fo('gbt', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Sniper counteracts',
+  fn: () => {
+    ctr('snp');
+    shot('snp', 'gimp', 'Bolt sniper rifle (mortis)');
+    dmg('gimp', 3);
+  },
+  b: () =>
+    P(`Only the Goremongers still have a ready operative, so one Angel of Death may <b>counteract</b>. The ${N('snp')} shoots the Impaler on the centre marker.`) +
+    AD(
+      [
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+. Sharpshooter does not work in a counteraction', 'c6 n4 f1 f1'],
+        ['Impaler · saves on 5+, two dice: Piercing 1 takes one away', 'c6 n5', 1],
+      ],
+      'Devastating 3: 3 damage at once. Then the two saves block both hits. Impaler 4/10, now injured.',
+    ),
+  f: () => fo([10, 9], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Last activation: the Aspirant',
+  fn: () => {
     act('gas2', 'C');
     ex('gas2');
+  },
+  b: () => P(`The ${G24('gas2')} keeps <b>Conceal</b> and guards the Goremongers' own marker in stronghold A from outside. All operatives are expended, nobody counteracts.`),
+  f: () => fo('gas2', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: 'TP 3 · End',
+  h: 'Score after TP 3',
+  fn: () => {
+    unloot();
     vp(0, 1);
   },
   b: () =>
     UL([
-      `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
-      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.9" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
-      `The ${N('war')} loots stronghold B again: 1VP.`,
-      `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
-      'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
-      '<b>End of TP 3</b>: Contain: the Skullclaimer stands wholly within Angels of Death territory, but not within 6" of their drop zone: 1VP.',
-    ]),
-  fn2: null,
-  f: { all: 1, d: 36 },
+      'Loot: 1VP each, Champion 2VP and the kill grades are already counted.',
+      '<b>Contain</b>: the Skullclaimer stands wholly within Angels of Death territory, but not within 6" of their drop zone: <b>1VP</b> instead of 2.',
+    ]) + P('Angels of Death 7VP, Goremongers 6VP.'),
+  f: { all: 1, d: 38 },
 });
 /* ---- TP 4 ---- */
 chap('TP 4');
 st({
   ph: PH(4, SP),
-  h: 'TP 4 in short',
+  h: 'The Angels of Death take the initiative',
   fn: () => {
     readyAll();
-    unloot();
     S.ini = 0;
     cp(0, 1);
     cp(1, 2);
+    gt('gbt', 2);
+  },
+  b: () =>
+    P('Roll-off: Angels of Death 6, Goremongers 2. The Angels of Death go first for the first time.') +
+    DI([
+      ['Goremongers', 'f2'],
+      ['Angels of Death', 'n6'],
+    ]) +
+    UL([
+      'Ready: Angels of Death +1CP (6CP), Goremongers +2CP (3CP). The Cadaver fills the tank of the Bloodtaker to full.',
+      'Gambit of the Goremongers: with <b>Champion</b> they name the Skullclaimer once more.',
+      'Nobody plays a Strategy Ploy.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'The Sniper clears the centre',
+  fn: () => {
     act('snp', 'E');
-    shot('snp', 'gimp', 'Mortis');
-    dmg('gimp', 7);
+    shot('snp', 'gimp', 'Bolt sniper rifle (mortis)', { dn: 3, d: [['Chaos Sigil', 'Piercing 1 lower']] });
+    dmg('gimp', 4);
     ex('snp');
-    act('gbt', 'C');
-    mv('gbt', [[16.4, 6.5]], { max: 7 });
-    loot('m2', 1);
-    ex('gbt');
+  },
+  b: () =>
+    P(`The ${N('snp')} (<b>Engage</b>) shoots the Impaler on the centre marker for the third time. The <b>Chaos Sigil</b> takes the Piercing away.`) +
+    AD(
+      [
+        ['Sniper · bolt sniper rifle (mortis): Accurate 1 keeps one success without rolling', 'a:Accurate c6 n3 f1'],
+        ['Impaler · saves on 5+, all three dice (Chaos Sigil)', 'n5 f4 f1', 1],
+      ],
+      'Devastating 3, then the critical (3) and one normal hit (3): 9 damage. Runes of Khorne stops it at 8, but he had only 4 wounds: <b>incapacitated</b>.',
+    ) +
+    P(KD('4 Goremongers', 2, 0, 'Grade 3 needs 5.')),
+  f: () => fo([10, 9], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'The champion hides',
+  fn: () => {
+    act('gskc', 'C');
+    ex('gskc');
+  },
+  b: () => P(`The ${G24('gskc')} (4/10, injured: Move 5") has no way to an enemy: the walls of stronghold B are between him and the Warrior, and the door is on the other side. He changes to <b>Conceal</b>. Close to the wall he is in cover and no longer a valid target. Without another kill, Champion scores nothing in this Turning Point.`),
+  f: () => fo('gskc', 20, { yaw: 2.8, p: 0.85 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'The third Loot in stronghold B',
+  fn: () => {
     act('war', 'C');
     loot('m1', 0);
     ex('war');
-    act('gskc', 'E');
-    ex('gskc');
+  },
+  b: () => P(`The ${N('war')} changes to <b>Conceal</b> and <b>loots</b> the marker for the third time: <b>1VP</b>.`),
+  f: () => fo('war', 18, { yaw: -0.3, p: 0.75 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'The Inciter waits in ruin D',
+  fn: () => {
+    act('ginc', 'C');
+    ex('ginc');
+  },
+  b: () => P(`The ${G24('ginc')} changes to <b>Conceal</b> and stays in ruin D. No enemy is in range of her autopistols.`),
+  f: () => fo('ginc', 20, { yaw: 0.4, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'No target for the heavy bolter',
+  fn: () => {
+    act('hvy', 'E');
+    ex('hvy');
+  },
+  b: () => P(`The ${N('hvy')} gets an <b>Engage</b> order, but every Goremonger is hidden. He waits for a counteraction. All Angels of Death are expended.`),
+  f: () => fo([8, 9], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'The Aspirant waits for the Bloodtaker',
+  fn: () => {
+    act('gas2', 'C');
+    ex('gas2');
   },
   b: () =>
-    UL([
-      'The Angels of Death win the roll-off and take the initiative. Ready: Angels of Death +1CP, Goremongers +2CP. They name the Skullclaimer as their champion again.',
-      `Their ${N('snp')} shoots the Impaler on the centre marker. 10 damage, but Runes of Khorne stop it at 8 and the Impaler had 7: <b>incapacitated</b>. 4 Goremongers down: still kill grade 2.`,
-      `The ${G24('gbt', 'Bloodtaker')} steps onto the free centre marker and loots it (1VP).`,
-      `The ${N('war')} loots stronghold B a third time (1VP).`,
-      `The ${G24('gskc')} has no target in reach of his 2 remaining wounds; he waits behind stronghold B. Without another kill, Champion scores nothing in this Turning Point.`,
-      'Nobody else can reach an enemy: the remaining operatives hold their positions with Conceal.',
-    ]),
-  f: { all: 1, d: 36 },
+    P(`The ${G24('gas2')} keeps <b>Conceal</b> and does nothing. The Goremongers keep their most important activation for the very end.`) +
+    P('The Angels of Death may <b>counteract</b> now, because the Bloodtaker is still ready. He is in cover behind the rubble, and nobody else is a valid target either: they pass.'),
+  f: () => fo('gas2', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'Last activation: one more Loot',
+  fn: () => {
+    act('gbt', 'C');
+    mv('gbt', [[21.2, 9.1], [19.5, 9.0], [17.6, 7.5]], { max: 7 });
+    loot('m2', 1);
+    ex('gbt');
+  },
+  b: () => P(`The ${G24('gbt')} (<b>Conceal</b>) makes a <b>Reposition</b> around the rubble until the free centre marker is within his control range, and <b>loots</b> it: <b>1VP</b>. No Goremonger is ready after him, so the Angels of Death cannot counteract any more.`),
+  f: () => fo('gbt', 18, { yaw: 0.2, p: 0.75 }),
 });
 chap('End of the battle');
 st({
   ph: 'End of the battle',
   h: 'Primary Ops and result',
   fn: () => {
+    unloot();
     vp(0, 1);
     vp(0, 2);
     vp(1, 2);
   },
   b: () =>
     UL([
-      'Contain scores 1VP for TP 4. Kill Op at the end: both have kill grade 2 (4 and 3 kills), so nobody gets the extra 1VP.',
+      'Contain scores 1VP for TP 4 (the Skullclaimer is still in their territory). Kill Op at the end: both have kill grade 2 (4 and 3 kills), so nobody gets the extra 1VP.',
       'The secret <b>Primary Ops</b> are revealed: the Angels of Death chose their Tac Op (Contain scored 4VP): half of it, rounded up, is <b>+2VP</b>. The Goremongers chose the Crit Op (Loot scored 3VP): <b>+2VP</b>.',
     ]) +
     P('<b>Result: Angels of Death 11VP, Goremongers 9VP.</b> The Angels of Death win.') +

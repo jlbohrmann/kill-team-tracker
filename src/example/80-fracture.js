@@ -253,36 +253,81 @@ st({
 });
 st({
   ph: PH(1, FP),
-  h: 'Both sides move up',
+  h: 'The Confessor and the Icon Bearer move up',
   fn: () => {
+    act('fcon', 'C');
     mv('fcon', [[24.7, 11.4]], { max: 3, a: 'Dash' });
     mv('fcon', [[19.4, 9.3]], { max: 6 });
-    mv('fpre', [[24.55, 8.5]], { max: 3, a: 'Dash' });
-    mv('fpre', [[18.58, 8.4]], { max: 6 });
+    ex('fcon');
+    act('fic', 'C');
     mv('fic', [[6.45, 10.9]], { max: 5 });
     mv('fic', [[8.7, 11.3]], { max: 3, a: 'Dash' });
-    mv('fpc', [[6.6, 10.9]], { max: 5 });
-    ['fcon', 'fpre', 'fic', 'fpc'].forEach(ex);
+    ex('fic');
   },
   b: () =>
-    P(`Four activations in turn, all with a <b>Conceal</b> order: ${N('fcon')}, ${N('fic')}, ${N('fpre')}, ${N('fpc')}. The Sanctifiers use <b>Dash</b> and <b>Reposition</b>, 3" and 6", past the Engine: operatives can move through friendly ones, but not stop there. The ${N('fic')} makes 5" and 3" and is the first at marker 2.`) +
+    P('Two activations, one of each side, both with a <b>Conceal</b> order:') +
+    UL([
+      `${N('fcon')}: <b>Dash</b> 3" and <b>Reposition</b> 6", past the Engine. Operatives can move through friendly ones, but not stop there. Expended.`,
+      `${N('fic')}: <b>Reposition</b> 5" and <b>Dash</b> 3". He is the first at marker 2. He has an APL of 3, but nothing useful to do with the last AP. Expended.`,
+    ]) +
     CT('m2', 'In this Turning Point that is worth nothing yet: only what is still in the killzone at the end counts.'),
   f: () => fo([13, 10], 30, { yaw: 0, p: 1.0 }),
 });
 st({
   ph: PH(1, FP),
-  h: 'The second line',
+  h: 'The Preacher and the Plaguecaster follow',
   fn: () => {
+    act('fpre', 'C');
+    mv('fpre', [[24.55, 8.5]], { max: 3, a: 'Dash' });
+    mv('fpre', [[18.58, 8.4]], { max: 6 });
+    ex('fpre');
+    act('fpc', 'C');
+    mv('fpc', [[6.6, 10.9]], { max: 5 });
+    ex('fpc');
+  },
+  b: () =>
+    UL([
+      `${N('fpre')}, Conceal: <b>Dash</b> 3" and <b>Reposition</b> 6" along the south side of the Engine. He is next to the Confessor now. Expended.`,
+      `${N('fpc')}, Conceal: <b>Reposition</b> ${ML(2)}, he stays close behind the Icon Bearer. No enemy is within 7" of him, so his powers have no target. Expended.`,
+    ]),
+  f: () => fo([13, 10], 30, { yaw: 0, p: 1.0 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'The Reliquant and the Heavy Gunner',
+  fn: () => {
+    act('frel', 'C');
     mv('frel', [[27.49, 11.59], [23.5, 11.45]], { max: 6 });
     mv('frel', [[20.8, 10.3]], { max: 3, a: 'Dash' });
+    ex('frel');
+    act('fhg', 'C');
+    mv('fhg', [[7.7, 9.6]], { max: 5 });
+    ex('fhg');
+  },
+  b: () =>
+    UL([
+      `${N('frel')}, Conceal: <b>Reposition</b> 6" and <b>Dash</b> 3". She stands behind the Confessor with her Cult Icon. Expended.`,
+      `${N('fhg')}, Conceal: <b>Reposition</b> 5" to a place between the two markers. Nobody is within the 7" of his plague spewer. Expended.`,
+    ]),
+  f: () => fo([15, 10], 32, { yaw: 0, p: 1.0 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'The Conflagrator, and the Bloat-Drone for the 2nd time',
+  fn: () => {
+    act('fcfl', 'C');
     mv('fcfl', [[27.2, 8.32], [26.22, 8.5]], { max: 3, a: 'Dash' });
     mv('fcfl', [[20.65, 8.6]], { max: 6 });
-    mv('fhg', [[7.7, 9.6]], { max: 5 });
-    ['frel', 'fcfl', 'fhg', 'ndro'].forEach(ex);
+    ex('fcfl');
+    act('ndro', 'E');
+    ex('ndro');
     note('op:ndro', '2nd activation used without an action.');
   },
   b: () =>
-    P(`${N('frel')} and ${N('fcfl')} follow, on the other side the ${N('fhg')} takes his place between the two markers. Now all Plague Marines are expended, and the ${N('ndro')} <b>must</b> have its second activation. It stays where it is and spends no AP: that is allowed.`),
+    UL([
+      `${N('fcfl')}, Conceal: <b>Dash</b> 3" and <b>Reposition</b> 6". The group around the Confessor is complete. Expended.`,
+      `${N('ndro')}: all Plague Marines are expended now, so it <b>must</b> have its second activation. It stays where it is and spends no AP: that is allowed.`,
+    ]) + P('The Plague Marines have no ready operative left. The Sanctifiers still have three: the Cherub, the Assassin and the Engine.'),
   f: () => fo([15, 10], 32, { yaw: 0, p: 1.0 }),
 });
 st({
@@ -290,11 +335,14 @@ st({
   who: 0,
   h: 'Reserve, option 1: the Cherub waits',
   fn: () => {
+    act('fche', 'C');
+    ex('fche');
     note('mk:m2', 'One of the reasons to wait: with 5 wounds the Cherub would not last long beside this marker.');
   },
   b: () =>
     P(`The ${LK('op:fche', 'Cherub')} is activated while it is in reserve. The Sanctifiers choose to <b>expend</b> it. Nobody can shoot at an operative in reserve, and it still counts as an activation: the Plague Marines have to show their plan first.`) +
-    P('They can use this in every Turning Point. Only at the end of the battle nobody may be left outside.'),
+    P('They can use this in every Turning Point. Only at the end of the battle nobody may be left outside.') +
+    P('<b>Counteract</b>: the Plague Marines are all expended and could answer each time with one action of 1AP and no more than 2" of movement, as <b>Astartes</b> even with a Conceal order. They pass: nobody is in sight, and all of them stand where they want to be.'),
   f: { all: 1, d: 36, yaw: 0, p: 1.0 },
 });
 st({
@@ -302,6 +350,7 @@ st({
   who: 0,
   h: 'Reserve, option 2: the Assassin arrives',
   fn: () => {
+    act('fdca', 'C');
     put('fdca', 15.5, 0.492);
     mv('fdca', [[12.2, 2.3]], { max: 6 });
     ex('fdca');
@@ -309,7 +358,8 @@ st({
   },
   b: () =>
     P(`The ${N('fdca')} arrives: wholly within the territory of the Sanctifiers, her base touching the bottom edge, with <b>Conceal</b>. That counts as a <b>Dash</b> (1AP). Then <b>Reposition</b> 3.8" (4") to the south side of ruin ${LK('tr:E', 'E')}. The walls are between her and all Plague Marines.`) +
-    P(`She could go on to ${LK('mk:m3', 'marker 3')} at once, but Demolish is not allowed in TP 1, and there the ${N('ndro')} could reach her. From here it is only one short move.`),
+    P(`She could go on to ${LK('mk:m3', 'marker 3')} at once, but Demolish is not allowed in TP 1, and there the ${N('ndro')} could reach her. From here it is only one short move.`) +
+    P('The Plague Marines could <b>counteract</b> once more. The walls hide the Assassin from everybody, so they pass again.'),
   f: () => fo([12.5, 4], 20, { yaw: 0, p: 0.85 }),
 });
 st({
@@ -317,13 +367,15 @@ st({
   who: 0,
   h: 'Penitent Engine, 2nd activation',
   fn: () => {
+    act('neng', 'E');
     mv('neng', [[16.45, 9.05]], { max: 6, over: 1 });
     ex('neng');
     note('op:neng', '12" used: no more is allowed in one Turning Point. Still wholly within its own territory.');
   },
   b: () =>
     P(`All others are expended, so the ${N('neng')} may activate again: <b>Reposition</b> 6" over the edge of the light rubble ${LK('tr:I', 'I')}. Towering Size: it moves through terrain less than 2" tall as if it were not there.`) +
-    P(`It stops just before the centreline on purpose. <b>Defenders of the Imperium</b>: while it is wholly within its own territory, one of its defence dice is a normal success without rolling.`),
+    P(`It stops just before the centreline on purpose. <b>Defenders of the Imperium</b>: while it is wholly within its own territory, one of its defence dice is a normal success without rolling.`) +
+    P('With that every operative is expended, and the first Turning Point ends. Nobody has fired a shot.'),
   f: () => fo([15, 9.5], 24, { yaw: 0, p: 0.85 }),
 });
 /* ---- TP 2 ---- */
@@ -352,6 +404,7 @@ st({
   who: 0,
   h: 'Demolish with 2AP: marker 3 is gone',
   fn: () => {
+    act('fdca', 'C');
     mv('fdca', [[10, 2.35]], { max: 6 });
     S.mk.forEach(m => m.id === 'm3' && ring(m.x, m.y, 1.2, 'Marker 3 removed', '#ff9a3d', 0.3));
     KX.was = CT('m3');
@@ -370,15 +423,17 @@ st({
   who: 1,
   h: 'The Bloat-Drone strikes back',
   fn: () => {
+    act('ndro', 'E');
     mv('ndro', [[8.9, 3.7]], { max: 8, charge: 1, a: 'Charge' });
+    ft('ndro', 'fdca');
     dmg('fdca', 8);
     dmg('ndro', 4);
     note('op:ndro', '4" and 2AP used. Its second activation has to wait until the three Plague Marines are expended.');
   },
   b: () =>
     P(`The ${N('ndro')} <b>charges</b> the ${N('fdca')}, 3.6" (4"). In a fight two hits are enough, with the heavy flamer it would need three.`) +
-    DI([
-      ['Bloat-Drone · fleshmower (5 dice, 2+, damage 4/5, Brutal): 6, 5, 3, 2, 1', 'c6 n5 n3 n2 f1'],
+    AD([
+      ['Bloat-Drone · fleshmower (5 dice, 2+, damage 4/5, Brutal): 6, 5, 3, 2 and a re-rolled 1', 'c6 n5 n3 n2 r1>f1'],
       ['Death Cult Assassin · ritual blades (4 dice, 2+, damage 4/6): 5, 4, 2, 1', 'n5 n4 n2 f1'],
     ]) +
     FI(
@@ -398,6 +453,7 @@ st({
   who: 0,
   h: 'Lead the Procession',
   fn: () => {
+    act('fcon', 'C');
     mv('fcon', [[16.4, 9.3], [14.7, 10.6]], { max: 6, nochk: 1 });
     mv('fpre', [[16.1, 7.25]], { max: 3, a: 'Free' });
     mv('frel', [[19.3, 9.2]], { max: 3, a: 'Free' });
@@ -413,28 +469,46 @@ st({
 st({
   ph: PH(2, FP),
   who: 1,
-  h: 'The Plague Marines shoot at the Engine',
+  h: 'The Plaguecaster shoots at the Engine',
   fn: () => {
-    ord('fpc', 'E');
-    ord('fhg', 'E');
+    act('fpc', 'E');
     shot('fpc', 'neng', 'Plague wind');
+    ex('fpc');
+  },
+  b: () =>
+    P(`The ${N('fpc')} changes his order to Engage and does not move. He fires at the only target he sees: the ${N('neng')}. As a Nemesis it rolls one more defence dice (<b>Extra Defence</b>), and one of the four is a success without rolling (<b>Defenders of the Imperium</b>). <b>Lumbering Death</b> gives his weapon Ceaseless.`) +
+    AD(
+      [
+        ['Plague wind (6 dice, 3+): 5, 4, 3, 2 and two re-rolled 1s', 'n5>c:Severe n4 n3 f2 r1>f2 r1>f2'],
+        ['Engine (4 dice, 4+): 1 without rolling, 6, 4, 2', 'a:Defenders_of_the_Imperium c6 n4 f2', 1],
+      ],
+      'Severe turns one normal hit into a critical one, but the 6 blocks it. The two normal saves block the two normal hits: no damage.',
+    ) +
+    P(`His powers do not help him here: nobody has lost a wound that <b>Putrescent Vitality</b> could give back within 3". He is expended.`),
+  f: () => fo([11.5, 9.5], 24, { yaw: 0, p: 0.9 }),
+});
+st({
+  ph: PH(2, FP),
+  h: 'The Reliquant waits, the Heavy Gunner shoots',
+  fn: () => {
+    act('frel', 'C');
+    ex('frel');
+    act('fhg', 'E');
     shot('fhg', 'neng', 'Plague spewer');
     mv('fhg', [[5.8, 9.4]], { max: 3, a: 'Dash' });
-    ['fpc', 'fhg', 'frel'].forEach(ex);
+    ex('fhg');
     note('op:fhg', 'Moved back after shooting: more than 2" away from the Icon Bearer, so one Torrent weapon cannot hit both.');
   },
   b: () =>
-    P(`The ${N('fpc')} and the ${N('fhg')} fire at the only target they see: the ${N('neng')}. As a Nemesis it rolls one more defence dice (<b>Extra Defence</b>), and one of the four is a success without rolling (<b>Defenders of the Imperium</b>). Between the two shots the ${N('frel')} uses up her activation without an action.`) +
-    DI(
+    P(`The ${N('frel')} uses up her activation without an action: the free move behind the Confessor was enough for her. Then the ${N('fhg')} fires at the ${N('neng')}, too.`) +
+    AD(
       [
-        ['Plague wind (6 dice, 3+): 5, 4, 3, 2 and two re-rolled 1s', 'n5 n4 n3 f2 r1>f2 r1>f2'],
-        ['Engine: 1 without rolling, 6, 4, 2', 'a c6 n4 f2', 1],
-        ['Plague spewer (5 dice, 2+): 5, 4, 3 and two re-rolled 1s', 'n5 n4 n3 r1>f1 r1>f1'],
-        ['Engine: 1 without rolling, 5, 4, 4', 'a n5 n4 n4', 1],
+        ['Plague spewer (5 dice, 2+): 5, 4, 3 and two re-rolled 1s', 'n5>c:Severe n4 n3 r1>f1 r1>f1'],
+        ['Engine (4 dice, 4+): 1 without rolling, 5, 4, 4', 'a:Defenders_of_the_Imperium n5 n4 n4', 1],
       ],
-      'Severe turns one normal hit of each attack into a critical one. The first time the 6 blocks it, the second time two normal saves together do. The other saves block the normal hits: no damage at all.',
+      'Two normal saves together block the critical hit, the other two block the normal hits: again no damage.',
     ) +
-    P('Both Plague Marines are expended now. Neither of them stands beside marker 2.'),
+    P(`Then he makes a <b>Dash</b> of 2" backwards, away from the ${N('fic')}. Both he and the Plaguecaster are expended now, and neither of them stands beside marker 2.`),
   f: () => fo([11.5, 9.5], 24, { yaw: 0, p: 0.9 }),
 });
 st({
@@ -442,15 +516,17 @@ st({
   who: 0,
   h: 'The Engine wins the control',
   fn: () => {
+    act('neng', 'E');
     mv('neng', [[12.2, 8.5]], { max: 6, over: 1 });
     shot('neng', 'fic', 'Heavy flamer');
+    shot('neng', 'fpc', 'Heavy flamer');
     dmg('fic', 5);
     dmg('fpc', 6);
     note('op:neng', '1st activation: 5" and 2AP. It contests marker 2, but nobody is within its control range.');
   },
   b: () =>
     P(`Now the ${N('neng')} makes its <b>Reposition</b> of 4.3" (5") to marker 2 and shoots the ${N('fic')} with the heavy flamer. <b>Torrent 2"</b>: the ${N('fpc')} is within 2" of him and is hit too. The ${N('fhg')} has moved away in time.`) +
-    DI(
+    AD(
       [
         ['Heavy flamer at the Icon Bearer (5 dice, 2+, damage 3): 5, 4, 3, 2, 1', 'n5 n4 n3 n2 f1'],
         ['Icon Bearer (Save 3+): 5, 3, 2', 'n5 n3 f2', 1],
@@ -467,20 +543,21 @@ st({
   who: 1,
   h: 'The Icon Bearer can only shoot',
   fn: () => {
-    ord('fic', 'E');
+    act('fic', 'E');
     shot('fic', 'neng', 'Bolt pistol');
+    atq('s', 'fic', 'neng', 'Bolt pistol', 0, {});
     ex('fic');
   },
   b: () =>
-    P(`The ${N('fic')} is the last of the three. As an <b>Astartes</b> he shoots twice with the bolt pistol (Plague Rounds: Severe, Poison).`) +
-    DI(
+    P(`The ${N('fic')} is the last of the three. As an <b>Astartes</b> he shoots twice with the bolt pistol (Plague Rounds: Severe, Poison; Lumbering Death: Ceaseless).`) +
+    AD(
       [
-        ['1st shot (4 dice, 3+): 5, 3, 2, 1', 'n5 n3 f2 f1'],
+        ['1st shot (4 dice, 3+): 5, 3, 2 and a re-rolled 1', 'n5>c:Severe n3 f2 r1>f1'],
         ['Engine (4 dice, 4+): 6, 4, 3, 1', 'c6 n4 f3 f1', 1],
-        ['2nd shot: 4, 2, 2, 1', 'n4 f2 f2 f1'],
+        ['2nd shot: 4, 2, 2 and a re-rolled 1', 'n4>c:Severe f2 f2 r1>f2'],
         ['Engine: 5, 4, 2, 2', 'n5 n4 f2 f2', 1],
       ],
-      'Both shots are blocked. The second time two normal saves stop the hit that Severe has made critical.',
+      'Both shots are blocked. The first time the 6 stops the critical hit and the 4 the normal one. The second time two normal saves stop the hit that Severe has made critical.',
     ) +
     P(`He cannot bring in help: ${N('fpc')} and ${N('fhg')} are expended, and the ${N('ndro')} stands far in the south. One more Plague Marine at the marker would make it 7 against 7.`),
   f: () => fo([10.5, 10], 18, { yaw: 0.2, p: 0.85 }),
@@ -490,6 +567,7 @@ st({
   who: 0,
   h: 'Demolish with 1AP: it fails',
   fn: () => {
+    act('fpre', 'C');
     mv('fpre', [[12.51, 9.38], [12.4, 10.25]], { max: 6, nochk: 1 });
     ex('fpre');
   },
@@ -505,19 +583,21 @@ st({
   who: 1,
   h: 'The Bloat-Drone returns to the centre',
   fn: () => {
+    act('ndro', 'E');
     mv('ndro', [[8.8, 9.0]], { max: 6 });
     shot('ndro', 'fpre', 'Heavy flamer');
+    shot('ndro', 'neng', 'Heavy flamer');
     dmg('fpre', 7);
     ex('ndro');
     note('op:ndro', 'Both activations used: 10" of 12" and 4AP of 5.');
   },
   b: () =>
     P(`All three Plague Marines are expended, so the ${N('ndro')} has its second activation: <b>Reposition</b> 5.3" (6") back to marker 2 and <b>Shoot</b> at the ${N('fpre')}. The ${N('neng')} is within 2" of him and is hit too.`) +
-    DI(
+    AD(
       [
-        ['Heavy flamer at the Preacher (5 dice, 2+, damage 3): 6, 5, 4, 2, 1', 'c6 n5 n4 n2 f1'],
+        ['Heavy flamer at the Preacher (5 dice, 2+, damage 3): 6, 5, 4, 2 and a re-rolled 1', 'c6 n5 n4 n2 r1>f1'],
         ['Preacher (Save 5+): 5, 2, 1', 'n5 f2 f1', 1],
-        ['At the Engine: 5, 3, 2, 1, 1', 'n5 n3 n2 f1 f1'],
+        ['At the Engine: 5, 3, 2, 1 and a re-rolled 1', 'n5 n3 n2 f1 r1>f1'],
         ['Engine (4 dice): 6, 5, 4, 1', 'c6 n5 n4 f1', 1],
       ],
       'Three hits, 9 damage: the Preacher is incapacitated. The Engine blocks everything.',
@@ -527,35 +607,66 @@ st({
 });
 st({
   ph: PH(2, FP),
-  h: 'Two activations against two counteractions',
+  h: 'The Cherub waits, the Plaguecaster counteracts',
   fn: () => {
+    act('fche', 'C');
+    ex('fche');
+    ctr('fpc');
     heal('fic', 5);
-    act('fcfl', 'E');
-    mv('fcfl', [[14.6, 8.9]], { max: 6 });
-    shot('fcfl', 'ndro', 'Twin hand flamers');
-    dmg('ndro', 6);
-    tok('ndro', 'blaze');
-    dmg('fic', 3);
-    ex('fcfl');
-    ply(0, 'F', 'Rosarius');
-    cp(0, -1);
   },
   b: () =>
     UL([
       `The ${LK('op:fche', 'Cherub')} waits in reserve again and is expended.`,
-      `<b>Counteract</b>: all Plague Marines are expended, the Sanctifiers still have ready operatives. The ${N('fpc')} performs <b>Putrescent Vitality</b> (1AP): 2D6 = 5 and 2, the ${N('fic')} regains 5 wounds.`,
-      `The ${N('fcfl')} makes a <b>Reposition</b> of 3.6" (4") and shoots with both hand flamers at two targets (<b>Twin Torrent</b>).`,
-    ]) +
-    DI(
+      `Now all Plague Marines and the Bloat-Drone are expended, but the Sanctifiers still have ready operatives. So the ${N('fpc')} may <b>counteract</b>: one action of 1AP. He performs <b>Putrescent Vitality</b> on the ${N('fic')}: 2D6 = 5 and 3, the higher dice counts. The ${N('fic')} regains 5 wounds and has all 14 again.`,
+    ]),
+  f: () => fo([11, 9.5], 20, { yaw: 0, p: 0.9 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Conflagrator burns two targets',
+  fn: () => {
+    act('fcfl', 'E');
+    mv('fcfl', [[14.6, 8.9]], { max: 6 });
+    shot('fcfl', 'ndro', 'Twin hand flamers (twin torrent)');
+    shot('fcfl', 'fic', 'Twin hand flamers (twin torrent)');
+    dmg('ndro', 6);
+    tok('ndro', 'blaze');
+    dmg('fic', 3);
+    ex('fcfl');
+  },
+  b: () =>
+    P(`The ${N('fcfl')} makes a <b>Reposition</b> of 3.6" (4") and shoots with both hand flamers at two targets (<b>Twin Torrent</b>).`) +
+    AD(
       [
         ['Twin hand flamers at the Bloat-Drone (4 dice, 2+, damage 3): 6, 4, 3, 1', 'c6 n4 n3 f1'],
         ['Bloat-Drone (4 dice, 4+): 5, 2, 2, 1', 'n5 f2 f2 f1', 1],
         ['At the Icon Bearer: 5, 3, 2, 1', 'n5 n3 n2 f1'],
-        ['Icon Bearer: 6, 4, 2', 'c6 n4 f2', 1],
+        ['Icon Bearer (Save 3+): 6, 4, 2', 'c6 n4 f2', 1],
       ],
       'Bloat-Drone: 6 damage and, because of the critical hit, a <b>Blaze</b> token. Icon Bearer: 3 damage (Disgustingly Resilient: 2, no effect).',
-    ) +
-    P(`<b>Counteract</b> again: the ${N('fhg')} hits the ${N('fcfl')} with two shots of his bolt pistol. One is saved, the other is ignored with the ploy <b>Rosarius</b> (1CP).`),
+    ),
+  f: () => fo([11, 9.5], 20, { yaw: 0, p: 0.9 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Heavy Gunner counteracts',
+  fn: () => {
+    ctr('fhg');
+    shot('fhg', 'fcfl', 'Bolt pistol');
+    ply(0, 'F', 'Rosarius');
+    cp(0, -1);
+  },
+  b: () =>
+    P(`The Plague Marines may <b>counteract</b> again, with somebody else: each operative can do it only once in a Turning Point. The ${N('fhg')} shoots at the ${N('fcfl')} with his bolt pistol, because the plague spewer reaches only 7". It is one Shoot action: the second one of an <b>Astartes</b> belongs to an activation.`) +
+    AD(
+      [
+        ['Bolt pistol (4 dice, 3+): 6, 4, 2, 1', 'c6 n4 f2 f1'],
+        ['Conflagrator (Save 5+): 6, 4, 2', 'c6 f4 f2', 1],
+      ],
+      'The 6 blocks the critical hit. The normal one is ignored with the Firefight Ploy <b>Rosarius</b> (1CP, 4CP left): no damage.',
+    ),
   f: () => fo([11, 9.5], 20, { yaw: 0, p: 0.9 }),
 });
 st({
@@ -563,7 +674,8 @@ st({
   who: 0,
   h: 'Engine, 2nd activation: one flame, four targets',
   fn: () => {
-    shot('neng', 'ndro', 'Heavy flamer');
+    act('neng', 'E');
+    ['ndro', 'fic', 'fpc', 'fhg'].forEach(t => shot('neng', t, 'Heavy flamer'));
     dmg('ndro', 6);
     dmg('fpc', 2);
     dmg('fhg', 5);
@@ -571,12 +683,19 @@ st({
   },
   b: () =>
     P(`The ${N('neng')} is the last one again. The Plague Marines stand close around their Bloat-Drone, all of them within 2" of it: with <b>Torrent 2"</b> every one of them is a target. The dice are rolled for each target separately.`) +
-    UL([
-      'Bloat-Drone: four hits, two saved: <b>6 damage</b> (34/50).',
-      'Icon Bearer: three hits, all saved.',
-      'Plaguecaster: three hits, two saved, Disgustingly Resilient 5: <b>2 damage</b> (6/14).',
-      'Heavy Gunner: four hits, two saved, Disgustingly Resilient 5 and 2: <b>5 damage</b> (9/14).',
-    ]) +
+    AD(
+      [
+        ['Heavy flamer at the Bloat-Drone (5 dice, 2+, damage 3): 5, 4, 3, 2, 1', 'n5 n4 n3 n2 f1'],
+        ['Bloat-Drone (4 dice, 4+): 5, 4, 3, 1', 'n5 n4 f3 f1', 1],
+        ['At the Icon Bearer: 5, 4, 2, 1, 1', 'n5 n4 n2 f1 f1'],
+        ['Icon Bearer (Save 3+): 5, 4, 3', 'n5 n4 n3', 1],
+        ['At the Plaguecaster: 4, 3, 2, 1, 1', 'n4 n3 n2 f1 f1'],
+        ['Plaguecaster: 5, 3, 1', 'n5 n3 f1', 1],
+        ['At the Heavy Gunner: 5, 4, 3, 3, 1', 'n5 n4 n3 n3 f1'],
+        ['Heavy Gunner: 4, 3, 2', 'n4 n3 f2', 1],
+      ],
+      'Bloat-Drone: two hits get through, <b>6 damage</b> (34/50). Icon Bearer: nothing. Plaguecaster: one hit, Disgustingly Resilient 5, <b>2 damage</b> (6/14). Heavy Gunner: two hits, Disgustingly Resilient 5 and 2, <b>5 damage</b> (9/14).',
+    ) +
     P(`It could also charge now. But the ${N('ndro')} strikes back with five dice on 2+, and the Engine would rather begin the fight fresh in the next Turning Point.`) +
     `<div class="now">End of TP 2: ${FVP(2, 4)}</div>`,
   f: () => fo([9.5, 9.5], 19, { yaw: 0, p: 0.9 }),
@@ -615,14 +734,15 @@ st({
   fn: () => {
     act('neng', 'E');
     mv('neng', [[11.7, 9.4]], { max: 6, charge: 1, a: 'Charge', nochk: 1 });
+    ft('neng', 'ndro');
     dmg('ndro', 15);
     dmg('neng', 8);
     note('op:neng', '1st activation: Charge and Fight, 2AP.');
   },
   b: () =>
     P(`The ${N('neng')} <b>charges</b> the ${N('ndro')}. It is only 1.1", but <b>Crushing Impact</b> asks for a Charge, not for a distance: D3 = 2, plus 3, <b>5 damage</b>. Then <b>Fight</b>. Because of Contagion the dread saw hits on 4+.`) +
-    DI([
-      ['Engine · dread saw (5 dice, 4+, damage 4/5, Rending): 6, 4, 3, 2, 1', 'c6 n4 f3 f2 f1'],
+    AD([
+      ['Engine · dread saw (5 dice, 4+, damage 4/5, Rending): 6, 4, 3, 2, 1', 'c6 n4>c:Rending f3 f2 f1'],
       ['Bloat-Drone · fleshmower (5 dice, 2+, damage 4/5, Brutal): 5, 3, 1, 1, 1', 'n5 n3 f1 f1 f1'],
     ]) +
     P('Rending: with a critical success the 4 becomes critical too. So the Engine has two critical successes.') +
@@ -643,8 +763,10 @@ st({
   who: 1,
   h: 'Commanding Declamation needs a 6',
   fn: () => {
+    act('ndro', 'E');
     dmg('ndro', 2);
     untok('ndro', 'blaze');
+    ft('ndro', 'neng');
     dmg('neng', 9);
     dmg('ndro', 8);
     note('op:ndro', 'Injured: it hits 1 worse and has no Extra Defence any more.');
@@ -652,8 +774,8 @@ st({
   b: () =>
     P(`The ${N('ndro')} is activated. <b>Blaze</b>: D3 = 2 damage (17/50). A 5 removes the token. It has less than half of its wounds, so it is <b>injured</b> and hits 1 worse.`) +
     P(`It wants to <b>Fight</b>. The ${N('fcon')} is 4.3" away and sees it: <b>Commanding Declamation</b>. A D6 must be higher than the APL of the enemy, and for a Nemesis its <b>Control</b> counts instead: higher than 5. He rolls a <b>5</b>. Against a Plague Marine that would have been enough. Because it failed, he can try again later.`) +
-    DI([
-      ['Bloat-Drone · fleshmower (3+, injured): 6, 4, 2, 2, 1', 'c6 n4 f2 f2 f1'],
+    AD([
+      ['Bloat-Drone · fleshmower (3+, injured): 6, 4, 2, 1 and a re-rolled 2', 'c6 n4 f2 f1 r2>f1'],
       ['Engine · dread saw (4+): 5, 4, 3, 2, 1', 'n5 n4 f3 f2 f1'],
     ]) +
     FI(
@@ -672,8 +794,9 @@ st({
   ph: PH(3, FP),
   h: 'A fight does not protect a Nemesis',
   fn: () => {
+    act('fcon', 'C');
     ex('fcon');
-    ord('fpc', 'E');
+    act('fpc', 'E');
     heal('ndro', 7);
     shot('fpc', 'neng', 'Plague wind');
     dmg('neng', 2);
@@ -683,84 +806,112 @@ st({
     note('op:fcon', 'Poisoned by Poisonous Miasma: that makes him a possible target for Nurglings in the next Turning Point.');
   },
   b: () =>
-    P(`The ${N('fcon')} stays behind his rubble and is expended. Then the ${N('fpc')} uses all of his 3AP:`) +
-    UL([
-      '<b>Putrescent Vitality</b> on the Bloat-Drone: 2D6 = 3 and 4, exactly 7: it regains <b>7 wounds</b> (16/50).',
-      '<b>Plague wind</b> at the Engine: one critical hit is blocked, one normal hit gets through: <b>2 damage</b> and a Poison token.',
-      `<b>Poisonous Miasma</b> on the ${N('fcon')}, visible over the low rubble and 6.8" away: a Poison token. Being in cover does not help against it.`,
-    ]) +
+    P(`The ${N('fcon')} stays behind his rubble and is expended without an action. Then the ${N('fpc')} uses all of his 3AP. First <b>Putrescent Vitality</b> on the Bloat-Drone: 2D6 = 3 and 4, exactly 7: it regains <b>7 wounds</b> (16/50). Then <b>Plague wind</b> at the ${N('neng')}:`) +
+    AD(
+      [
+        ['Plague wind (6 dice, 3+): 5, 4, 2, 2, 1, 1', 'n5>c:Severe n4 f2 f2 f1 f1'],
+        ['Engine (4 dice, 4+): 6, 3, 2, 1', 'c6 f3 f2 f1', 1],
+      ],
+      'The critical hit is blocked, the normal one gets through: <b>2 damage</b> and a Poison token. The Engine is not wholly within its own territory any more: no success without rolling.',
+    ) +
+    P(`The third action is <b>Poisonous Miasma</b> on the ${N('fcon')}, visible over the low rubble and 6.8" away: a Poison token. Being in cover does not help against it.`) +
     R('Towering Size:', 'normally nobody can shoot at an enemy that is within control range of a friendly operative. A Nemesis can always be shot, even in the middle of a fight.'),
   f: () => fo([10.5, 10], 21, { yaw: 0, p: 0.9 }),
 });
 st({
   ph: PH(3, FP),
-  h: 'Fire at the Engine',
+  h: 'The Reliquant moves up, the Heavy Gunner fires',
   fn: () => {
+    act('frel', 'C');
     mv('frel', [[15.3, 8.6]], { max: 6 });
-    ord('fhg', 'E');
-    ord('fic', 'E');
+    ex('frel');
+    act('fhg', 'E');
     shot('fhg', 'neng', 'Plague spewer');
     dmg('neng', 3);
-    shot('fic', 'neng', 'Bolt pistol');
-    dmg('neng', 3);
-    ['frel', 'fhg', 'fic'].forEach(ex);
+    ex('fhg');
   },
   b: () =>
-    P(`${N('frel')} moves up 4" (<b>Reposition</b>, Conceal). ${N('fhg')} and ${N('fic')} see the ${N('neng')} and nothing else, so they shoot at it. The ${LK('op:fche', 'Cherub')} waits in reserve for the third time.`) +
-    DI(
+    P(`The ${N('frel')} moves up 4" (<b>Reposition</b>, Conceal) to be close to the marker in the next Turning Point. The ${N('fhg')} sees the ${N('neng')} and nothing else, so he shoots at it.`) +
+    AD(
       [
-        ['Plague spewer (5 dice, 2+, Severe): 5, 4, 2, 2, 1', 'n5 n4 n2 n2 f1'],
+        ['Plague spewer (5 dice, 2+): 5, 4, 2, 2, 1', 'n5>c:Severe n4 n2 n2 f1'],
         ['Engine (4 dice, 4+): 6, 5, 4, 2', 'c6 n5 n4 f2', 1],
-        ['Two shots with the bolt pistol, together', 'c6 n4 n3 f2 f2 f2 f1 f1'],
-        ['Engine, together', 'c6 n5 f3 f3 f2 f2 f1 f1', 1],
       ],
-      'One normal hit gets through each time: 3 + 3 damage. The Engine has 25/50.',
-    ) +
-    P('It is not wholly within its own territory any more, so it has lost the defence dice of the Imperium.'),
+      'Four hits, three saves: 3 damage. The Engine has 28/50.',
+    ),
+  f: () => fo([11, 9.6], 21, { yaw: 0, p: 0.9 }),
+});
+st({
+  ph: PH(3, FP),
+  h: 'The Cherub waits, the Icon Bearer fires twice',
+  fn: () => {
+    act('fche', 'C');
+    ex('fche');
+    act('fic', 'E');
+    shot('fic', 'neng', 'Bolt pistol');
+    atq('s', 'fic', 'neng', 'Bolt pistol', 0, {});
+    dmg('neng', 3);
+    ex('fic');
+  },
+  b: () =>
+    P(`The ${LK('op:fche', 'Cherub')} waits in reserve for the third time and is expended. Then the ${N('fic')} uses two Shoot actions (<b>Astartes</b>) against the ${N('neng')}. He keeps his place at the marker.`) +
+    AD(
+      [
+        ['1st shot (4 dice, 3+): 6, 4, 2, 1', 'c6 n4 f2 f1'],
+        ['Engine (4 dice, 4+): 6, 3, 2, 1', 'c6 f3 f2 f1', 1],
+        ['2nd shot: 3, 2, 2, 1', 'n3>c:Severe f2 f2 f1'],
+        ['Engine: 5, 4, 3, 1', 'n5 n4 f3 f1', 1],
+      ],
+      'The first shot does 3 damage, the second one is blocked by two normal saves. The Engine has 25/50: exactly half of its wounds, so it is not injured yet.',
+    ),
   f: () => fo([11, 9.6], 21, { yaw: 0, p: 0.9 }),
 });
 st({
   ph: PH(3, FP),
   who: 0,
-  h: '7 against 9: no chance for Demolish',
+  h: '8 against 9: no chance for Demolish',
   fn: () => {
     act('fcfl', 'E');
     mv('fcfl', [[14.49, 13.62], [12.51, 13.62], [12.2, 12.2]], { max: 6, nochk: 1 });
-    shot('fcfl', 'fpc', 'Twin hand flamers');
+    shot('fcfl', 'fpc', 'Twin hand flamers (twin torrent)');
     dmg('fpc', 6);
-    shot('fcfl', 'fhg', 'Twin hand flamers');
+    shot('fcfl', 'fhg', 'Twin hand flamers (twin torrent)');
     dmg('fhg', 6);
+    tok('fhg', 'blaze');
     ex('fcfl');
   },
   b: () =>
     P(`The ${N('fcfl')} has waited until all three Plague Marines were expended. <b>Reposition</b> around the rubble ${LK('tr:G', 'G')} to marker 2 (6").`) +
     CT('m2', 'So Demolish is not possible, and he uses his second AP to shoot.') +
-    DI(
+    AD(
       [
-        ['Twin hand flamers at the Plaguecaster (4 dice, 2+, damage 3): 5, 4, 2, 2', 'n5 n4 n2 n2'],
+        ['Twin hand flamers at the Plaguecaster (4 dice, 3+ because of Contagion, damage 3): 5, 4, 4, 3', 'n5 n4 n4 n3'],
         ['Plaguecaster (Save 3+): 5, 2, 1', 'n5 f2 f1', 1],
         ['At the Heavy Gunner: 6, 5, 3, 1', 'c6 n5 n3 f1'],
         ['Heavy Gunner: 4, 2, 1', 'n4 f2 f1', 1],
       ],
-      'Plaguecaster: three hits, at least 6 damage whatever Disgustingly Resilient does: <b>incapacitated</b>. Heavy Gunner: 6 damage and a Blaze token, 3/14.',
+      'Plaguecaster: three hits, at least 6 damage whatever Disgustingly Resilient does: <b>incapacitated</b>. Heavy Gunner: two hits, Disgustingly Resilient fails twice, 6 damage and a Blaze token, 3/14.',
     ),
   f: () => fo([9.8, 11], 20, { yaw: 0, p: 0.9 }),
 });
 st({
   ph: PH(3, FP),
-  h: 'Both Nemeses, 2nd activation',
+  who: 1,
+  h: 'The Bloat-Drone, 2nd activation',
   fn: () => {
-    tok('fhg', 'blaze');
+    act('ndro', 'E');
+    ft('ndro', 'neng');
     dmg('neng', 4);
     dmg('ndro', 4);
-    dmg('neng', 1);
-    dmg('ndro', 5);
     ex('ndro');
-    ex('neng');
     note('op:neng', 'Injured: less than half of its wounds.');
   },
   b: () =>
-    P(`Within 1" of an enemy the ${N('ndro')} could only fall back, and then the marker would be open. It fights:`) +
+    P(`All Plague Marines are expended, so the ${N('ndro')} is activated again. Within 1" of an enemy it could only fall back, and then the marker would be open. It fights:`) +
+    AD([
+      ['Bloat-Drone · fleshmower (3+, injured): 3, 2, 2, 1 and a re-rolled 1', 'n3 f2 f2 f1 r1>f2'],
+      ['Engine · dread saw (4+): 4, 3, 3, 2, 1', 'n4 f3 f3 f2 f1'],
+    ]) +
     FI(
       ['ndro', 16],
       ['neng', 25],
@@ -768,8 +919,26 @@ st({
         ['ndro', 'n', 4],
         ['neng', 'n', 4],
       ],
-    ) +
-    P(`Then the ${N('neng')}, at the end of the Turning Point. Its Poison token costs it 1 wound first.`) +
+    ),
+  f: () => fo([10.3, 9.3], 16, { yaw: 0.25, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Engine, 2nd activation',
+  fn: () => {
+    act('neng', 'E');
+    dmg('neng', 1);
+    ft('neng', 'ndro');
+    dmg('ndro', 5);
+    ex('neng');
+  },
+  b: () =>
+    P(`The ${N('neng')} is the last one in this Turning Point. Its Poison token costs it 1 wound first. It is injured as well, but it does not hit worse than before: Contagion and the injury do not add up.`) +
+    AD([
+      ['Engine · dread saw (4+): 6, 3, 2, 2, 1', 'c6 f3 f2 f2 f1'],
+      ['Bloat-Drone · fleshmower (3+, injured): 2, 2, 2, 1, 1', 'f2 f2 f2 f1 f1'],
+    ]) +
     FI(
       ['neng', 20],
       ['ndro', 12],
@@ -810,13 +979,14 @@ st({
   h: 'The Bloat-Drone attacks once more',
   fn: () => {
     act('ndro', 'E');
+    ft('ndro', 'neng');
     dmg('neng', 5);
     dmg('ndro', 4);
   },
   b: () =>
     P(`The Plague Marines begin with the ${N('ndro')}. It has only 7 wounds left. A Fall Back would save it for the moment, but then the Sanctifiers would control marker 2 with a ready Conflagrator beside it. So it fights, and hopes for a good roll.`) +
-    DI([
-      ['Bloat-Drone · fleshmower (3+): 6, 2, 2, 1, 1', 'c6 f2 f2 f1 f1'],
+    AD([
+      ['Bloat-Drone · fleshmower (3+): 6, 2, 2, 1 and a re-rolled 1', 'c6 f2 f2 f1 r1>f2'],
       ['Engine · dread saw (4+, injured): 5, 3, 3, 2, 1', 'n5 f3 f3 f2 f1'],
     ]) +
     FI(
@@ -836,6 +1006,7 @@ st({
   fn: () => {
     act('neng', 'E');
     dmg('neng', 1);
+    ft('neng', 'ndro');
     dmg('ndro', 3);
     ring(8.8, 9.0, 1.18 + 3, 'Violent Demise 3"', '#ff9a3d');
     dmg('fhg', 3);
@@ -845,7 +1016,12 @@ st({
     note('op:neng', '1st activation: Fight, 1AP.');
   },
   b: () =>
-    P(`The ${N('neng')} answers at once (Poison: 1 damage) and fights. As the attacker it strikes first, and the first success is enough: 4 damage against 3 wounds. The ${N('ndro')} is <b>incapacitated</b>: 2VP for the Sanctifiers at the end.`) +
+    P(`The ${N('neng')} answers at once (Poison: 1 damage) and fights. As the attacker it strikes first, and the first success is enough: 4 damage against 3 wounds.`) +
+    AD([
+      ['Engine · dread saw (4+, injured): 4, 3, 3, 2, 1', 'n4 f3 f3 f2 f1'],
+      ['Bloat-Drone · fleshmower (3+, injured): 5, 4, 2, 2, 1', 'n5 n4 f2 f2 f1'],
+    ]) +
+    P(`The ${N('ndro')} is <b>incapacitated</b>: 2VP for the Sanctifiers at the end.`) +
     R('Violent Demise:', 'before it is removed, every other operative within 3" suffers D6+1 damage, friend or foe. The roll is a 2: <b>3 damage</b> each.') +
     UL([
       `${N('fhg')}: 3 wounds left, <b>incapacitated</b>.`,
@@ -863,21 +1039,34 @@ st({
   fn: () => {
     act('fic', 'E');
     mv('fic', [[10.61, 11.39], [11.1, 12.4]], { max: 7, charge: 1, a: 'Charge', nochk: 1 });
+    ft('fic', 'fcfl');
     dmg('fcfl', 4);
     shot('fic', 'neng', 'Bolt pistol');
     ex('fic');
   },
   b: () =>
-    P(`The ${N('fic')} <b>charges</b> the ${N('fcfl')} with 3.4" (4"), across the marker. He still contests it.`) +
+    P(`The ${N('fic')} <b>charges</b> the ${N('fcfl')} with 3.4" (4"), across the marker. He still contests it. Then he fights:`) +
+    AD([
+      ['Icon Bearer · plague knife (5 dice, 3+): 6, 4, 2, 2, 1', 'c6 n4 f2 f2 f1'],
+      ['Conflagrator · gun butts (4 dice, 4+): 3, 3, 2, 1', 'f3 f3 f2 f1'],
+    ]) +
     FI(
       ['fic', 8],
       ['fcfl', 4],
       [
-        ['fic', 'c', 4],
+        ['fic', 'c', 3, 'The critical damage of 4 is 1 less: the SERMON protects him.'],
+        ['fic', 'n', 3, 'The Conflagrator has no success to block it.'],
       ],
     ) +
     P(`The ${N('fcfl')} is incapacitated. He was still ready, and the ${N('frel')} is close enough for <b>Imperial Cult Devotion</b>: one free action before he is removed. It does not help: within control range of an enemy neither Demolish nor Shoot is possible.`) +
-    P(`With his last AP the ${N('fic')} shoots at the ${N('neng')}: one hit, one save.`),
+    P(`With his last AP the ${N('fic')} shoots at the ${N('neng')}:`) +
+    AD(
+      [
+        ['Bolt pistol (4 dice, 3+): 4, 2, 1, 1', 'n4>c:Severe f2 f1 f1'],
+        ['Engine (3 dice, 4+; injured: no Extra Defence): 6, 3, 1', 'c6 f3 f1', 1],
+      ],
+      'The 6 blocks the only hit.',
+    ),
   f: () => fo([11.2, 11], 17, { yaw: 0.2, p: 0.85 }),
 });
 st({
@@ -885,6 +1074,7 @@ st({
   who: 0,
   h: 'Second attempt at marker 2: another failure',
   fn: () => {
+    act('frel', 'C');
     mv('frel', [[11.41, 9.02], [9.9, 9.0]], { max: 6, nochk: 1 });
     ex('frel');
   },
@@ -900,6 +1090,7 @@ st({
   who: 1,
   h: 'Counteract: contact blocks the action',
   fn: () => {
+    ctr('fic');
     mv('fic', [[10.2, 10.65]], { max: 2, charge: 1, a: 'Charge', nochk: 1 });
     note('op:fic', 'Within control range of the Reliquant and the Engine.');
   },
@@ -912,16 +1103,32 @@ st({
 st({
   ph: PH(4, FP),
   who: 0,
-  h: 'The Cherub arrives, the Engine retreats',
+  h: 'The Confessor moves, the Cherub arrives',
   fn: () => {
     act('fcon', 'C');
     dmg('fcon', 1);
     mv('fcon', [[14.63, 9.24], [13.85, 8.85]], { max: 6, nochk: 1 });
     untok('fcon', 'nurg');
     ex('fcon');
+    act('fche', 'C');
     put('fche', 15.5, 0.492);
     mv('fche', [[14.2, 7.0]], { max: 7, fly: 1 });
     ex('fche');
+  },
+  b: () =>
+    P(`The Plague Marines have nobody left who is ready, and the ${N('fic')} has already counteracted in this Turning Point. So the Sanctifiers finish it alone.`) +
+    UL([
+      `${N('fcon')}: Poison, 1 damage (9/10). With an APL of 1 he has one <b>Reposition</b>, 3" to the south side of the rubble. Expended.`,
+      `${N('fche')}: arrives from reserve at the bottom edge (1AP) and flies 6.6" (<b>Reposition</b>). Expended, but in the right place for the next Turning Point.`,
+    ]),
+  f: () => fo([14, 8.5], 24, { yaw: 0, p: 0.95 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'The Engine retreats',
+  fn: () => {
+    act('neng', 'E');
     dmg('neng', 1);
     mv('neng', [[15.65, 9.15]], { max: 4, back: 1, over: 1, a: 'Fall Back' });
     mv('neng', [[18.64, 8.95]], { max: 3, over: 1, a: 'Dash' });
@@ -929,11 +1136,7 @@ st({
     note('op:neng', 'More than 8" away from the Icon Bearer: out of range of his bolt pistol.');
   },
   b: () =>
-    UL([
-      `${N('fcon')}: Poison, 1 damage. With an APL of 1 he has one <b>Reposition</b>, 3" to the south side of the rubble.`,
-      `${N('fche')}: arrives from reserve at the bottom edge (1AP) and flies 6.6" (<b>Reposition</b>). It is ready for the next Turning Point.`,
-      `${N('neng')}, 2nd activation: Poison, 10/50. <b>Fall Back</b> (2AP) 4", because an injured operative has −2" Move, then <b>Dash</b> 3" (1AP).`,
-    ]) +
+    P(`${N('neng')}, 2nd activation. The Poison token costs 1 wound: 10/50. <b>Fall Back</b> (2AP) 4", because an injured operative has −2" Move, then <b>Dash</b> 3" (1AP).`) +
     P(`The Engine could fight the Icon Bearer as well. But he strikes back with five dice, and if it falls, the Plague Marines score <b>2VP</b> instead of 1VP. It has done its work: the Bloat-Drone is gone.`),
   f: () => fo([14, 8.5], 24, { yaw: 0, p: 0.95 }),
 });
@@ -981,6 +1184,7 @@ st({
     act('fcon', 'E');
     dmg('fcon', 1);
     mv('fcon', [[12.37, 9.24], [11.6, 10.2]], { max: 8, charge: 1, a: 'Charge', nochk: 1 });
+    ft('fcon', 'fic', 0, 'Plague knife');
     mv('frel', [[12.1, 9.0]], { max: 3, back: 1, a: 'Free Fall Back', nochk: 1 });
     ex('fcon');
     ply(0, 'F', 'Rosarius');
@@ -990,6 +1194,10 @@ st({
   b: () =>
     P(`${N('fcon')}: Poison, 8/10. He <b>charges</b> the ${N('fic')} (4"). <b>Lead the Procession</b> works after a Charge too, and the free move of the others can be a <b>Fall Back</b>: the ${N('frel')} leaves the ${N('fic')} for free, 2.2", and stays at the marker.`) +
     P('Then he fights. Contagion: he hits on 4+.') +
+    AD([
+      ['Confessor · Mace of Censure (4 dice, 4+): 6, 3, 2, 1', 'c6 f3 f2 f1'],
+      ['Icon Bearer · plague knife (5 dice, 3+): 6, 4, 2, 2, 1', 'c6 n4 f2 f2 f1'],
+    ]) +
     FI(
       ['fcon', 8],
       ['fic', 8],
@@ -1006,11 +1214,21 @@ st({
   who: 1,
   h: 'The Icon Bearer is stuck',
   fn: () => {
-    dmg('fcon', 6);
+    act('fic', 'E');
+    ft('fic', 'fcon', 'Plague knife');
+    dmg('fcon', 3);
+    ft('fic', 'fcon', 'Plague knife');
+    dmg('fcon', 3);
     ex('fic');
   },
   b: () =>
     P(`The ${N('fic')} has 3AP. A <b>Fall Back</b> would cost 2AP and leave the marker to the enemy. So he uses <b>Fight</b> twice (<b>Astartes</b>) and tries to kill the ${N('fcon')} quickly.`) +
+    AD([
+      ['1st fight: Icon Bearer · plague knife (5 dice, 3+): 6, 3, 2, 2, 1', 'c6 n3 f2 f2 f1'],
+      ['Confessor · Mace of Censure (4 dice, 4+): 5, 3, 2, 1', 'n5 f3 f2 f1'],
+      ['2nd fight: 6, 4, 2, 1, 1', 'c6 n4 f2 f1 f1'],
+      ['Confessor: 4, 3, 2, 2', 'n4 f3 f2 f2'],
+    ]) +
     FI(
       ['fic', 8],
       ['fcon', 8],
@@ -1027,18 +1245,37 @@ st({
 });
 st({
   ph: PH(5, FP),
-  h: 'Incentivise, and a last counteraction',
+  who: 0,
+  h: 'Incentivise: a third AP for the Reliquant',
   fn: () => {
     act('fche', 'C');
     mv('fche', [[12.45, 11.3]], { max: 7, fly: 1 });
     tok('frel', 'ince');
     ex('fche');
-    dmg('fcon', 2);
     note('op:fche', 'It contests marker 2 as well, but counts only 1 there.');
   },
   b: () =>
-    P(`The ${N('fche')} flies 4.6" over the rubble to the marker (<b>Reposition</b>) and uses <b>Incentivise</b> on the ${N('frel')}: <b>+1 APL</b> until the end of her next activation. Both must be done now, because it takes 2AP.`) +
-    P(`The Plague Marines are expended, so the ${N('fic')} <b>counteracts</b> with a Fight: one critical hit, 3 damage, and the ${N('fcon')} is <b>incapacitated</b>. The sum at the marker loses his 2.`) +
+    P(`The ${N('fche')} flies 4.6" over the rubble to the marker (<b>Reposition</b>) and uses <b>Incentivise</b> on the ${N('frel')}: <b>+1 APL</b> until the end of her next activation. That takes both of its AP. Expended.`) +
+    CT('m2'),
+  f: () => fo([11.4, 10.2], 15, { yaw: 0, p: 0.95 }),
+});
+st({
+  ph: PH(5, FP),
+  who: 1,
+  h: 'A last counteraction: the Confessor falls',
+  fn: () => {
+    ctr('fic');
+    ft('fic', 'fcon', 'Plague knife');
+    dmg('fcon', 3);
+  },
+  b: () =>
+    P(`The ${N('fic')} is expended and the only one the Plague Marines have left, so he <b>counteracts</b> with a Fight against the ${N('fcon')}:`) +
+    AD([
+      ['Icon Bearer · plague knife (5 dice, 3+): 6, 2, 2, 1, 1', 'c6 f2 f2 f1 f1'],
+      ['Confessor · Mace of Censure (4 dice, 4+; injured and Contagion): 3, 3, 2, 1', 'f3 f3 f2 f1'],
+    ]) +
+    FI(['fic', 8], ['fcon', 2], [['fic', 'c', 3, 'The Confessor has no success to block it.']]) +
+    P(`The ${N('fcon')} is <b>incapacitated</b>, and the sum at the marker loses his 2.`) +
     CT('m2', 'By a single point. Without the Cult Icon or without the Cherub it would be a tie at best.'),
   f: () => fo([11.4, 10.2], 15, { yaw: 0, p: 0.95 }),
 });
@@ -1047,6 +1284,7 @@ st({
   who: 0,
   h: 'Demolish with 3AP',
   fn: () => {
+    act('frel', 'C');
     KX.was = CT('m2');
     S.mk.forEach(m => m.id === 'm2' && ring(m.x, m.y, 1.2, 'Marker 2 removed', '#ff9a3d', 0.3));
     unmk('m2');
@@ -1065,11 +1303,15 @@ st({
   who: 0,
   h: 'The Engine stays out of reach',
   fn: () => {
+    act('neng', 'E');
+    act('neng', 'E');
     dmg('neng', 2);
     ex('neng');
   },
   b: () =>
-    P(`The ${N('neng')} still has to be activated twice, and the Poison token costs it 1 wound each time: 8/50. It does not move. ${LK('mk:m1', 'Marker 1')} in stronghold B is too far away for everybody now.`),
+    P(`Only the ${N('neng')} is left, and it has to be activated twice in a row: the Plague Marines have nobody who is ready, and the ${N('fic')} has already counteracted.`) +
+    UL(['1st activation: the Poison token costs 1 wound, 9/50. No action.', '2nd activation: 1 more wound, 8/50. No action.']) +
+    P(`${LK('mk:m1', 'Marker 1')} in stronghold B is too far away for everybody now.`),
   f: () => fo('neng', 20, { yaw: 0, p: 0.9 }),
 });
 /* ---- End ---- */

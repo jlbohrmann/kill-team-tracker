@@ -88,8 +88,8 @@ const near = (a, b, t, d = 3) => ok(Math.abs(a - b) <= d, `${t} (${Math.round(a)
   await again(true); ok((await seen('#tut')) && (await p.innerText('#tut h2, #tut h3').catch(() => '')) === h, 'tutorial: same chapter'); near(y, await Y(), 'tutorial: same place');
 
   /* ---- example game ---- */
-  const X = () => p.evaluate(() => [document.querySelector('#kx-scn').value, document.querySelector('#kx-cnt').textContent, document.querySelector('#kx-step h3').textContent, document.querySelector('#kx-view').textContent].join(' · ')).catch(() => 'closed');
-  await p.click('#appmenu summary'); await p.click('#mn-new [data-ex=open]'); await p.waitForSelector('#kx-step h3'); await p.selectOption('#kx-scn', 'ao26'); await p.waitForTimeout(200);
+  const X = () => p.evaluate(() => [(KTEX.place() || {}).id, document.querySelector('#kx-cnt').textContent, document.querySelector('#kx-step h3').textContent, document.querySelector('#kx-view').textContent].join(' · ')).catch(() => 'closed');
+  await p.click('#appmenu summary'); await p.click('#mn-new [data-ex=open]'); await p.waitForSelector('.kx-card'); ok((await p.locator('.kx-card').count()) === 8, 'eight examples to choose from'); await again(); ok(await seen('.kx-card'), 'the choice of the examples is open again'); await p.click('.kx-card[data-go=ao26]'); await p.waitForSelector('#kx-step h3'); await p.waitForTimeout(200);
   for (let k = 0; k < 7; k++) await p.click('#kx-next');
   await p.click('#kx-view'); await p.click('#kx-zin'); await p.locator('#kx .kx-main').evaluate(e => (e.scrollTop = 420)); await p.waitForTimeout(500);
   const x0 = await X(), s0 = await p.locator('#kx .kx-main').evaluate(e => e.scrollTop);

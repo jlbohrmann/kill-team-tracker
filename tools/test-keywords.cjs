@@ -33,6 +33,8 @@ const DATA = `(() => {
     t.fac.forEach(x => name(team + ' faction rule', x[0], c, own));
     t.eq.forEach(x => name(team + ' equipment', x[0], c, own));
     t.ops.forEach(o => o.ab.forEach(x => name(team + ' ability', x[0], c, own)));
+    /* operatives: their datacard, in the colour of the names; "Player" alone is the person. A rule of the team with the same name goes first */
+    t.ops.forEach(o => o.n !== 'Player' && !t.fac.concat(t.ploys, t.eq, ...t.ops.map(y => y.ab)).some(x => glBare(x[0]) === o.n) && name(team + ' operative', o.n, c, /^dct/));
   });
   /* the weapon rules of each kill team, in a game with that team; every one has a text of its own in the dice helper */
   Object.entries(TD).forEach(([team, t]) => new Set(t.ops.flatMap(o => o.wp.flatMap(w => w[6].split(', ')))).forEach(r => {

@@ -21,11 +21,11 @@ st({
       ['Angels of Death', 'n3'],
     ]) +
     UL([
-      'Ready: from TP2 the player with the initiative gains 1CP and the other one 2CP. Plague Marines 3CP, Angels of Death 4CP.',
+      'Ready: from TP2 the player with the initiative gains 1CP and the other one 2CP. Plague Marines 3CP, Angels of Death 5CP.',
       'The Cloud of Flies is removed in this Ready step.',
       '<b>Plague Marines: Contagion (1CP).</b> Until the end of the TP, enemies that have a Poison token and are within 3" of a Plague Marine, or within 3" of the Icon Bearer, get −2" Move and hit 1 worse. (In enemy territory the Icon Bearer would make it free; he is not there yet.)',
-      '<b>Angels of Death: Combat Doctrine, Tactical (0CP).</b> The Sergeant\'s ability Doctrine Warfare makes it free once per battle. Weapons gain Balanced when shooting at targets within 6".',
-      'Both pass. CP: Angels of Death 4, Plague Marines 2.',
+      '<b>Angels of Death: Combat Doctrine, Tactical (0CP).</b> Doctrine Warfare makes this doctrine free once per battle too, like Devastator in TP 1. Weapons gain Balanced when shooting at targets within 6".',
+      'Both pass. CP: Angels of Death 5, Plague Marines 2.',
     ]),
   f: { all: 1, d: 36 },
 });
@@ -89,7 +89,6 @@ st({
     ring(15.75, 11.3, around(1), null, '#ff6a5a', 0.55);
     eqDel('mine');
     dmg('war', 5);
-    ex('war');
     note('op:war', 'Hit by the mines on his way: 5 damage (D3+3 with a roll of 2). 9/14 left.');
   },
   b: () =>
@@ -107,6 +106,7 @@ st({
   who: AOD,
   h: 'Fight over the wall',
   fn: () => {
+    ft('war', 'icn');
     tok('war', 'poison');
     dmg('war', 3);
     dmg('icn', 4);
@@ -121,11 +121,11 @@ st({
     P(
       `The Warrior stands outside the low wall, the Icon Bearer inside, visible and within 1": both are in control range, so the Warrior can <b>Fight</b> (1AP) over the wall. Through a door it would work from up to 2" away: that is the Volkus action <b>Door Fight</b>.`,
     ) +
-    DI(
+    AD(
       [
         [
           'Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Rending (from Aggressive): because he rolled a critical success, one normal success becomes critical too',
-          'c6 c5 n4 f2 f1',
+          'c6 n5>c:Rending n4 f2 f1',
         ],
         [
           'Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison. The Angels of Death use <b>Tilting Shields</b>: in this fight only a rolled 6 is critical for the enemy, so Severe does nothing',
@@ -201,9 +201,9 @@ st({
     P(
       `The ${N('snp')} answers. The Plaguecaster stands about as high as he does, so this time there is no Vantage bonus; only Sharpshooter gives Accurate 1. Cover would not help either: Saturate ignores cover saves.`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 1 automatic, rolls 6, 4, 2. No Balanced: the Tactical doctrine only works within 6"', 'a c6 n4 f2'],
+        ['Attack: 1 automatic, rolls 6, 4, 1. No Balanced: the Tactical doctrine only works within 6"', 'a:Accurate c6 n4 f1'],
         ['Defence (no cover save because of Saturate)', 'n4 f2 f1', 1],
       ],
       '1 crit + 2 normal against 1 normal save: one normal hit is blocked. Crit 4 (Disgustingly Resilient 5: → 3) + normal 3 (roll 2: stays 3). <b>6 damage</b>: 14 → 8.',
@@ -227,7 +227,7 @@ st({
     ) +
     P('<b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).') +
     R('Torrent 2":', 'after the first target he could also shoot every other valid target within 2" of it. There is nobody else here.') +
-    DI(
+    AD(
       [
         ['Attack', 'c6 n4 n3 n2 f1'],
         ['Defence: Warrior, Save 3+', 'f2 f1 f1', 1],
@@ -249,10 +249,10 @@ st({
     P(
       `The ${N('hvy')} stays put again (Sharpshooter) and uses <b>Astartes</b>: two Shoot actions in one activation. A second heavy bolter shot costs 1 AP more, so 1AP + 2AP = his whole APL of 3. The Heavy Gunner has the heavy rubble ${LK('tr:H', 'H')} right in front of him: cover, but not obscured, because it is within 1" of him.`,
     ) +
-    DI(
+    AD(
       [
-        ['1st shot (1AP): 1 automatic + 6, 4, 2, 1', 'a c6 n4 f2 f1'],
-        ['Defence: cover save + 1 die (Piercing Crits 1)', 'cv n3', 1],
+        ['1st shot (1AP): 1 automatic + 6, 4, 2, 1', 'a:Accurate c6 n4 f2 f1'],
+        ['Defence: cover save + 1 die (Piercing Crits 1)', 'cv:Cover_save n3', 1],
       ],
       'Two normal saves block both normal hits; the crit hits for 5 (Disgustingly Resilient 2: no effect). 8 → 3.',
     ),
@@ -270,10 +270,10 @@ st({
   },
   b: () =>
     P('2nd shot (2AP) at the same target.') +
-    DI(
+    AD(
       [
-        ['2nd shot: 1 automatic + 5, 4, 1. Severe: no crit, so one normal hit becomes a crit', 'a n5 n4 f1'],
-        ['Defence: cover save + 1 die (the Severe crit also triggers Piercing Crits)', 'cv f2', 1],
+        ['2nd shot: 1 automatic + 5, 4, 2, 1. Severe: no crit, so one normal hit becomes a crit', 'a:Accurate n5>c:Severe n4 f2 f1'],
+        ['Defence: cover save + 1 die (the Severe crit also triggers Piercing Crits)', 'cv:Cover_save f2', 1],
       ],
       'The cover save blocks a normal hit, the crit (5) and a normal hit (4) get through. The Heavy Gunner is <b>incapacitated</b>.',
     ),

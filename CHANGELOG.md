@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v85 (2027-01-02)
+- Artifact version: `1798852770-3231`
+- Artifact SHA-256: `5996a0bacb6215fb…`
+- Example missions: selection screen, every activation told in order, map with measuring and labels, folded lists. Every attack lists all active effects of both sides, dice changed by a rule are marked. Names of operatives open their datacard, in a colour of their own. Operatives left in the score box, range rings on the map, names on the map can be switched on or off, symbols for ranged and melee, no zoom by tapping twice
+
 ## v84 (2027-01-01)
 - Artifact version: `1798835585-07a9`
 - Artifact SHA-256: `db316ac5b6c18cff…`

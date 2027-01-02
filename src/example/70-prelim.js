@@ -85,7 +85,7 @@ st({
     UL([
       'The players pick one of the killzone maps before the battle. Here it is the terrain of <b>Volkus map 2</b> of 2025; the objective markers are placed by the players.',
       'Both teams use nearly all their faction rules and faction equipment. Every coloured term can be tapped.',
-      'Dice results are made up, but resolved by the rules. TP 1 and TP 2 are shown action by action, the shorter TP 3 and TP 4 with the most important activations. The official rules are binding.',
+      'Dice results are made up, but resolved by the rules. Every activation and every counteraction is told in its order. The official rules are binding.',
     ]),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
@@ -211,7 +211,7 @@ st({
   fn: () => {
     act('smiss', 'C');
     mv('smiss', [[11.3, 20.8]], { max: 6 });
-    shot('smiss', 'ginc', 'Sanctification Orb', { seen: 1 });
+    shot('smiss', 'ginc', 'Sanctification Orb', { seen: 1, noatk: 1 });
     tok('ginc', 'doused');
     ex('smiss');
   },
@@ -223,48 +223,138 @@ st({
 });
 st({
   ph: PH(1, FP),
-  h: 'Both teams move up',
+  h: 'The Blood Herald and the Confessor move up',
   fn: () => {
     act('gher', 'C');
     mv('gher', [[19.4, 12.2]], { max: 7 });
     mv('gher', [[19.2, 15.0]], { max: 3, a: 'Dash' });
+    ex('gher');
     act('sconf', 'C');
     mv('sconf', [[8.8, 8.8]], { max: 6 });
-    act('gskc', 'C');
-    mv('gskc', [[19.7, 16.6]], { max: 7, door: 1 });
-    act('scfl', 'C');
-    mv('scfl', [[8.4, 10.1]], { max: 6 });
-    act('gas1', 'C');
-    mv('gas1', [[18.0, 3.95]], { max: 7 });
-    act('sdca', 'C');
-    mv('sdca', [[9.6, 9.9]], { max: 6 });
-    act('gas2', 'C');
-    mv('gas2', [[21.2, 12.1]], { max: 7 });
-    act('smira', 'C');
-    mv('smira', [[6.6, 9.2], [7.4, 7.6]], { max: 6 });
-    act('gimp', 'C');
-    mv('gimp', [[23.6, 12.0]], { max: 7 });
-    act('spers', 'C');
-    mv('spers', [[7.4, 10.6]], { max: 6 });
-    act('gstk', 'C');
-    mv('gstk', [[20.4, 19.6]], { max: 7 });
-    act('sdrill', 'C');
-    mv('sdrill', [[10.1, 1.4]], { max: 6 });
-    act('srel', 'C');
-    mv('srel', [[6.8, 9.4]], { max: 6 });
-    act('ssalv', 'C');
-    mv('ssalv', [[6.2, 10.2]], { max: 6 });
-    act('scher', 'C');
-    mv('scher', [[6.4, 11.3]], { max: 7 });
-    S.ops.forEach(o => ex(o.id));
+    ex('sconf');
   },
   b: () =>
-    P('The players keep alternating, everyone with a Conceal order. In short:') +
+    P('The players keep alternating. Nobody has a target yet, so the next activations are only moves, all with a <b>Conceal</b> order:') +
     UL([
-      `${SB(1)}: the ${GP('gher', 'Blood Herald')} moves 6" and dashes 3" behind ruin F. The ${GP('gskc', 'Skullclaimer')} goes through the door of ruin D (5.5", counted 6", + 1" for the door) and waits beside him. One ${GP('gas1', 'Aspirant')} takes the southern lane below stronghold A. The other ${GP('gas2', 'Aspirant')} and the ${GP('gimp', 'Impaler')} stay back in the central lane, the ${GP('gstk', 'Stalker')} follows the Inciter.`,
-      `${SB(0)}: the ${GP('sconf', 'Confessor')} stands at the open corner of ruin C. The ${GP('scfl', 'Conflagrator')}, the ${GP('sdca', 'Death Cult Assassin')}, the ${GP('spers', 'Persecutor')}, the ${GP('srel', 'Reliquant')} and the ${GP('ssalv', 'Salvationist')} gather around him, all within his 6" SERMON; the ${GP('smira', 'Miraculist')} waits inside the ruin, the ${GP('sdrill', 'Drill Abbot')} follows the Preacher.`,
-      'The group is more than 8" from every enemy: nothing the Goremongers have reaches it this Turning Point.',
+      `The ${GP('gher', 'Blood Herald')} makes a <b>Reposition</b> of ${ML(0)} towards the Centre marker and a <b>Dash</b> of ${ML(1)} behind ruin F.`,
+      `The ${GP('sconf', 'Confessor')} makes a <b>Reposition</b> of ${ML(2)} to the open corner of ruin C. His SERMON reaches 6", so the others will gather around him. He does not use his second AP.`,
     ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  h: 'The Skullclaimer and the Conflagrator',
+  fn: () => {
+    act('gskc', 'C');
+    mv('gskc', [[19.7, 16.6]], { max: 7, door: 1 });
+    ex('gskc');
+    act('scfl', 'C');
+    mv('scfl', [[8.4, 10.1]], { max: 6 });
+    ex('scfl');
+  },
+  b: () =>
+    UL([
+      `The ${GP('gskc', 'Skullclaimer')} makes a <b>Reposition</b> through the door of ruin D, ${ML(0)}, and waits beside the Blood Herald. Going through a door costs 1" more.`,
+      `The ${GP('scfl', 'Conflagrator')} makes a <b>Reposition</b> of ${ML(1)} and stands beside the Confessor.`,
+    ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  h: 'An Aspirant and the Death Cult Assassin',
+  fn: () => {
+    act('gas1', 'C');
+    mv('gas1', [[18.0, 3.95]], { max: 7 });
+    ex('gas1');
+    act('sdca', 'C');
+    mv('sdca', [[9.6, 9.9]], { max: 6 });
+    ex('sdca');
+  },
+  b: () =>
+    UL([
+      `The first ${GP('gas1', 'Aspirant')} takes the southern lane below stronghold A: <b>Reposition</b> of ${ML(0)}. From there he threatens the South marker.`,
+      `The ${GP('sdca', 'Death Cult Assassin')} makes a <b>Reposition</b> of ${ML(1)} and stands in front of the Confessor.`,
+    ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  h: 'The second Aspirant and the Miraculist',
+  fn: () => {
+    act('gas2', 'C');
+    mv('gas2', [[21.2, 12.1]], { max: 7 });
+    ex('gas2');
+    act('smira', 'C');
+    mv('smira', [[6.6, 9.2], [7.4, 7.6]], { max: 6 });
+    ex('smira');
+  },
+  b: () =>
+    UL([
+      `The second ${GP('gas2', 'Aspirant')} moves ${ML(0)} up the central lane and stays behind the others.`,
+      `The ${GP('smira', 'Miraculist')} moves ${ML(1)} into ruin C and waits there, out of sight.`,
+    ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  h: 'The Impaler and the Persecutor',
+  fn: () => {
+    act('gimp', 'C');
+    mv('gimp', [[23.6, 12.0]], { max: 7 });
+    ex('gimp');
+    act('spers', 'C');
+    mv('spers', [[7.4, 10.6]], { max: 6 });
+    ex('spers');
+  },
+  b: () =>
+    UL([
+      `The ${GP('gimp', 'Impaler')} moves only ${ML(0)} and stays at the back of the central lane: his fleshskewer needs a target within 8" first.`,
+      `The ${GP('spers', 'Persecutor')} moves ${ML(1)} and joins the group around the Confessor.`,
+    ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  h: 'The Stalker and the Drill Abbot',
+  fn: () => {
+    act('gstk', 'C');
+    mv('gstk', [[20.4, 19.6]], { max: 7 });
+    ex('gstk');
+    act('sdrill', 'C');
+    mv('sdrill', [[10.1, 1.4]], { max: 6 });
+    ex('sdrill');
+  },
+  b: () =>
+    UL([
+      `The ${GP('gstk', 'Stalker')} follows the Inciter to the north, ${ML(0)}. He is the last of the 8 Goremongers.`,
+      `The ${GP('sdrill', 'Drill Abbot')} follows the Preacher along the south edge, ${ML(1)}.`,
+    ]),
+  f: { all: 1, d: 34 },
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The last three Sanctifiers',
+  fn: () => {
+    act('srel', 'C');
+    mv('srel', [[6.8, 9.4]], { max: 6 });
+    ex('srel');
+    act('ssalv', 'C');
+    mv('ssalv', [[6.2, 10.2]], { max: 6 });
+    ex('ssalv');
+    act('scher', 'C');
+    mv('scher', [[6.4, 11.3]], { max: 7 });
+    ex('scher');
+  },
+  b: () =>
+    P('All Goremongers are expended, but three Sanctifiers are still ready. They are activated one after the other:') +
+    UL([
+      `The ${GP('srel', 'Reliquant')} moves ${ML(0)} and stands behind the Confessor.`,
+      `The ${GP('ssalv', 'Salvationist')} moves ${ML(1)} and joins them: its Conversion Field helps everyone within 6".`,
+      `The ${GP('scher', 'Cherub')} moves ${ML(2)} and stays close to the Conflagrator.`,
+    ]) +
+    R('No counteraction:', 'after each of these activations the Goremongers could <b>counteract</b>, but only with an operative that has an Engage order. All of them have Conceal.') +
+    P('The group is more than 8" from every enemy: nothing the Goremongers have reaches it this Turning Point.'),
   f: { all: 1, d: 36 },
 });
 /* ---- TP 2 ---- */
@@ -303,7 +393,7 @@ st({
   h: 'The Missionary burns the Inciter',
   fn: () => {
     act('smiss', 'E');
-    shot('smiss', 'ginc', 'Ministorum flamer', { seen: 1 });
+    shot('smiss', 'ginc', 'Ministorum flamer', { seen: 1, a: [['Spread the Word', 'Severe'], ['Doused', 'Seek', 0, 'E']] });
     dmg('ginc', 8);
     untok('ginc', 'doused');
     tok('ginc', 'blaze');
@@ -313,7 +403,7 @@ st({
   b: () =>
     P(`The ${GP('smiss', 'Missionary')} changes to <b>Engage</b> and shoots the Inciter, 5.6" away. Doused gives his flamer Seek, so the Inciter is a valid target in spite of Conceal and cover.`) +
     R('Spread the Word:', 'no other Sanctifier is within 6" of him: his weapons have Severe. Here he rolls a critical anyway.') +
-    DI(
+    AD(
       [
         ['Missionary · Ministorum flamer: 4 dice, hits on 2+, damage 4 (critical 4), Saturate, Torrent 2", Blaze', 'c6 n4 n3 f1'],
         ['Inciter · saves on 5+, no cover save (Saturate); Augmented Endurance re-rolls one dice', 'r1>n5 f3 f2', 1],
@@ -357,9 +447,9 @@ st({
   },
   b: () =>
     P(`The ${GP('sprea1', 'Preacher')} (<b>Engage</b>) uses <b>Initiate Transmission</b> on the South marker, then shoots the southern Aspirant, 3.5" away. The Aspirant has a Conceal order, but there is no terrain within 1" of him: he is not in cover.`) +
-    DI(
+    AD(
       [
-        ['Preacher · hand flamer: 4 dice, hits on 2+, damage 3 (critical 3), Saturate, Blaze. Purity Seals: one of the two fails is discarded, the other becomes a normal success', 'n5 n3 n1 f1'],
+        ['Preacher · hand flamer: 4 dice, hits on 2+, damage 3 (critical 3), Saturate, Blaze. Purity Seals: one of the two fails is discarded, the other becomes a normal success', 'n5 n3 f1>n:Purity_Seals f1>x:Purity_Seals'],
         ['Aspirant · saves on 5+; Augmented Endurance re-rolls one dice, still a miss', 'n5 r2>f4 f3', 1],
       ],
       'Three normal hits, one blocked: 6 damage, Aspirant 4/10. No critical hit, so no Blaze token.',
@@ -376,6 +466,7 @@ st({
     gt('gas1', 0);
     heal('gas1', 3);
     mv('gas1', [[15.0, 3.6]], { max: 9, charge: 1 });
+    ft('gas1', 'sprea1');
     dmg('sprea1', 5);
     dmg('gas1', 4);
     dmg('sprea1', 5);
@@ -385,8 +476,8 @@ st({
   b: () =>
     P(`The ${GP('gas1')} first uses <b>Rejuvenate</b> (tank half → empty): D3+1 = 3, now 7/10. Then an <b>Engage</b> order and a <b>Charge</b> of 3" (4") into the Preacher, with his chainglaive (Rending). An empty tank gives him nothing from Enhanced Violence.`) +
     R('No SERMON:', 'the Preacher is more than 6" from the Confessor, and <b>Defend the Faith</b> works only while he controls the marker: now both contest it, 2 APL against 2.') +
-    DI([
-      ['Aspirant · chainglaive: 4 dice, hits on 3+, damage 4 (critical 5), Rending turns one normal success into a critical: 2 critical, 1 normal', 'c6 n4 n3 f2'],
+    AD([
+      ['Aspirant · chainglaive: 4 dice, hits on 3+, damage 4 (critical 5), Rending turns one normal success into a critical: 2 critical, 1 normal', 'c6 n4>c:Rending n3 f2'],
       ['Preacher · chainsword: 4 dice, hits on 4+, damage 4 (critical 5): 2 normal successes', 'n5 n4 f3 f1'],
     ]) +
     FI(['gas1', 7], ['sprea1', 7], [['gas1', 'c', 5], ['sprea1', 'n', 4], ['gas1', 'c', 5, 'The Gore Tank goes back up to half.']]) +
@@ -400,14 +491,15 @@ st({
   fn: () => {
     act('sdrill', 'E');
     mv('sdrill', [[13.4, 2.6]], { max: 8, charge: 1 });
+    ft('sdrill', 'gas1');
     dmg('gas1', 4);
     ex('sdrill');
   },
   b: () =>
     P(`The ${GP('sdrill', 'Drill Abbot')} charges 3.5" (4") and swings his great hammer (Brutal, Shock).`) +
-    DI([
+    AD([
       ['Drill Abbot · great hammer: 4 dice, hits on 4+, damage 4 (critical 4)', 'n5 n4 f3 f1'],
-      ['Aspirant · chainglaive: Balanced (half tank) re-rolls one miss, which hits', 'n4 r2>n3 f2 f1'],
+      ['Aspirant · chainglaive: injured, hits on 4+. Balanced (half tank) re-rolls one miss, still a miss', 'n4 r2>f3 f2 f1'],
     ]) +
     FI(['sdrill', 7], ['gas1', 3], [['sdrill', 'n', 4, 'He falls before he can strike.']]) +
     P('1 Goremonger down (kill grade 1 needs 2). The Drill Abbot controls the South marker, which is still transmitting.'),
@@ -422,7 +514,7 @@ st({
     tok('gher', 'apl');
     mv('gher', [[19.1, 13.3], [16.7, 12.0]], { max: 7 });
     trm('c');
-    shot('gher', 'scfl', 'Icon of Khorne');
+    shot('gher', 'scfl', 'Icon of Khorne', { sv: 4, d: [['Conversion Field', 'Save 4+']] });
     dmg('scfl', 3);
     ex('gher');
     note('op:gher', 'Mania: APL 3 until his next activation. Gore Tank half → empty → half (Khorne\'s Favour).');
@@ -434,7 +526,7 @@ st({
       '<b>Initiate Transmission</b>: the Centre marker transmits.',
       '<b>Shoot</b> the Conflagrator with the Icon of Khorne, 7.4" away (Range 8").',
     ]) +
-    DI(
+    AD(
       [
         ['Blood Herald · Icon of Khorne: 4 dice, hits on 2+, damage 4 (critical 4), Saturate', 'c6 n4 n3 f1'],
         ['Conflagrator · saves on 4+ instead of 5+ (Conversion Field). The Emperor Protects re-rolls the 2', 'n5 r2>n4 f1', 1],
@@ -465,7 +557,7 @@ st({
   fn: () => {
     act('gimp', 'E');
     mv('gimp', [[18.1, 11.75]], { max: 7 });
-    shot('gimp', 'scher', 'Fleshskewer (ranged)');
+    shot('gimp', 'scher', 'Fleshskewer (ranged)', { sv: 4, d: [['Conversion Field', 'Save 4+']] });
     mv('scher', [[15.5, 11.4]], { max: 6, charge: 1, a: 'Drag' });
     dmg('scher', 10);
     gt('gimp', 2);
@@ -474,7 +566,7 @@ st({
   },
   b: () =>
     P(`The ${GP('gimp', 'Impaler')} (<b>Engage</b>) makes a <b>Reposition</b> of 5.5" (6") beside the Herald and throws his fleshskewer at the Cherub, 7.4" away. The Cherub has a Conceal order, but no cover.`) +
-    DI(
+    AD(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Stun, Drag', 'c6 n4 n3 f2'],
         ['Cherub · saves on 4+ (Conversion Field), only 2 dice (Piercing Crits 1). The Emperor Protects re-rolls the 3, still a miss', 'r3>f1 f2', 1],
@@ -492,8 +584,8 @@ st({
   fn: () => {
     act('scfl', 'E');
     mv('scfl', [[12.4, 10.2]], { max: 6 });
-    shot('scfl', 'gher', 'Twin hand flamers');
-    shot('scfl', 'gimp', 'Twin hand flamers');
+    shot('scfl', 'gher', 'Twin hand flamers', { w: 'Twin hand flamers (twin torrent)', d: [['Impending Apotheosis', '1 normal damage ignored']] });
+    shot('scfl', 'gimp', 'Twin hand flamers', { w: 'Twin hand flamers (twin torrent)' });
     dmg('gher', 6);
     tok('gher', 'blaze');
     dmg('gimp', 3);
@@ -504,14 +596,14 @@ st({
   },
   b: () =>
     P(`The ${GP('scfl', 'Conflagrator')} (<b>Engage</b>, 3AP): <b>Reposition</b> 4", <b>Shoot</b>, <b>Dash</b> 1.7" (2") back beside stronghold B. With <b>Twin Torrent</b> it shoots two targets, each with its own dice: the Herald (3.5") and the Impaler (4.8").`) +
-    DI(
+    AD(
       [
         ['Against the Herald: 4 dice, hits on 2+, damage 3 (critical 3), Saturate, Blaze', 'c6 n5 n3 n2'],
         ['Blood Herald · saves on 5+; Augmented Endurance re-rolls one dice', 'n5 r1>f3 f2', 1],
       ],
       'Three hits left: critical 3, normal 3 + 3. <b>Impending Apotheosis</b> (once per battle) ignores one Normal Dmg. 6 damage: Herald 5/11, and a <b>Blaze</b> token.',
     ) +
-    DI(
+    AD(
       [
         ['Against the Impaler', 'n4 n3 f1 f1'],
         ['Impaler · saves on 5+; full tank: Augmented Endurance re-rolls all misses', 'r1>n5 r2>f4 r3>f3', 1],
@@ -542,6 +634,7 @@ st({
   fn: () => {
     act('spers', 'E');
     mv('spers', [[14.8, 11.6]], { max: 8, charge: 1 });
+    ft('spers', 'gher', '', '', { a: [['Gory Totem', 'no re-rolls', 1]] });
     dmg('gher', 6);
     cp(1, -1);
     ply(1, 'F', 'Destructive Demise');
@@ -552,9 +645,9 @@ st({
   b: () =>
     P(`The ${GP('spers', 'Persecutor')} (<b>Engage</b>) charges 7.5" (8") past the corner of stronghold B into the Blood Herald.`) +
     R('Gory Totem:', 'he is within 3" of it: he could not re-roll attack dice, not even with Ardent Eradication.') +
-    DI([
+    AD([
       ['Persecutor · eviscerator: 4 dice, hits on 4+, damage 5 (critical 6), Brutal', 'c6 n5 f3 f1'],
-      ['Blood Herald · chainblade: Relentless (full tank), Rending', 'c6 n5 r2>n4 r1>f2'],
+      ['Blood Herald · chainblade: injured, hits on 4+. Relentless (full tank), Rending', 'c6 n5>c:Rending r2>n4 r1>f2'],
     ]) +
     FI(['spers', 7], ['gher', 5], [['spers', 'c', 6]]) +
     R('Destructive Demise (1CP, 2CP left):', 'the Herald falls with a full Gore Tank: D3+2 = 4 damage to the Persecutor, 3/7. That does not come from Normal or Critical Dmg, so the SERMON does not help.') +
@@ -569,6 +662,8 @@ st({
     act('gskc', 'E');
     mv('gskc', [[19.2, 13.6], [16.2, 13.0]], { max: 9, charge: 1 });
     dmg('spers', 2);
+    gt('gskc', 1);
+    ft('gskc', 'spers', '', '', { d: [['Fanatical Retribution', 'one last strike']] });
     dmg('spers', 4);
     dmg('gskc', 5);
     cp(1, 1);
@@ -583,9 +678,9 @@ st({
   b: () =>
     P(`The ${GP('gskc', 'Skullclaimer')} charges 3" + 3" (4" + 4" = 8") around ruin F.`) +
     R('Rake (Sanguavitae):', 'D3 = 2 damage after the charge: Persecutor 1/7. Tank full → half.') +
-    DI([
+    AD([
       ['Skullclaimer · great chainaxe: 4 dice, hits on 3+, damage 5 (critical 6), Brutal; Balanced re-rolls one miss', 'n5 n4 r1>n3 f2'],
-      ['Persecutor · eviscerator', 'c6 n4 f2 f1'],
+      ['Persecutor · eviscerator: injured, hits on 5+', 'c6 f4 f2 f1'],
     ]) +
     FI(
       ['gskc', 10],
@@ -609,7 +704,7 @@ st({
   fn: () => {
     act('smira', 'E');
     mv('smira', [[11.6, 10.0]], { max: 6 });
-    shot('smira', 'gskc', 'Holy light', { seen: 1 });
+    shot('smira', 'gskc', 'Holy light', { seen: 1, dn: 3, d: [['Chaos Sigil', 'Piercing 1 lower']] });
     dmg('gskc', 8);
     ex('smira');
     note('op:smira', 'Holy light used (Limited 1).');
@@ -617,7 +712,7 @@ st({
   b: () =>
     P(`The ${GP('smira', 'Miraculist')} (<b>Engage</b>) comes out of ruin C, 4.8" (5"), and shoots <b>Holy light</b> at the Skullclaimer, 4.4" away: damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1.`) +
     R('Chaos Sigil (Goremonger equipment):', 'once per Turning Point: Piercing gets 1 worse, so Piercing 1 is ignored. He rolls all three defence dice.') +
-    DI(
+    AD(
       [
         ['Miraculist · Holy light: 4 dice, hits on 2+', 'c6 n5 n2 f1'],
         ['Skullclaimer · saves on 5+; Augmented Endurance re-rolls one dice', 'n5 r1>f2 f3', 1],
@@ -635,10 +730,13 @@ st({
     mv('gas2', [[15.4, 11.6], [13.3, 11.1]], { max: 9, charge: 1 });
     cp(1, -1);
     ply(1, 'F', 'Unbridled Aggression');
+    ft('gas2', 'smira', '', 'Fists', { d: [['Miracle', 'keeps 1 wound']] });
     dmg('smira', 6);
     dmg('gas2', 1);
     mv('smira', [[9.0, 11.2]], { max: 3, back: 1, a: 'Miracle: Fall Back' });
     mv('gas2', [[12.4, 11.3]], { max: 2, charge: 1, a: 'Charge' });
+    gt('gas2', 0);
+    ft('gas2', 'scfl');
     dmg('scfl', 4);
     gt('gas2', 1);
     ex('gas2');
@@ -648,8 +746,8 @@ st({
   },
   b: () =>
     P(`The second ${GP('gas2')} charges 5.8" + 2.2" (6" + 3" = 9") right through his own ranks (allowed) into the Miraculist. <b>Unbridled Aggression</b> (1CP, 2CP left): Severe, because he charged.`) +
-    DI([
-      ['Aspirant · chainglaive: 4 dice, hits on 3+, damage 4 (critical 5). Balanced re-rolls one miss. No critical, so Severe turns the 5 into one', 'c5 n4 r1>n3 f2'],
+    AD([
+      ['Aspirant · chainglaive: 4 dice, hits on 3+, damage 4 (critical 5). Balanced re-rolls one miss. No critical, so Severe turns the 5 into one', 'n5>c:Severe n4 r1>n3 f2'],
       ['Miraculist · fists: 2 dice, hits on 5+, damage 1 (critical 2)', 'n5 f3'],
     ]) +
     FI(
@@ -666,8 +764,8 @@ st({
       '<b>Obsessive Bloodlust</b>: no enemy is within his control range any more, so he makes a free <b>Charge</b> of 0.9" (1") into the Conflagrator (4/7).',
       '<b>Fury</b> (Gore Tank half → empty): he can fight twice in this activation, the second time for free.',
     ]) +
-    DI([
-      ['Aspirant · second fight, empty tank: no Balanced. Rending makes the 4 critical too', 'c6 n4 f2 f1'],
+    AD([
+      ['Aspirant · second fight, empty tank: no Balanced. Rending makes the 4 critical too', 'c6 n4>c:Rending f2 f1'],
       ['Conflagrator · gun butts: 4 dice, hits on 4+', 'n4 f3 f2 f1'],
     ]) +
     FI(['gas2', 9], ['scfl', 4], [['gas2', 'c', 4, 'Damage 5, 1 less because of the SERMON. The kill fills his tank to half.']]) +
@@ -686,6 +784,7 @@ st({
     mv('ssalv', [[7.8, 11.4]], { max: 3, a: 'Procession' });
     cp(0, -1);
     ply(0, 'F', 'Ardent Eradication');
+    ft('sconf', 'gas2');
     dmg('gas2', 5);
     dmg('sconf', 4);
     dmg('gas2', 5);
@@ -696,9 +795,9 @@ st({
     P(`The ${GP('sconf', 'Confessor')} (<b>Engage</b>) charges 2.6" (3") into the Aspirant.`) +
     R('Lead the Procession:', 'after his move, each Sanctifier that benefits from the SERMON and sees him may make a free Charge, Fall Back or Reposition of up to 3": the Death Cult Assassin, the Reliquant and the Salvationist move up.') +
     R('Ardent Eradication (1CP, 2CP left):', 'the target is within 6" of the ORATOR: he re-rolls his two misses.') +
-    DI([
+    AD([
       ['Confessor · Mace of Censure: 4 dice, hits on 3+, damage 5 (critical 5), Brutal, Shock', 'n5 n3 r2>c6 r1>f2'],
-      ['Aspirant · chainglaive: Balanced (half tank) re-rolls one miss; Rending makes the 4 critical too: 2 critical successes', 'c6 r2>n4 f2 f1'],
+      ['Aspirant · chainglaive: Balanced (half tank) re-rolls one miss; Rending makes the 4 critical too: 2 critical successes', 'c6 r2>n4>c:Rending f2 f1'],
     ]) +
     FI(
       ['sconf', 10],
@@ -734,6 +833,7 @@ st({
   fn: () => {
     act('sdca', 'E');
     mv('sdca', [[14.9, 12.0]], { max: 8, charge: 1 });
+    ft('sdca', 'gskc');
     dmg('gskc', 6);
     shot('sdca', 'gimp', 'Throwing knives');
     dmg('gimp', 2);
@@ -741,13 +841,13 @@ st({
   },
   b: () =>
     P(`The ${GP('sdca', 'Death Cult Assassin')} (APL 3, <b>Engage</b>) charges 3.9" (4") into the Skullclaimer (1/10).`) +
-    DI([
+    AD([
       ['Death Cult Assassin · ritual blades: 4 dice, hits on 2+, damage 4 (critical 6)', 'c6 n4 n3 n2'],
-      ['Skullclaimer · great chainaxe: Balanced (half tank)', 'n5 n3 r1>f2 f1'],
+      ['Skullclaimer · great chainaxe: injured, hits on 4+. Balanced (half tank) re-rolls one miss, still a miss', 'n5 f3 r1>f2 f1'],
     ]) +
     FI(['sdca', 8], ['gskc', 1], [['sdca', 'c', 6]]) +
     P('With no enemy in control range she uses her third AP for her throwing knives (Silent) at the Impaler, 2.1" away:') +
-    DI(
+    AD(
       [
         ['Death Cult Assassin · throwing knives: 4 dice, hits on 3+, damage 2 (critical 5)', 'n4 n3 f2 f1'],
         ['Impaler · full tank: Augmented Endurance re-rolls all misses', 'r2>n5 r1>f4 r3>f2', 1],
@@ -762,12 +862,13 @@ st({
   who: 1,
   h: 'Counteract',
   fn: () => {
-    shot('gimp', 'sdca', 'Fleshskewer (ranged)');
+    ctr('gimp');
+    shot('gimp', 'sdca', 'Fleshskewer (ranged)', { sv: 4, d: [['Conversion Field', 'Save 4+']] });
     dmg('sdca', 3);
   },
   b: () =>
     P(`All Goremongers are expended, but the Sanctifiers still have ready operatives. So the Goremongers can <b>counteract</b> after each of their activations: an expended operative with an Engage order performs one 1AP action for free, once per Turning Point. The ${GP('gimp', 'Impaler')} shoots back.`) +
-    DI(
+    AD(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5)', 'n5 n3 f2 f1'],
         ['Death Cult Assassin · saves on 4+ (Conversion Field)', 'n4 f3 f1', 1],
@@ -784,15 +885,23 @@ st({
     act('ssalv', 'C');
     heal('smira', 4);
     ex('ssalv');
+  },
+  b: () =>
+    P(`The ${GP('ssalv', 'Salvationist')} (Conceal) uses the <b>Medikit</b> (1AP) on the Miraculist, within its control range: 2D3 = 4 wounds back, 5/7. It stays beside her and does not use its second AP.`) +
+    R('No counteraction:', 'the Impaler has already counteracted in this Turning Point. The Bloodtaker, the Inciter and the Stalker have a Conceal order, and the other Goremongers are incapacitated.'),
+  f: () => fo([9.5, 10], 15, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Reliquant stays back',
+  fn: () => {
     act('srel', 'C');
     ex('srel');
   },
   b: () =>
-    UL([
-      `The ${GP('ssalv', 'Salvationist')} uses the <b>Medikit</b> (1AP) on the Miraculist, within its control range: 2D3 = 4 wounds back, 5/7.`,
-      `The ${GP('srel', 'Reliquant')} is the last one and stays near the Confessor with Conceal.`,
-    ]),
-  f: () => fo([9.5, 10], 15, { yaw: 0.2, p: 0.8 }),
+    P(`The ${GP('srel', 'Reliquant')} is the last ready operative. It is activated with <b>Conceal</b> and performs no action: it already stands near the Confessor, and with every step forward it would be a target. Again no Goremonger can counteract, so the Firefight phase ends.`),
+  f: () => fo([10, 9.6], 15, { yaw: 0.2, p: 0.8 }),
 });
 st({
   ph: 'TP 2 · End',
@@ -851,6 +960,7 @@ st({
   fn: () => {
     act('gstk', 'E');
     gt('gstk', 0);
+    ft('gstk', 'sdca', '', '', { a: [['Rage', '+1 Atk', 0, 'R']], n: [5], d: [['Bladed Stance', 'blocks first']] });
     dmg('sdca', 4);
     dmg('gstk', 2);
     dmg('sdca', 3);
@@ -862,8 +972,8 @@ st({
   },
   b: () =>
     P(`The ${GP('gstk', 'Stalker')} fights with <b>Rage</b> (tank half → empty): 5 dice instead of 4.`) +
-    DI([
-      ['Stalker · pickrippers: 5 dice, hits on 3+, damage 4 (critical 5). Rending makes one normal success critical: 2 critical, 2 normal', 'c6 n5 n4 n3 f2'],
+    AD([
+      ['Stalker · pickrippers: 5 dice, hits on 3+, damage 4 (critical 5). Rending makes one normal success critical: 2 critical, 2 normal', 'c6 n5>c:Rending n4 n3 f2'],
       ['Death Cult Assassin · ritual blades: 4 dice, hits on 2+, damage 4 (critical 6)', 'n5 n2 f1 f1'],
     ]) +
     FI(
@@ -891,9 +1001,10 @@ st({
     mv('smira', [[11.8, 10.5]], { max: 3, a: 'Procession' });
     mv('ssalv', [[10.75, 11.3]], { max: 3, a: 'Procession' });
     mv('srel', [[11.7, 9.2]], { max: 3, a: 'Procession' });
-    dmg('gstk', 3);
     cp(0, -1);
     ply(0, 'F', 'Rosarius');
+    ft('sconf', 'gstk', '', '', { a: [['Gory Totem', 'no re-rolls', 1], ['Rosarius', '1 normal success ignored']] });
+    dmg('gstk', 3);
     dmg('gstk', 5);
     cp(1, -1);
     ply(1, 'F', 'Destructive Demise');
@@ -904,8 +1015,8 @@ st({
   b: () =>
     P(`The ${GP('sconf', 'Confessor')} charges 3.5" (4") into the Stalker, and with <b>Lead the Procession</b> the Miraculist, the Salvationist and the Reliquant follow by up to 3" each.`) +
     R('Gory Totem:', 'the Confessor is within 3" of it: no re-rolls. But <b>Purity Seals</b> are not a re-roll: with two fails he discards one and keeps the other as a normal success.') +
-    DI([
-      ['Confessor · Mace of Censure: 4 dice, hits on 3+, damage 5 (critical 5), Brutal, Shock: 3 normal successes', 'n5 n4 n2 f1'],
+    AD([
+      ['Confessor · Mace of Censure: 4 dice, hits on 3+, damage 5 (critical 5), Brutal, Shock: 3 normal successes', 'n5 n4 f2>n:Purity_Seals f1>x:Purity_Seals'],
       ['Stalker · pickrippers: 4 dice, hits on 3+', 'n4 f2 f1 f1'],
     ]) +
     FI(
@@ -930,9 +1041,9 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 1);
-    shot('gimp', 'sconf', 'Fleshskewer (ranged)', { seen: 1 });
     cp(0, -1);
     ply(0, 'F', 'Unwavering Devotion');
+    shot('gimp', 'sconf', 'Fleshskewer (ranged)', { seen: 1, to: 'ssalv', dn: 2, a: [['Gore-Fuel', 'Severe']], d: [['Imperial Cult Symbols', '1 critical becomes normal']] });
     dmg('ssalv', 6);
     tok('ssalv', 'stun');
     ex('gimp');
@@ -940,10 +1051,10 @@ st({
   b: () =>
     P(`The ${GP('gimp', 'Impaler')} uses <b>Gore-Fuel</b> (1AP, tank full → half): his next fleshskewer attack has Severe. Then he aims at the wounded Confessor, 2.5" away.`) +
     R('Unwavering Devotion (1CP, 1CP left):', 'the Salvationist, visible to and within 3" of the Confessor, throws itself in the way and becomes the target. The corner of stronghold A gives the Confessor cover, and the Salvationist is treated the same way.') +
-    DI(
+    AD(
       [
-        ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5). No critical, so Severe turns the 5 into one', 'c5 n4 n3 f1'],
-        ['Salvationist · Piercing Crits 1 leaves two dice: one cover save and one roll, on 5+. The Emperor Protects re-rolls the 2, still a miss', 'cv r2>f3', 1],
+        ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5). No critical, so Severe turns the 5 into one', 'n5>n:Severe+Imperial_Cult_Symbols n4 n3 f1'],
+        ['Salvationist · Piercing Crits 1 leaves two dice: one cover save and one roll, on 5+. The Emperor Protects re-rolls the 2, still a miss', 'cv:Cover_save r2>f3', 1],
       ],
       '<b>Imperial Cult Symbols</b> (once per Turning Point): the critical success becomes a normal one. One is blocked, 4 − 1 (SERMON) = 3 twice: 6 damage, Salvationist <b>1/7</b>. Stun still counts: −1 APL (✷).',
     ) +
@@ -958,13 +1069,14 @@ st({
     act('smira', 'E');
     mv('smira', [[16.9, 12.7]], { max: 8, charge: 1 });
     ring(16.9, 12.7, O('smira').r + 1, '1"', '#ffb050');
+    atq('s', 'smira', 'gimp', 'Wreathe in fire', 0, {});
     dmg('gimp', 4);
     ex('smira');
     note('op:smira', '5/7. Miracle, Holy light and Wreathe in Fire are used up.');
   },
   b: () =>
     P(`The ${GP('smira', 'Miraculist')} charges 5.6" (6") past the Confessor into the Impaler and uses <b>Wreathe in Fire</b> (Shoot, 1AP): the only Sanctifier weapon that may be fired within control range of an enemy. Everyone else within 1" of her burns, she does not. Gory Tenacity helps only in fights.`) +
-    DI(
+    AD(
       [
         ['Miraculist · Wreathe in Fire: 4 dice, hits on 2+, damage 4 (critical 4), Blast 1", Blaze', 'c6 n4 n3 f1'],
         ['Impaler · saves on 5+', 'c6 n5 f2', 1],
@@ -982,6 +1094,8 @@ st({
     act('gbt', 'E');
     mv('gbt', [[19.8, 12.1], [18.3, 13.3]], { max: 9, charge: 1 });
     dmg('smira', 2);
+    gt('gbt', 1);
+    ft('gbt', 'smira', '', 'Fists');
     dmg('smira', 4);
     gt('gbt', 2);
     cp(0, -1);
@@ -992,9 +1106,9 @@ st({
   },
   b: () =>
     P(`The ${GP('gbt', 'Bloodtaker')} charges 2.7" + 1.9" (3" + 2" = 5") into the Miraculist. <b>Rake</b> (tank full → half): 2 damage, she has 3/7.`) +
-    DI([
+    AD([
       ['Bloodtaker · ritual blade: 4 dice, hits on 3+, damage 3 (critical 5), Ritual', 'c6 n4 f2 f1'],
-      ['Miraculist · fists: 2 dice, hits on 5+', 'n5 f2'],
+      ['Miraculist · fists: 2 dice, injured, hits on 6+', 'f5 f2'],
     ]) +
     FI(['gbt', 10], ['smira', 3], [['gbt', 'c', 4, 'Damage 5, 1 less because of the SERMON. <b>Ritual</b>: his Gore Tank goes up to full.']]) +
     P('Her Miracle is used up: 6 Sanctifiers down.') +
@@ -1031,9 +1145,9 @@ st({
   },
   b: () =>
     P(`The ${GP('ginc', 'Inciter')} (<b>Engage</b>) uses <b>Dash and Spray</b> (1AP): a free Dash of 0.9" (1") to a clear line, then a free Shoot with the focused autopistols, 2.4" away.`) +
-    DI(
+    AD(
       [
-        ['Inciter · dual autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Devastating 1. Ceaseless re-rolls both 1s, Rending makes one normal success critical: 2 critical, 2 normal', 'c6 n4 r1>n5 r1>n3'],
+        ['Inciter · dual autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Devastating 1. Ceaseless re-rolls both 1s, Rending makes one normal success critical: 2 critical, 2 normal', 'c6 n4>c:Rending r1>n5 r1>n3'],
         ['Missionary · saves on 5+', 'f4 f3 f1', 1],
       ],
       'Devastating 1 twice: 2. Four hits of 2: 8. Together 10 damage: the Missionary (8) is <b>incapacitated</b>.',
@@ -1048,28 +1162,84 @@ st({
 st({
   ph: PH(3, FP),
   who: 0,
-  h: 'South and Centre transmit',
+  h: 'The Reliquant transmits from the Centre',
   fn: () => {
     act('srel', 'E');
     mv('srel', [[13.2, 9.9]], { max: 6 });
     trm('c');
     ex('srel');
+  },
+  b: () =>
+    P('All Goremongers are expended. The Sanctifiers still have three ready operatives: the Reliquant, the Drill Abbot and the Salvationist. They activate them one after the other, and after each of them the Goremongers may counteract.') +
+    P(`The ${GP('srel', 'Reliquant')} (<b>Engage</b>) makes a <b>Reposition</b> of ${ML(0)} to the Centre marker and uses <b>Initiate Transmission</b> with the second AP. No enemy is within its control range.`) +
+    CT('c'),
+  f: () => fo([14.5, 10.8], 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'The Bloodtaker counteracts',
+  fn: () => {
+    ctr('gbt');
+    shot('gbt', 'sconf', 'Autopistol', { seen: 1 });
+  },
+  b: () =>
+    P('The Goremongers have three expended operatives with an <b>Engage</b> order: the Bloodtaker, the Impaler and the Inciter. Each may counteract once per Turning Point with one 1AP action, and only one of them after each enemy activation.') +
+    P(`First the ${GP('gbt', 'Bloodtaker')}: <b>Shoot</b> with his autopistol at the wounded ${GP('sconf', 'Confessor')} (4/10).`) +
+    AD(
+      [
+        ['Bloodtaker · autopistol: 4 dice, hits on 4+, damage 2 (critical 3)', 'n4 f3 f2 f1'],
+        ['Confessor · saves on 5+. The Emperor Protects re-rolls the 2', 'n5 r2>f3 f1', 1],
+      ],
+      'The only hit is blocked: no damage. A counteraction is no activation, so his Blaze token does nothing yet.',
+    ),
+  f: () => fo([16.4, 11.8], 17, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Drill Abbot transmits from the South',
+  fn: () => {
     act('sdrill', 'C');
     trm('s');
     ex('sdrill');
+  },
+  b: () =>
+    P(`The ${GP('sdrill', 'Drill Abbot')} changes to <b>Conceal</b> and uses <b>Initiate Transmission</b> at the South marker, which has been safe since TP 2. He stays there and does not use his second AP.`),
+  f: () => fo('sdrill', 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'The Impaler counteracts',
+  fn: () => {
+    ctr('gimp');
+    shot('gimp', 'sconf', 'Fleshskewer (ranged)', { seen: 1 });
+  },
+  b: () =>
+    P(`The ${GP('gimp', 'Impaler')} (1/10) is next: <b>Shoot</b> with his fleshskewer at the ${GP('sconf', 'Confessor')}. He has lost more than half of his wounds, so he hits on 4+ only.`) +
+    AD(
+      [
+        ['Impaler · fleshskewer: 4 dice, hits on 4+ (injured), damage 4 (critical 5)', 'n5 f3 f2 f1'],
+        ['Confessor · one cover save (corner of stronghold A), two rolls on 5+. The Emperor Protects re-rolls the 2, still a miss', 'cv:Cover_save r2>f4 f1', 1],
+      ],
+      'The cover save blocks the only hit: no damage. Gore-Fuel helped only his first attack.',
+    ),
+  f: () => fo([16.4, 11.4], 17, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Salvationist waits',
+  fn: () => {
     act('ssalv', 'C');
     ex('ssalv');
     untok('ssalv', 'stun');
   },
   b: () =>
-    P('All Goremongers are expended, and the Sanctifiers have three operatives left:') +
-    UL([
-      `The ${GP('srel', 'Reliquant')} moves 1.7" (2") to the Centre marker and uses <b>Initiate Transmission</b>.`,
-      `The ${GP('sdrill', 'Drill Abbot')} does the same at the South marker, which has been safe since TP 2.`,
-      `The ${GP('ssalv', 'Salvationist')} has only 1 AP (Stun) and stays near the Confessor.`,
-    ]) +
-    P('The Goremongers could counteract with the Bloodtaker, the Impaler or the Inciter (Engage), each for one 1AP action. They have no better target than the Confessor, and the autopistol of the Bloodtaker misses him.'),
-  f: { all: 1, d: 34 },
+    P(`The ${GP('ssalv', 'Salvationist')} (1/7) has only 1AP because of <b>Stun</b>. The Medikit would need the Confessor within its control range, and he is ${fmt(gap('ssalv', 'sconf'))} away. So it does nothing and keeps its <b>Conceal</b> order: from here, within 3" of him, it can use Unwavering Devotion for him again. The Stun token goes at the end of this activation.`) +
+    R('The last counteraction:', `only the ${GP('ginc', 'Inciter')} is left. No Sanctifier is within the 8" of his autopistols, and with a move he would leave the North marker. The Goremongers pass.`),
+  f: () => fo('ssalv', 18, { yaw: 0.2, p: 0.8 }),
 });
 st({
   ph: 'TP 3 · End',
@@ -1123,7 +1293,11 @@ st({
     mv('gbt', [[16.2, 11.7]], { max: 9, charge: 1 });
     cp(0, -1);
     ply(0, 'F', 'Unwavering Devotion');
+    gt('gbt', 1);
+    ft('gbt', 'ssalv');
     dmg('ssalv', 4);
+    gt('gbt', 2);
+    ft('gbt', 'sconf', '', '', { no: ['Unwavering Devotion'] });
     dmg('sconf', 4);
     gt('gbt', 2);
     ex('gbt');
@@ -1132,15 +1306,15 @@ st({
   b: () =>
     P(`The ${GP('gbt', 'Bloodtaker')} is activated: Blaze inflicts 2 (8/10), then a D6 of 3 puts the fire out. He charges 2.6" (3") into the Confessor and uses <b>Fury</b> (tank full → half): two fights.`) +
     R('Unwavering Devotion (1CP, 1CP left):', 'the Salvationist, within 3", takes the first fight in place of the Confessor.') +
-    DI([
+    AD([
       ['Bloodtaker · ritual blade: Balanced (half tank) re-rolls one miss', 'n5 n4 r1>n3 f2'],
-      ['Salvationist · soulstave: 3 dice, hits on 5+', 'n5 f3 f1'],
+      ['Salvationist · soulstave: 3 dice, injured, hits on 6+', 'f5 f3 f1'],
     ]) +
     FI(['gbt', 8], ['ssalv', 1], [['gbt', 'n', 3, '<b>Ritual</b>: his Gore Tank goes up to full.']]) +
     P('The second fight (free), now with a full tank: Relentless.') +
-    DI([
+    AD([
       ['Bloodtaker · ritual blade: damage 3 (critical 5)', 'c6 n5 r2>n4 r1>f2'],
-      ['Confessor · Mace of Censure', 'n5 n3 f2 f1'],
+      ['Confessor · Mace of Censure: injured, hits on 4+', 'n5 f3 f2 f1'],
     ]) +
     FI(['gbt', 8], ['sconf', 4], [['gbt', 'c', 4, 'Damage 5, 1 less because of the SERMON. Rosarius works only against Normal Dmg.']]) +
     P('9 Sanctifiers down: kill grade 4 for the Goremongers (+1VP). With the Confessor the SERMON ends.'),
@@ -1161,7 +1335,7 @@ st({
     P(`The ${GP('srel', 'Reliquant')} and the Bloodtaker both contest the Centre marker, APL 2 against 2.`) +
     R('Cult Icon:', 'the marker is within 4" of the Reliquant and a Sanctifier contests it, so the Sanctifiers count 1 APL more: 3 against 2. They control it.') +
     P('The Bloodtaker is not within its control range, so it can use <b>Initiate Transmission</b> and then shoot him, 2.4" away:') +
-    DI(
+    AD(
       [
         ['Reliquant · hand flamer: 4 dice, hits on 2+, damage 3 (critical 3), Saturate, Blaze', 'n5 n4 n2 f1'],
         ['Bloodtaker · saves on 5+', 'n5 f3 f2', 1],
@@ -1179,19 +1353,38 @@ st({
     dmg('gimp', 1);
     ex('gimp');
     vp(0, 1);
+  },
+  b: () =>
+    P(`The Goremongers still have the Impaler and the Inciter, and both must be activated. The ${GP('gimp', 'Impaler')} goes first: <b>Blaze</b> inflicts D3 = 1, and he falls before he can use Rejuvenate. The Miraculist has her revenge.`) +
+    P('6 Goremongers down: kill grade 4 for the Sanctifiers (+1VP).'),
+  f: () => fo('gimp', 17, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'The Drill Abbot transmits again',
+  fn: () => {
     act('sdrill', 'C');
     trm('s');
     ex('sdrill');
+  },
+  b: () =>
+    P(`The ${GP('sdrill', 'Drill Abbot')}, the last ready Sanctifier, uses <b>Initiate Transmission</b> at the South marker. He could not reach the Centre in time to change anything there, so he stays.`),
+  f: () => fo('sdrill', 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'The Inciter transmits from the North',
+  fn: () => {
     act('ginc', 'C');
     trm('n');
     ex('ginc');
   },
   b: () =>
-    UL([
-      `The ${GP('gimp', 'Impaler')} must be activated: <b>Blaze</b> inflicts D3 = 1, and he falls before he can use Rejuvenate. The Miraculist has her revenge: 6 Goremongers down, kill grade 4 for the Sanctifiers (+1VP).`,
-      `The ${GP('sdrill', 'Drill Abbot')} starts the transmission in the South, the ${GP('ginc', 'Inciter')} in the North. Neither can reach another marker in time.`,
-    ]),
-  f: { all: 1, d: 34 },
+    P(`The ${GP('ginc', 'Inciter')} (5/10) is the last operative of the battle. He uses <b>Initiate Transmission</b> at the North marker and stays with a <b>Conceal</b> order. The next enemy is far beyond the 8" of his autopistols.`) +
+    P('Nobody is ready any more, so there are no counteractions either: the Firefight phase ends.'),
+  f: () => fo('ginc', 18, { yaw: 0.2, p: 0.8 }),
 });
 chap('End of the battle');
 st({

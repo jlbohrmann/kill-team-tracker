@@ -192,7 +192,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   const exl = await p.evaluate(async () => {
     const out = [], x = s => [...document.querySelectorAll('#kx ' + s)], seen = {};
     let nb = 0;
-    for (const id of [...document.querySelectorAll('#kx-scn option')].map(o => o.value)) {
+    for (const id of KTEX.ids()) {
       KTEX.open(0, id);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const n = KTEX._KX.compile().length;
@@ -213,7 +213,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   /* row below the score cards, as in the tracker: in every example and step; a Tac Op is "hidden" until the step that reveals it */
   const exo = await p.evaluate(() => {
     const out = {}, txt = e => e.innerText.replace(/\s+/g, ' ').trim();
-    for (const id of [...document.querySelectorAll('#kx-scn option')].map(o => o.value)) {
+    for (const id of KTEX.ids()) {
       KTEX.open(0, id);
       const l = out[id] = [], n = KTEX._KX.compile().length;
       for (let i = 0; i < n; i++) {

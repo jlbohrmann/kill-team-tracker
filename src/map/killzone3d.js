@@ -11,6 +11,7 @@ const K = (() => {
     meas = false,
     placing = null /* how it was drawn, in pixels: {lab: name [x, y, w, h], at: its middle, foot: outline, area: distance of its rule} (tools/test-placing.cjs) */,
     PL = null /* the thing that is being placed (rules/placing): {s, k, M, x, y, z, r, lv: chosen level, fz: height set with the arrows up and down (undefined = it stands on a surface), back: from the step} */,
+    range = null /* ring of the selected thing: {r, Q: outline in pixels} */,
     PLst = 0.1 /* inches per press of an arrow button */,
     dragP = null,
     mA = null,
@@ -29,6 +30,7 @@ const K = (() => {
     lbl = false /* types of the terrain, doors, names */,
     ter = false /* letters of the terrain. Default: only the markers and equipment are shown (mk), without names */,
     mk = true,
+    opn = false /* names of the operatives, switched on their own */,
     sel = null,
     pieces = [],
     faces = [],
@@ -511,22 +513,9 @@ const K = (() => {
     cx.stroke();
     cx.setLineDash([]);
   }
-  let UNIT = (() => {
-    try {
-      return localStorage.getItem('kt-unit') === 'cm' ? 'cm' : 'in';
-    } catch (e) {
-      return 'in';
-    }
-  })();
-  const CM = () => UNIT === 'cm';
-  const fin = v => (Math.round(v * 10) / 10).toFixed(1).replace('.0', '').replace('.', ',') + '"';
-  const fcm = v => {
-    const c = Math.round(v * 25.4) / 10;
-    return (c >= 100 ? String(Math.round(c)) : c.toFixed(1).replace('.0', '')).replace('.', ',') + ' cm';
-  };
-  const f1 = v => (CM() ? fcm(v) : fin(v));
-  const ftk = v => (CM() ? String(Math.round(v * 2.54)) : fin(v));
+  const f1 = MU.len;
   const cline = () => ((curLay().dz || {}).ax === 'y' ? 'y' : 'x');
+  const rul = () => ({ bw: BW(), bh: BH(), ortho, seg, tag, ring });
   function clDist(bb) {
     const [x0, y0, x1, y1] = bb,
       mx = BW() / 2,
@@ -538,22 +527,8 @@ const K = (() => {
     const bw = BW(),
       bh = BH();
     if (dims) {
-      const stp = CM() ? 10 / 2.54 : 6;
-      const xs = [];
-      for (let x = 0; x <= bw + 0.01; x += stp) xs.push(x);
-      if (Math.abs(xs[xs.length - 1] - bw) > ((0.5 * stp) / 6) * (CM() ? 1.6 : 1)) xs.push(bw);
-      const ys = [];
-      for (let y = stp; y <= bh + 0.01; y += stp) ys.push(y);
-      if (Math.abs(ys[ys.length - 1] - bh) > ((0.5 * stp) / 6) * (CM() ? 1.6 : 1)) ys.push(bh);
       const off = ortho ? 0.9 : 1.2;
-      xs.forEach(x => {
-        seg([x, 0, 0], [x, -0.5, 0], '#d9d3c0');
-        tag([x, -off, 0], ftk(x));
-      });
-      ys.forEach(y => {
-        seg([0, y, 0], [-0.5, y, 0], '#d9d3c0');
-        tag([-(ortho ? 1.1 : 1.4), y, 0], ftk(y));
-      });
+      rulScale(rul());
       const el = EL() || {};
       if (!ortho) {
         tag([bw / 2, -2.4, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
@@ -588,41 +563,9 @@ const K = (() => {
     }
   }
   function overlay() {
-    const bw = BW(),
-      bh = BH(),
-      p = pieces.find(x => x.id === sel);
-    if (p && dims) {
-      const [x0, y0, x1, y1] = p.bb,
-        hc = '#ff8f86';
-      seg([x0, y0 - 0.6, 0.05], [x1, y0 - 0.6, 0.05], hc, 2);
-      seg([x0, y0 - 0.9, 0.05], [x0, y0 - 0.3, 0.05], hc, 2);
-      seg([x1, y0 - 0.9, 0.05], [x1, y0 - 0.3, 0.05], hc, 2);
-      tag([(x0 + x1) / 2, y0 - 1.2, 0.05], f1(x1 - x0), '#fff', 'rgba(150,40,34,.9)');
-      seg([x1 + 0.6, y0, 0.05], [x1 + 0.6, y1, 0.05], hc, 2);
-      seg([x1 + 0.3, y0, 0.05], [x1 + 0.9, y0, 0.05], hc, 2);
-      seg([x1 + 0.3, y1, 0.05], [x1 + 0.9, y1, 0.05], hc, 2);
-      tag([x1 + 1.4, (y0 + y1) / 2, 0.05], f1(y1 - y0), '#fff', 'rgba(150,40,34,.9)');
-      if (!ortho) {
-        seg([x1, y0, 0], [x1, y0, p.top], hc, 2);
-        tag([x1, y0, p.top / 2], 'H ' + f1(p.top), '#fff', 'rgba(150,40,34,.9)');
-      }
-      const ex = x0 < bw - x1 ? [[0, (y0 + y1) / 2], [x0, (y0 + y1) / 2], x0] : [[x1, (y0 + y1) / 2], [bw, (y0 + y1) / 2], bw - x1];
-      seg([ex[0][0], ex[0][1], 0.05], [ex[1][0], ex[1][1], 0.05], '#e9d77a', 1.5, [5, 4]);
-      tag([(ex[0][0] + ex[1][0]) / 2, ex[0][1], 0.05], f1(ex[2]), '#1a1c19', 'rgba(233,215,122,.95)');
-      const ey = y0 < bh - y1 ? [[(x0 + x1) / 2, 0], [(x0 + x1) / 2, y0], y0] : [[(x0 + x1) / 2, y1], [(x0 + x1) / 2, bh], bh - y1];
-      seg([ey[0][0], ey[0][1], 0.05], [ey[1][0], ey[1][1], 0.05], '#e9d77a', 1.5, [5, 4]);
-      tag([ey[0][0], (ey[0][1] + ey[1][1]) / 2, 0.05], f1(ey[2]), '#1a1c19', 'rgba(233,215,122,.95)');
-    }
-    if (meas && mA) {
-      [1, 2, 3, 6].forEach(r => ring(mA[0], mA[1], r, 'rgba(65,169,201,.55)', 1, [4, 4]));
-      [1, 2, 3, 6].forEach(r => tag([mA[0] + r, mA[1], 0.05], r + '"', '#cfeaf3', 'rgba(18,20,17,.7)'));
-      ring(mA[0], mA[1], 0.25, '#41a9c9', 3);
-      if (mB) {
-        ring(mB[0], mB[1], 0.25, '#41a9c9', 3);
-        seg([mA[0], mA[1], 0.06], [mB[0], mB[1], 0.06], '#41a9c9', 3);
-        tag([(mA[0] + mB[0]) / 2, (mA[1] + mB[1]) / 2, 0.06], f1(Math.hypot(mB[0] - mA[0], mB[1] - mA[1])), '#fff', 'rgba(30,110,140,.95)');
-      }
-    }
+    const p = pieces.find(x => x.id === sel);
+    if (p && dims) rulPiece(rul(), p.bb, p.top);
+    if (meas) rulMeasure(rul(), mA, mB);
   }
   const LV = norm([-0.45, -0.7, 0.85]);
   function shade(m, n, hi, zt) {
@@ -820,7 +763,9 @@ const K = (() => {
         }),
       );
     /* the area its rule covers; while it is being placed: placeNow */
-    if (M.r && !act) {
+    const rg = sel === id && !act && plRg(M);
+    if (rg) late.push(() => rangeTop(thingOut(m, M, 0), rg[0], z));
+    else if (M.r && !act) {
       const f = () => {
         if (!M.oval) return ring(m.x, m.y, (M.R || PLR) + M.r, M.col, 2, [6, 5], z);
         cx.strokeStyle = M.col;
@@ -836,6 +781,11 @@ const K = (() => {
       else f();
     }
   }
+  /* the distance of the rule of the selected thing: a ring of its own on top of everything, its number on the line */
+  const rangeTop = (P, r, z) => {
+    const Q = rangeRing(cx, proj, W, P, r, z);
+    range = Q && { r, Q };
+  };
   /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] (shared/symbols) */
   const symPath = k => svgPaths(k, /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k]);
   const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [`rgba(${sideDark(s)},.95)`, '#fff']);
@@ -902,7 +852,7 @@ const K = (() => {
   function placeNow(o) {
     const { m, M } = o,
       z = m.z || 0,
-      rg = M.r || (M.rg && M.rg[0]) || 0,
+      rg = (plRg(M) || [0])[0],
       top = M.b ? M.b[2] : M.oval ? M.h0 : 0.32,
       px = (P, h) => vpCut(P.map(p => proj([p[0], p[1], h])), proj).map(p => p.slice(0, 2)),
       foot = px(thingOut(m, M, 0.06), z + (ortho || !M.b ? top : 0.04)),
@@ -989,14 +939,6 @@ const K = (() => {
       cx.fillText(M.n, X + i + (w - i) / 2, Y + 14.5);
     };
   }
-  /* the line at the distance k around the outline P: round at the corners, as it is measured */
-  const plRound = (P, k) =>
-    Array.from({ length: 72 }, (_, i) => {
-      const a = (i * Math.PI) / 36,
-        u = [Math.cos(a), Math.sin(a)],
-        q = P.reduce((b, p) => (p[0] * u[0] + p[1] * u[1] > b[0] * u[0] + b[1] * u[1] + 1e-9 ? p : b));
-      return [q[0] + u[0] * k, q[1] + u[1] * k];
-    });
   /* its name beside the symbol, while there is room; always when it is selected or being placed. An operative: order, name, wounds as a line */
   function thingName({ m, M, act, t, now }) {
     if (now) return now();
@@ -1007,7 +949,7 @@ const K = (() => {
       s1 = M.sh || M.n,
       [x, y0, b, h, up = 0] = t,
       i = o ? h - 1 : 0;
-    if (!lbl && !on) return;
+    if (!(o ? opn : lbl) && !on) return;
     cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
     cx.textAlign = 'center';
     const long = s => cx.measureText(s + (st ? ' · ' + st : '')).width + 8 + i,
@@ -1373,7 +1315,7 @@ const K = (() => {
     C0 = cam();
     OMc = ortho ? OM() : null;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx.clearRect(0, 0, W, H);
+    cx.clearRect(0, 0, W + 1, H + 1);
     labNew();
     const L = curLay(),
       bw = BW(),
@@ -1456,6 +1398,7 @@ const K = (() => {
         mkDisc(x, y, r, [233, 215, 122], false, z);
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
         obTag(faces, n0, [x - r, y - r, z, x + r, y + r, z + 0.3]);
+        if (sel === 'mk:' + mi) late.push(() => rangeTop(Array.from({ length: 24 }, (_, i) => [x + Math.cos((i * Math.PI) / 12) * r, y + Math.sin((i * Math.PI) / 12) * r]), 1, z));
     });
     things.forEach(o => thing(o, late));
     if (ortho)
@@ -1477,6 +1420,7 @@ const K = (() => {
         if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
       });
     }
+    range = null;
     late.forEach(f => f());
     if (L.ov) ovTop(L.ov);
     dTags = [];
@@ -1598,6 +1542,7 @@ const K = (() => {
       cx.textAlign = 'center';
       cx.fillText(msg, W / 2, H / 2 + 5);
     }
+    $('kzopn').hidden = !things.some(o => o.M.op);
     /* what a tap or a drag does now; nothing else is written on the map */
     const lg = meas ? 'Measure: tap two points on the floor' : '';
     $('kzleg').textContent = lg;
@@ -1730,8 +1675,8 @@ const K = (() => {
   const ubtn = () => {
     const b = $('kzunit');
     if (b) {
-      b.textContent = 'Unit: ' + (CM() ? 'cm' : 'inches');
-      b.classList.toggle('on', CM());
+      b.textContent = MU.name();
+      b.classList.toggle('on', MU.cm());
     }
   };
   const btn = () => {
@@ -1971,24 +1916,7 @@ const K = (() => {
       return;
     }
     if (meas) {
-      const dd = mA && mB ? Math.hypot(mB[0] - mA[0], mB[1] - mA[1]) : null;
-      el.innerHTML = `<h3>Measure</h3><p class="sm">Tap point A and then point B on the board. A third tap starts a new measurement. The rings around A show 1", 2", 3" and 6". Measurements are horizontal on the floor.</p>${
-        dd != null
-          ? `<p style="font-family:var(--hd);font-size:30px;margin:4px 0">${f1(dd)}</p>${CM() ? `<p class="hint" style="margin-top:-2px">= ${fin(dd)} · rules distances stay in inches</p>` : ''}<div class="row">${[
-              [1, 'Control range'],
-              [2, '2"'],
-              [3, 'Dash'],
-              [6, '6"'],
-            ]
-              .map(
-                ([v, l]) =>
-                  `<span class="chip" style="${dd <= v ? 'border-color:var(--ok);color:var(--ok)' : ''}">${dd <= v ? '✓' : '✗'} ≤${v}" ${l !== v + '"' ? l : ''}</span>`,
-              )
-              .join('')}</div>`
-          : mA
-            ? '<p class="sm">Point A set. Now tap point B.</p>'
-            : ''
-      }<p class="hint">Measured in the model. Measure on the table for actual moves.${S.cfg.kz === 'gallowdark' || S.cfg.kz === 'tombworld' ? ' In this killzone distances are measured around walls.' : ''}</p>`;
+      el.innerHTML = `<h3>Measure</h3><p class="sm">Tap point A and then point B on the board. A third tap starts a new measurement. The rings around A show 1", 2", 3" and 6". Measurements are horizontal on the floor.</p>${rulText(mA, mB)}<p class="hint">Measured in the model. Measure on the table for actual moves.${S.cfg.kz === 'gallowdark' || S.cfg.kz === 'tombworld' ? ' In this killzone distances are measured around walls.' : ''}</p>`;
       return;
     }
     if (typeof sel === 'string' && /^(door|mk|tmk):/.test(sel)) {
@@ -2060,6 +1988,10 @@ const K = (() => {
       mk = !mk;
       $('kzmk').textContent = 'Markers: ' + (mk ? 'on' : 'off');
     }
+    if (c === 'opn') {
+      opn = !opn;
+      $('kzopn').firstElementChild.checked = opn;
+    }
     /* back to the lists: nothing is selected, measured or being placed */
     if (c === 'desel') {
       sel = PL = null;
@@ -2071,10 +2003,7 @@ const K = (() => {
       $('kzdim').textContent = 'Dimensions: ' + (dims ? 'on' : 'off');
     }
     if (c === 'unit') {
-      UNIT = CM() ? 'in' : 'cm';
-      try {
-        localStorage.setItem('kt-unit', UNIT);
-      } catch (e) {}
+      MU.swap();
       ubtn();
       info();
     }
@@ -2176,6 +2105,7 @@ const K = (() => {
     },
     grip: () => gripPx(),
     tags: () => mTags.slice(),
+    range: () => range,
     /* how the thing that is being placed was drawn */
     now: () => PL && placing,
     marks: () => mkNow(),
@@ -2203,7 +2133,7 @@ const K = (() => {
       }
       MV.view(v.mv);
       ortho = !!v.o;
-      [['ter', ter], ['lbl', lbl], ['mk', mk], ['dims', dims]].forEach(([k, on]) => !!v[k] !== on && cmd(k));
+      [['ter', ter], ['lbl', lbl], ['mk', mk], ['opn', opn], ['dims', dims]].forEach(([k, on]) => !!v[k] !== on && cmd(k));
       if (!!v.spin !== spin && !ortho) cmd('spin');
       sel = v.sel || null;
       const M = v.pl && plDef(v.pl.s, v.pl.k, v.pl.bs);
@@ -2212,7 +2142,7 @@ const K = (() => {
       info();
       touch();
     }
-    return { c: [tYaw, tPitch, tDist], pn: tPN, mv: MV.view(), o: ortho, ter, lbl, mk, dims, spin, sel, pl: PL && Object.assign({}, PL, { M: 0 }) };
+    return { c: [tYaw, tPitch, tDist], pn: tPN, mv: MV.view(), o: ortho, ter, lbl, mk, opn, dims, spin, sel, pl: PL && Object.assign({}, PL, { M: 0 }) };
   }
   return {
     view,

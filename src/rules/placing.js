@@ -5,7 +5,7 @@
    b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm),
          or with oval: 1 and d: [length, width] an oval one, h0 = its height
    wall  stands upright against a wall;  r = distance its rule uses, drawn as a circle;  tp = removed in the next Ready step
-   rg    [inches, text]: distance of its rule, only shown while it is being placed
+   rg    [inches, text]: distance of its rule, only shown while it is being placed or selected (plRg; rg: 0 = a marker without any distance)
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
    set   placed before the battle;  x2 = operative whose kill team sets up a second one (Well Stocked);  brk = opens thin walls close to it (plBreach) */
@@ -165,6 +165,9 @@ function plBreach(m) {
   return L.filter(x => x.q === L[0].q).map(x => x.l);
 }
 /* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
+/* the distance its rule uses: [inches, text]. A marker without one of its own has the control range; rg: 0 = it has none */
+const plRg = M => (M.r ? [M.r, 'distance of its rule'] : M.rg || (M.b || M.op || M.rg === 0 ? null : [1, M.obj != null ? 'Control range: operatives this close contest it' : 'Control range: an operative this close can use, control or pick it up']));
+const plRgHtml = M => (r => (r ? `<p class="sm plrg"><i></i>${r[0]}": ${esc(r[1])}</p>` : ''))(plRg(M));
 const plQuiet = (s, M) => !M.eq && !M.ploy && !M.ask && (TMKT[teamOf(s)] || []).some(x => x.k === M.k);
 /* additional equipment from the Scouting step (Approved Ops 2024), it is set up in that step */
 const plXeq = (s, M) => [M.eq, 'f:' + M.eq].includes(((g().xeq || [])[s] || '').split('+')[0]);

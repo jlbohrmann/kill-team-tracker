@@ -28,7 +28,6 @@ st({
   ph: PH(1, SP),
   h: 'Gambits',
   fn: () => {
-    cp(0, -1);
     cp(1, -1);
     ply(0, 'S', 'Combat Doctrine: Devastator');
     ply(1, 'S', 'Cloud of Flies');
@@ -43,9 +42,9 @@ st({
     P('Starting with the initiative, the players alternate using a <b>Strategic Gambit</b> or passing. Strategy Ploys are the most common ones:') +
     UL([
       '<b>Primary Op:</b> in TP 1 each player selects one of the three ops in secret. The Angels of Death choose the Crit Op, the Plague Marines the Kill Op. At the end it scores half its VP again.',
-      '<b>Angels of Death: Combat Doctrine (1CP), Devastator.</b> Until the end of the TP, their weapons gain <b>Balanced</b> (re-roll one attack dice) when shooting at targets more than 6" away.',
+      '<b>Angels of Death: Combat Doctrine, Devastator (0CP).</b> The Sergeant\'s ability Doctrine Warfare makes it free once per battle. Until the end of the TP, their weapons gain <b>Balanced</b> (re-roll one attack dice) when shooting at targets more than 6" away.',
       `<b>Plague Marines: Cloud of Flies (1CP).</b> They place the ${LK('eq:flies', 'Cloud of Flies marker')}. A Plague Marine wholly within 1" of it is obscured against shooters more than 3" away.`,
-      'Both pass in turn, so the Gambit step ends. CP: 2 each.',
+      'Both pass in turn, so the Gambit step ends. CP: Angels of Death 3, Plague Marines 2.',
     ]),
   f: { x: 20, y: 11, d: 24, yaw: -0.4, p: 0.9 },
 });
@@ -134,9 +133,9 @@ st({
       'Accurate 2:',
       'Vantage (he is at least 2" higher than the target) gives Accurate 1, and Sharpshooter (bolt weapon, he has not moved) another Accurate 1. Two dice count as normal successes without rolling; he rolls the other two.',
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 2 automatic, rolls 6 and 1. Devastator doctrine (target more than 6" away): Balanced, re-roll the 1 → 4', 'a a c6 r1>n4'],
+        ['Attack: 2 automatic, rolls 6 and 1. Devastator doctrine (target more than 6" away): Balanced, re-roll the 1 → 4', 'a:Vantage a:Accurate c6 r1>n4'],
         ['Defence (Heavy Gunner, Save 3+): no cover save, because the rifle has Saturate', 'n5 n3 f2', 1],
       ],
       '1 crit + 3 normal hits against 2 normal saves. The Plague Marine blocks two normal hits. Left: crit (4) + normal (3). <b>Disgustingly Resilient</b>: D6 for each hit with 3+ damage: 5 (crit −1 → 3) and 2 (no effect, 3). <b>6 damage</b>: 14 → 8.',
@@ -202,12 +201,12 @@ st({
       `The ${N('hvy')} (Heavy Intercessor Gunner) does not move: that keeps Sharpshooter active (Accurate 1 and Severe for his heavy bolter). He shoots the focused heavy bolter (Atk 5, Hit 3+, Dmg 4/5, Piercing Crits 1) at the Icon Bearer, 17" away.`,
     ) +
     R('Obscured:', 'the south wall of stronghold A hides part of the target and is more than 1" from both operatives. The attacker discards one success, and critical successes count as normal ones, so Piercing Crits 1 and Severe do nothing.') +
-    DI(
+    AD(
       [
-        ['Attack: 1 automatic, rolls 6, 5, 2, 1. Balanced (Devastator): the 1 → 3. Obscured: one success is discarded and the 6 counts as normal, 3 normal successes remain', 'a c6 n5 f2 r1>n3'],
+        ['Attack: 1 automatic, rolls 6, 5, 2, 1. Balanced (Devastator): the 1 → 3. Obscured: one success is discarded and the 6 counts as normal, 3 normal successes remain', 'a:Accurate c6>n:Obscured n5 f2 r1>n3>x:Obscured'],
         [
           'Defence: the target is in cover (rubble H), so one die is a cover save without rolling. He rolls the other two: 2 and 1',
-          'cv f2 f1',
+          'cv:Cover_save f2 f1',
           1,
         ],
       ],

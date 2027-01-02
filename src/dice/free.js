@@ -281,7 +281,7 @@ function freeDiceHtml() {
   const d = freeS().d,
     shoot = d.mode === 'shoot',
     h = `<div class="frm"><div class="row" style="margin:10px 0"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${shoot ? '' : 'on'}">Melee</button></div>${g() && (g().act || {}).atk ? '<button data-a="fm:take">Take over the current attack</button>' : ''}<button data-a="fm:swap">⇄ Swap sides</button></div>${freeSide(0)}${freeSide(1)}${freeDo(
-      () => `${shoot ? condHtml() : strgHtml()}${pvHtml()}<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${S.dice.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>${S.dice.res ? (shoot ? shotRes() : fightRes()) : ''}`,
+      () => `${shoot ? condHtml() : strgHtml()}${pvHtml()}${afBox()}<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${S.dice.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>${S.dice.res ? (shoot ? shotRes() : fightRes()) : ''}`,
     )}</div>${freeHand()}${freeGame()}`;
   freeDo(diceSeen);
   return h;

@@ -1184,6 +1184,8 @@ KW.forEach(e => (KWI[e[0]] = e));
 if (LANG) KW.forEach(e => (e[1] = (LANGS[LANG].kw || {})[e[0]] || e[1]));
 const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
 const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
+/* keys of the datacards: names of operatives have a colour of their own */
+const KWOP = /^(dct|dcn|xdc|nd)\|/;
 const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
 /* all keywords in a text: [{ i position, t text, k key of the info pop-up, soft }]. c = context (glCtx) */
 function kwFind(s, c, el, root) {
@@ -1191,7 +1193,7 @@ function kwFind(s, c, el, root) {
   let m;
   GLRE.lastIndex = 0;
   while ((m = GLRE.exec(s))) {
-    const t = m[0];
+    let t = m[0];
     if (!t) {
       GLRE.lastIndex++;
       continue;
@@ -1207,6 +1209,7 @@ function kwFind(s, c, el, root) {
       k = kwKey(e);
       if (/^=ctx/.test(e[0])) k = glSame(t, c, el, root) || k;
     }
+    if (k && c.g && /^dct\|/.test(k)) [k, t] = glInGame(k, t, s.slice(m.index + t.length), c.g, glTeam(el, root));
     if (!k || k === c.self || (c.title && t === c.title)) continue; /* not to the pop-up that is already open */
     L.push({ i: m.index, t, k, e, soft: !!(e && e[6]) });
   }
@@ -1244,7 +1247,7 @@ function kwify(root, x) {
       if (!frag) frag = document.createDocumentFragment();
       if (i > last) frag.append(s.slice(last, i));
       const sp = document.createElement('span');
-      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : KWOP.test(k) ? ' kwO' : '');
       sp.dataset.a = 'info';
       sp.dataset.k = k;
       sp.tabIndex = 0;

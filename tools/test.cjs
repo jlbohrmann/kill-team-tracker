@@ -86,7 +86,7 @@ const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; r
   if (last.warn.length) return done('example game breaks movement rules: ' + JSON.stringify(last.warn));
   /* all example missions: every step, no page errors, no movement-rule warnings */
   const more = await ps[ps.length - 1].evaluate(async () => {
-    const ids = [...document.querySelectorAll('#kx-scn option')].map(o => o.value), res = [];
+    const ids = KTEX.ids(), res = [];
     for (const id of ids) {
       KTEX.open(0, id);
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));

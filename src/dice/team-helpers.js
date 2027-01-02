@@ -85,8 +85,15 @@ function tdEquip(i) {
   if (!td) return '';
   return `<h3>Faction equipment</h3><div class="eq">${td.eq.map(e => `<label title="${esc(e[1])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="f:${esc(e[0])}" ${p.equip['f:' + e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[0])}</span>${ib('fe|' + p.team + '|' + e[0], e[0] + ' reveal')}</label>`).join('')}</div>`;
 }
+/* ranged = three bullets, melee = sword (Herbert, 1 Jan 2027) */
+const WPB = '<path d="M2 10.5C2 6.5 3.3 4 4.75 2.5C6.2 4 7.5 6.5 7.5 10.5Z"/><path d="M2 11.7H7.5V19H2Z"/><path d="M1.5 20H8V22H1.5Z"/>',
+  WPSYM = {
+    R: ['Ranged', [0, 7.25, 14.5].map(x => `<g transform="translate(${x} 0)">${WPB}</g>`).join('')],
+    M: ['Melee', '<g transform="rotate(45 12 12)"><path d="M12 -3L14.2 0.5V15H9.8V0.5Z"/><path d="M6.5 15.8H17.5V18H6.5Z"/><path d="M10.9 18.6H13.1V23.5H10.9Z"/><circle cx="12" cy="25" r="1.8"/></g>'],
+  };
+const wpSym = t => `<svg class="wps" viewBox="0 0 24 24" role="img" aria-label="${WPSYM[t][0]}"><title>${WPSYM[t][0]}</title>${WPSYM[t][1]}</svg>`;
 function wpTable(t) {
-  return `<table class="wt"><thead><tr><th>Weapon</th><th></th><th>Atk</th><th>Hit</th><th>Dmg</th><th>Rules</th></tr></thead><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td><abbr title="${w[1] === 'R' ? 'Ranged' : 'Melee'}">${w[1]}</abbr></td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="wt"><thead><tr><th>Weapon</th><th></th><th>Atk</th><th>Hit</th><th>Dmg</th><th>Rules</th></tr></thead><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td>${wpSym(w[1])}</td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
 }
 function teamRulesHtml() {
   let h = '';

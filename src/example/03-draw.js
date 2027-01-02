@@ -32,15 +32,44 @@ function terrainGl(hiT) {
   tglOf = now;
 }
 GLV.redraw(() => (dirty = true));
+/* text that is written at once (numbers of the scale and the measured distance) */
+function tagNow(p, s, c, bg) {
+  const q = proj(p);
+  cx.font = '600 12px Barlow,sans-serif';
+  cx.textAlign = 'center';
+  const w = cx.measureText(s).width + 8;
+  if (q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+  labs.push([q[0] - w / 2, q[1] - 9, w, 17]);
+  cx.fillStyle = bg || 'rgba(18,20,17,.82)';
+  cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
+  cx.fillStyle = c || '#ece6d6';
+  cx.fillText(s, q[0], q[1] + 4);
+}
+/* the distance of the rule of the marker or equipment that is selected: the same ring as in the killzone tab */
+let exRange = null;
+const EQOUT = { ammo: [0.49, 0.25], mine: [0.59, 0.25], ladder: [0.07, 0.35] };
+function exRangeDraw(S) {
+  const e = sel && SW.mk && (sel.k === 'mk' ? S.mk : sel.k === 'eq' ? S.eq : []).find(x => x.id === sel.id && !x.gone),
+    rg = e && (sel.k === 'mk' ? KT_UI.range('obj') : KT_UI.range(e.k || e.t));
+  if (!rg) return;
+  const b = EQOUT[e.t],
+    a = e.r || 0,
+    P = b
+      ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [e.x + u * b[0] * Math.cos(a) - v * b[1] * Math.sin(a), e.y + u * b[0] * Math.sin(a) + v * b[1] * Math.cos(a)])
+      : Array.from({ length: 24 }, (_, i) => [e.x + Math.cos((i * Math.PI) / 12) * (sel.k === 'mk' ? BR : MR), e.y + Math.sin((i * Math.PI) / 12) * (sel.k === 'mk' ? BR : MR)]),
+    Q = rangeRing(cx, proj, W, P, rg[0], e.z || 0);
+  exRange = Q && { r: rg[0], Q };
+}
 /* ---------- drawing ---------- */
 function draw() {
   if (!openF || !cv) return;
   const S = ST[cur];
   if (!S) return;
+  $x('kx-opn').hidden = !S.ops.some(o => !o.off && !o.gone);
   C0 = cam();
   OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cx.clearRect(0, 0, W, H);
+  cx.clearRect(0, 0, W + 1, H + 1);
   labNew();
   LQ = [];
   /* from above the markers themselves stay free, too */
@@ -95,11 +124,11 @@ function draw() {
         1.5,
       );
   });
-  (S.eq || []).forEach(e => {
+  (SW.mk ? S.eq || [] : []).forEach(e => {
     if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, MR + 1, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
     if (e.t === 'smoke' && !e.gone) ring3(e.x, e.y, MR + 1, '#d8d8d8', 2.4, [6, 3], (e.z || 0) + 0.03, 'rgba(220,220,220,.35)');
   });
-  S.mk.forEach(m => {
+  (SW.mk ? S.mk : []).forEach(m => {
     const st = S.mks[m.id] || {};
     ring3(m.x, m.y, 0.79 + 0.24, st.sec != null ? SIDE[st.sec].c : 'rgba(255,248,220,.8)', st.sec != null ? 4 : 2, null, 0.03);
   });
@@ -111,12 +140,15 @@ function draw() {
   }
   faces = [];
   tags = [];
+  exRange = null;
   const hiT = sel && sel.k === 'tr' ? sel.id : null;
   const gl = !ortho && GLV.on();
   if (gl) terrainGl(hiT);
   else terrainFaces(hiT);
   /* objective markers */
-  S.mk.forEach(m => {
+  const mks = SW.mk ? S.mk : [],
+    eqs = SW.mk ? S.eq || [] : [];
+  mks.forEach(m => {
     const bc = MKC[m.c];
     const col = `rgb(${bc[0]},${bc[1]},${bc[2]})`;
     CUROB = { a: [m.x - 0.79, m.y - 0.79, 0, m.x + 0.79, m.y + 0.79, 0.3] };
@@ -124,7 +156,7 @@ function draw() {
     if ((S.mks[m.id] || {}).tx) ring3(m.x, m.y, 1, '#fff', 2, [], 0.32);
   });
   /* equipment */
-  (S.eq || []).forEach(e => {
+  eqs.forEach(e => {
     if (e.gone) return;
     const pk = { k: 'eq', id: e.id },
       hi = sel && sel.k === 'eq' && sel.id === e.id;
@@ -256,6 +288,13 @@ function draw() {
       if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
     });
   }
+  /* scale, dimensions, measuring and the range of what is selected, as in the killzone tab */
+  const R = { bw: BW, bh: BH, ortho, seg, tag: tagNow, ring: ring3 },
+    hp = hiT && PIECES.find(p => p.id === hiT);
+  if (SW.dims) rulScale(R);
+  if (SW.dims && hp) rulPiece(R, hp.bb, hp.top);
+  if (SW.meas) rulMeasure(R, ...mPt);
+  exRangeDraw(S);
   /* doors and the Cloud of Flies */
   dtags = [];
   dhit = [];
@@ -263,6 +302,7 @@ function draw() {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
     dhit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
+    if (!SW.lbl && !(sel && sel.k === 'door' && sel.id == i)) return;
     labQ(4, () => {
       cx.font = '600 11px Barlow,sans-serif';
       cx.textAlign = 'center';
@@ -286,7 +326,8 @@ function draw() {
       dhit.push([x + w / 2, y + 8, i]);
     });
   });
-  (S.eq || []).forEach(e => {
+  eqs.forEach(e => {
+    if (!SW.lbl && !(sel && sel.k === 'eq' && sel.id === e.id)) return;
     if (e.t === 'flies' && !e.gone)
       labQ(3, () => label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif'));
     if (e.t === 'smoke' && !e.gone) labQ(3, () => label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif'));
@@ -299,11 +340,12 @@ function draw() {
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
     const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
-    if (!big && !ortho && !(hiT === p.id)) return;
+    if ((!SW.ter || (!big && !ortho)) && hiT !== p.id) return;
     labQ(5, () => label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6', null, null, hiT !== p.id));
   });
   /* marker letters */
-  S.mk.forEach(m => {
+  mks.forEach(m => {
+    if (!SW.lbl && !(sel && sel.k === 'mk' && sel.id === m.id)) return;
     const st = S.mks[m.id] || {};
     let s = m.lb;
     if (st.sec != null) s += ' · ' + 'secured' + ' ' + SIDE[st.sec].s;
@@ -372,8 +414,9 @@ function draw() {
     const q = proj([o.x, o.y, z]);
     cx.font = '700 12px Barlow,sans-serif';
     cx.textAlign = 'center';
+    const nm = SW.opn || (sel && sel.k === 'op' && sel.id === o.id);
     if (o.inc) {
-      const s = '✕ ' + o.sh;
+      const s = nm ? '✕ ' + o.sh : '✕';
       cx.font = '700 12px Barlow,sans-serif';
       const w = cx.measureText(s).width + 14,
         [x0, y0] = labPut(q[0] - w / 2, q[1] + 18, w, 20, 5) || [q[0] - w / 2, q[1] + 18];
@@ -394,7 +437,7 @@ function draw() {
     /* as on the map of the tracker: colour of the side, order, name, wounds as a line; then the symbols of its tokens */
     const T = (o.tok || []).map(t => [t, KT_UI.tok(t)]).filter(x => x[1]),
       inj = o.w * 2 < o.mw,
-      w = cx.measureText(o.sh).width + 28 + T.length * 17,
+      w = (nm ? cx.measureText(o.sh).width + 28 : 23) + T.length * 17,
       [x0, y0] = labPut(q[0] - w / 2, q[1] - 20, w, 23, 5) || [q[0] - w / 2, q[1] - 20];
     labLine(q, x0, y0, w, 23, `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`);
     o._tag = [x0, y0, w, 23];
@@ -410,7 +453,7 @@ function draw() {
       cx.fillStyle = cx.strokeStyle = '#fff';
       svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
       cx.textAlign = 'left';
-      cx.fillText(o.sh, x0 + 23, y0 + 14.5);
+      if (nm) cx.fillText(o.sh, x0 + 23, y0 + 14.5);
       T.forEach(([t, { D, v }], i) => {
         const x = x0 + w - 3 - (T.length - i) * 17;
         cx.fillStyle = 'rgba(15,17,14,.85)';

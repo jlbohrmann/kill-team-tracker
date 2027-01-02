@@ -166,7 +166,7 @@ const FOC = () => Math.min(W, H * 1.45) * 1.05;
 const MV = mapView(
   () => [W, H],
   () => [BW, BH],
-  () => [24, 24],
+  () => (SW.dims ? [44, 44] : [24, 24]),
 );
 let OMc = null;
 function proj(p) {
@@ -184,6 +184,16 @@ function proj(p) {
     z = x * A[0] + y * A[1] + h * A[2],
     F = FOC() / z;
   return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z, p];
+}
+/* the point of the floor under a pixel */
+function floorAt(sx, sy) {
+  if (ortho) return MV.from(MV.calc(), sx, sy);
+  C0 = cam();
+  const F = FOC(),
+    d = [0, 1, 2].map(i => C0.f[i] + (C0.r[i] * (sx - W / 2)) / F - (C0.u[i] * (sy - H / 2)) / F);
+  if (d[2] >= 0) return null;
+  const t = -C0.e[2] / d[2];
+  return [C0.e[0] + t * d[0], C0.e[1] + t * d[1]];
 }
 function shade(m, n, hi) {
   const c = MAT[m] || MAT.stone;

@@ -21,6 +21,7 @@ const NPOFAC = [
 /* ---------- the scenario ---------- */
 const NPO = 1;
 scenario('pve', {
+  al: { 'Heavy Gunner': 'hvy', Gunner: 'gun', Sergeant: 'sgt2' },
   n: 'Joint Ops: Angels of Death vs NPOs (Breach)',
   mode: 'pve',
   lay: Object.assign({}, LAY, {
@@ -51,6 +52,7 @@ scenario('pve', {
     NPOFAC,
   ],
   mkd: {},
+  tac4: { all: ['Mobile', 'Siege Specialist'], sgt2: ['Dueller'], snp: ['Stealthy'] },
   ctl: () => 0,
   cp: [2, 0],
   sbf: S => {
@@ -73,7 +75,7 @@ st({
       'In co-op you are still <b>one player</b>: 2CP at the start, four equipment options in total, and you split the operatives between you.',
       'NPOs gain no CP, always pass in the Gambit step and always take the initiative when they win the roll-off.',
       'Every decision for an NPO follows its behaviour, and where there is a choice, the <b>threat principle</b>: the option that is worst for you.',
-      '<b>Next</b> (or →) moves on by one step. Tap anything on the map for an explanation; the mission list at the top switches between the examples.',
+      '<b>Next</b> (or →) moves on by one step. Tap anything on the map for an explanation; “All examples” at the top leads back to the list of examples.',
     ]) +
     P('The dice results are made up for the example, but every roll is resolved by the rules. The rules are summarised in our own words; the official Games Workshop rules are binding.'),
   f: { all: 1, d: 38, yaw: -0.2, p: 0.9 },
@@ -250,9 +252,9 @@ st({
     P(
       `Activation priority 1: an NPO that can shoot. The ${NP('wm1')} sees the Warrior past the heavy rubble ${LK('tr:H', 'H')}. The Warrior has a Conceal order, but nothing gives him cover on this line, so he is a valid target. The Warrior Marksman gets an <b>Engage</b> order and <b>shoots</b> (Firearm: 4 dice, hits on 4+, damage 3/4).`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 6, 5, 3, 2. Obscured: one success is discarded and the critical counts as normal', 'c6 n5 f3 f2'],
+        ['Attack: 6, 5, 3, 2. Obscured: one success is discarded and the critical counts as normal', 'c6>n:Obscured n5>x:Obscured f3 f2'],
         ['Defence (3 dice, Save 3+): 4, 2, 1', 'n4 f2 f1', 1],
       ],
       'One normal hit left, blocked by the 4. No damage.',
@@ -269,6 +271,7 @@ st({
     act('hvy', 'E');
     shot('hvy', 'wm1', 'Heavy bolter', { nochk: 1 });
     dmg('wm1', 4);
+    atq('s', 'hvy', 'wm1', 'Heavy bolter', 0, {});
     dmg('wm1', 8);
     ex('hvy');
     note('op:wm1', 'Shot twice by the Heavy Gunner: incapacitated. In the rules it is removed at once; it stays greyed out on the map until the end of the Turning Point.');
@@ -277,11 +280,11 @@ st({
     P(
       `The Warrior Marksman now has an Engage order, so it is a valid target although it stands in cover. The ${N('hvy')} takes an <b>Engage</b> order and shoots twice with the heavy bolter (focused: 5 dice, 3+, damage 4/5, Piercing Crits 1). Devastator: Balanced. The target is obscured by the rubble H.`,
     ) +
-    DI(
+    AD(
       [
-        ['1st Shoot (1AP): 6, 5, 4, 3, 1. Balanced: re-roll the 1 → 2. Obscured: 3 normal successes remain', 'c6 n5 n4 n3 r1>f2'],
+        ['1st Shoot (1AP): 6, 5, 4, 3, 1. Balanced: re-roll the 1 → 2. Obscured: 3 normal successes remain', 'c6>n:Obscured n5 n4 n3>x:Obscured r1>f2'],
         ['Defence (Save 4+): 5, 4, 2. No cover save: Siege Specialist gives Saturate', 'n5 n4 f2', 1],
-        ['2nd Shoot (2AP): 6, 6, 3, 2, 1. Balanced: the 1 → 1. Obscured: 2 normal successes', 'c6 c6 n3 f2 r1>f1'],
+        ['2nd Shoot (2AP): 6, 6, 3, 2, 1. Balanced: the 1 → 1. Obscured: 2 normal successes', 'c6>n:Obscured c6>n:Obscured n3>x:Obscured f2 r1>f1'],
         ['Defence: 3, 1, 1', 'f3 f1 f1', 1],
       ],
       '1st shot: 4 damage (4/8 left). 2nd shot: 8 damage. The Warrior Marksman is incapacitated.',
@@ -310,9 +313,9 @@ st({
       `Priority 1 again: the ${NP('tm')} can shoot if it first moves. Marksman behaviour: Fall Back? Only possible within control range of an enemy. Shoot? From behind ruin C it sees nobody. So <b>Reposition</b> to cover with a valid target: 2.8" south, to the spot behind the low wall where the other NPO stood. Then the behaviour starts from the top again: now it can <b>Shoot</b>, so it has an <b>Engage</b> order.`,
     ) +
     P('Target by the threat principle: nobody is unobscured, nobody is in cover, there are no markers, so the <b>closest</b>: the Warrior again.') +
-    DI(
+    AD(
       [
-        ['Attack (special weapon, 4+, damage 4/5, Piercing 1): 6, 6, 4, 1. Obscured: 2 normal successes', 'c6 c6 n4 f1'],
+        ['Attack (special weapon, 4+, damage 4/5, Piercing 1): 6, 6, 4, 1. Obscured: 2 normal successes', 'c6>n:Obscured c6>n:Obscured n4>x:Obscured f1'],
         ['Defence: Piercing 1 removes one defence dice. 5, 2', 'n5 f2', 1],
       ],
       'One hit gets through: 4 damage, the Warrior has 10/14 left.',
@@ -336,9 +339,9 @@ st({
     P(
       `The ${N('gun')} takes an <b>Engage</b> order. <b>Reposition</b> 5.9" to the ${LK('eq:ammo', 'Ammo Cache')}, then <b>Ammo Resupply</b> (0AP): until the next Turning Point he may re-roll one attack dice. Then <b>Shoot</b> at the Trooper Marksman with his bolt rifle (4 dice, 3+, damage 3/4). Devastator would give Balanced, but a dice can never be re-rolled twice, so he uses one of the two.`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 6, 4, 2, 1. Re-roll the 1 (Ammo Resupply) → 3. Obscured: 2 normal successes', 'c6 n4 f2 r1>n3'],
+        ['Attack: 6, 4, 2, 1. Re-roll the 1 (Ammo Resupply) → 3. Obscured: 2 normal successes', 'c6>n:Obscured n4 f2 r1>n3>x:Obscured'],
         ['Defence (Save 5+, no cover save because of Saturate): 6, 2, 1', 'c6 f2 f1', 1],
       ],
       'A critical save blocks a normal hit: 3 damage, the Trooper Marksman has 4/7 left.',
@@ -408,9 +411,9 @@ st({
     P(
       `The ${N('snp')} keeps <b>Conceal</b>: his rifle is <b>Silent</b>, so he may shoot anyway. From the upper floor of stronghold B he looks past ruin D at the Trooper Marksman, which has an Engage order (executioner round: 4 dice, 2+, damage 3/4).`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 1 automatic (Vantage: Accurate 1), rolls 6, 3, 1. Balanced (Devastator): the 1 → 2', 'a c6 n3 r1>n2'],
+        ['Attack: 1 automatic (Vantage: Accurate 1), rolls 6, 3, 1. Balanced (Devastator): the 1 → 2', 'a:Vantage c6 n3 r1>n2'],
         ['Defence (Save 5+, no cover save: Saturate): 6, 4, 1', 'c6 f4 f1', 1],
       ],
       'The critical save blocks the critical hit, three normal hits remain: 9 damage. Incapacitated.',
@@ -437,6 +440,7 @@ st({
     readyAll();
     eqGet('ammo').used = 0;
     cp(0, 2);
+    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
@@ -447,7 +451,7 @@ st({
     ]) +
     UL([
       'Ready: the players gain 2CP because they do not have the initiative (4CP). The Ammo Cache can be used again.',
-      '<b>Combat Doctrine: Assault (0CP)</b>: Balanced in melee. Free thanks to the Sergeant\'s Doctrine Warfare. The Heavy Brawler is close: melee is coming.',
+      '<b>Combat Doctrine: Assault (1CP, 3CP left)</b>: Balanced in melee. Doctrine Warfare of an Intercessor Sergeant only covers Devastator and Tactical. The Heavy Brawler is close: melee is coming.',
       'NPOs pass.',
     ]),
   f: { all: 1, d: 36 },
@@ -459,6 +463,7 @@ st({
   fn: () => {
     act('tb', 'E');
     mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, a: 'Charge' });
+    ft('tb', 'grn');
     dmg('grn', 6);
     dmg('tb', 9);
     ex('tb');
@@ -468,7 +473,7 @@ st({
     P(
       `Activation priority 1: the ${NP('tb')} can fight this activation. Brawler: <b>Charge</b> the closest enemy, the Grenadier, 3.96" (counted 4"), then <b>Fight</b>. Because it charges, it has an <b>Engage</b> order.`,
     ) +
-    DI(
+    AD(
       [
         ['Trooper Brawler · blades: 4 dice, hits on 4+, damage 3 (critical 4). Ceaseless: it re-rolls the 1 and gets a 5', 'n4 n4 f3 r1>n5'],
         ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 3', 'c6 n5 n3 f2 r1>n3'],
@@ -510,7 +515,9 @@ st({
   fn: () => {
     act('hb', 'E');
     mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, a: 'Charge' });
+    ft('hb', 'war');
     dmg('war', 9);
+    ft('hb', 'war');
     dmg('hb', 4);
     dmg('war', 5);
     ex('hb');
@@ -521,7 +528,7 @@ st({
     P(
       `The ${NP('hb')} can charge the Warrior straight over the heavy rubble H: it climbs onto it (1.8" high, but every climb counts at least 2"), crosses and drops down on the other side (the first 2" of a drop in an action cost nothing): 2.7" across, counted 3" + 2" = 5". <b>Engage</b>. As a Heavy Brawler it may <b>fight twice</b> in one activation.`,
     ) +
-    DI(
+    AD(
       [
         ['<b>First fight.</b> Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 1s and gets a 5 and a 2', 'c6 n4 f2 r1>n5 r1>f2'],
         ['Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 2', 'n5 n3 f2 f2 r1>f2'],
@@ -537,7 +544,7 @@ st({
         ['war', 'bn', 0, 'With 1 wound left, the Warrior stops the last strike instead of striking himself.'],
       ],
     ) +
-    DI(
+    AD(
       [
         ['<b>Second fight.</b> Heavy Brawler, same weapon. Ceaseless: it re-rolls both 2s and gets a 4 and a 1', 'c6 n3 r2>n4 r2>f1 f1'],
         ['Warrior, now injured: he hits on 4+. Balanced: he re-rolls one 1 and gets a 2', 'n4 f3 f1 f1 r1>f2'],
@@ -556,6 +563,7 @@ st({
     mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, a: 'Charge' });
     cp(0, -1);
     ply(0, 'F', 'Shock Assault');
+    ft('sgt2', 'hb');
     dmg('hb', 6);
     dmg('sgt2', 5);
     dmg('hb', 4);
@@ -564,9 +572,9 @@ st({
   },
   b: () =>
     P(
-      `The ${N('sgt2')} avenges the Warrior: <b>Engage</b>, <b>Charge</b> along the south wall of stronghold A, 0.85" + 4.3" = counted 6". Then <b>Fight</b>. Before resolving, the players play <b>Shock Assault</b> (1CP, 3CP left).`,
+      `The ${N('sgt2')} avenges the Warrior: <b>Engage</b>, <b>Charge</b> along the south wall of stronghold A, 0.85" + 4.3" = counted 6". Then <b>Fight</b>. Before resolving, the players play <b>Shock Assault</b> (1CP, 2CP left).`,
     ) +
-    DI(
+    AD(
       [
         ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 4', 'c6 n5 f2 r1>n4'],
         ['Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 2s and gets a 5 and a 1', 'c6 n4 n3 r2>n5 r2>f1'],
@@ -600,9 +608,9 @@ st({
     P(
       `The ${NP('wm2')}: no target from where it stands, so <b>Reposition</b> 3.8" (4") north along ruin E to a covered spot with a valid target, then <b>Shoot</b> (<b>Engage</b>). All marines in view are obscured by the rubble H; none is in cover; there are no markers; so it shoots the closest: the Sergeant.`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 6, 5, 5, 2. Obscured: 2 normal successes', 'c6 n5 n5 f2'],
+        ['Attack: 6, 5, 5, 2. Obscured: 2 normal successes', 'c6>n:Obscured n5 n5>x:Obscured f2'],
         ['Defence (Save 3+): 4, 1, 2', 'n4 f1 f2', 1],
       ],
       'One hit blocked, one gets through: 3 damage, the Sergeant has 7/15 left.',
@@ -624,9 +632,9 @@ st({
     P(
       `The Warrior Marksman now has an Engage order and stands in the open. The ${N('hvy')} shoots with the focused heavy bolter. The doctrine this Turning Point is Assault, so no Balanced.`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 6, 6, 5, 4, 2. Obscured (rubble H): 3 normal successes', 'c6 c6 n5 n4 f2'],
+        ['Attack: 6, 6, 5, 4, 2. Obscured (rubble H): 3 normal successes', 'c6>n:Obscured c6>n:Obscured n5 n4>x:Obscured f2'],
         ['Defence (Save 4+): 5, 3, 2', 'n5 f3 f2', 1],
       ],
       'Two hits of 4 get through: 8 damage. The last NPO is incapacitated.',
@@ -645,6 +653,6 @@ st({
       'Shown in this example:',
       'NPO behaviours (Brawler, Marksman), activation priority and the threat principle, NPO initiative, Conceal and valid targets, cover, obscured, Saturate (Siege Specialist), Vantage, Astartes double Shoot and the heavy bolter surcharge, Ammo Resupply, a dice that is never re-rolled twice, Charge, Fight with strike and block, Ceaseless, Balanced, Shock Assault, two Fight actions per activation, injured.',
     ) +
-    P('The list at the top has the other examples: Preliminary Ops, Approved Ops 2024 to 2026 and three missions with Nemesis operatives, two of them player vs player.'),
+    P('“All examples” at the top has the others: Preliminary Ops, Approved Ops 2024 to 2026 and three missions with Nemesis operatives, two of them player vs player.'),
   f: { all: 1, d: 38 },
 });

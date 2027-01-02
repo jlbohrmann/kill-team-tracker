@@ -187,6 +187,28 @@ const cursed = (grp, x) => !!dFx('curse') && grp === (D().mode === 'fight' ? 'b'
 const curseL = n => ['Curse of Rot', n + ' dice with a 3: discarded, ' + n + ' damage'];
 /* two or more fails: one is discarded, another becomes a normal success (Purity Seals, Indomitus). rot = fails that are 3s taken by Curse of Rot */
 const sealFits = (F, rot) => F > 1 && F > rot;
+/* Dice that a rule has changed: kk = what each dice counts as in the end (c, n, f, x = discarded), by = names of the rules that changed it.
+   ch(from, to, name, n, free) changes n dice; untouched ones first, free = none that are retained already (Accurate) */
+function dieTrack(k, dice, rotten) {
+  const kk = k.slice(),
+    by = k.map(() => []);
+  return {
+    kk,
+    by,
+    set: (i, to, name) => {
+      kk[i] = to;
+      if (!by[i].includes(name)) by[i].push(name);
+    },
+    ch(from, to, name, n = 1, free = 0) {
+      const w = i => (to === 'x' ? !rotten(dice[i]) : rotten(dice[i])) * 4 + by[i].length * 2 + (dice[i].auto ? 1 : 0);
+      kk.map((x, i) => i)
+        .filter(i => kk[i] === from && !dice[i].off && !(free && dice[i].auto))
+        .sort((a, b) => w(a) - w(b) || a - b)
+        .slice(0, n)
+        .forEach(i => this.set(i, to, name));
+    },
+  };
+}
 function evalAtk(side, dice) {
   const d = D(),
     w = side ? d.dw : d.aw,
@@ -221,6 +243,14 @@ function evalAtk(side, dice) {
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
   const no3 = rName(1 - side, 'no3'),
     k = dice.map(x => (x.auto ? 'n' : (side && cursed('b', x)) || (no3 && x.v === 3) ? 'f' : cls(x.v, h, lt)));
+  const T = dieTrack(k, dice, x => side && cursed('b', x)),
+    acN = ac.wa ? 'Accurate' : ac.va ? 'Vantage' : ac.na[0] || 'Accurate';
+  dice.forEach((x, i) => {
+    if (x.auto) return T.by[i].push(acN);
+    const k0 = cls(x.v, h, 0);
+    if (k[i] === k0) return;
+    T.by[i].push(k[i] === 'c' ? lw || 'Lethal ' + lt + '+' : side && cursed('b', x) ? 'Curse of Rot' : no3);
+  });
   if (no3 && h < 4) L.push([no3, 'Results of 3 are fails']);
   if (rot) L.push(curseL(rot));
   let C = k.filter(x => x === 'c').length,
@@ -233,7 +263,10 @@ function evalAtk(side, dice) {
     if (rf) rf--;
     N++;
     au++;
-    L.push([FRM ? 'Purity Seals' : eqkN('seal', side ? d.ds : d.as), '1 fail discarded, another one is a normal success']);
+    const sn = FRM ? 'Purity Seals' : eqkN('seal', side ? d.ds : d.as);
+    T.ch('f', 'x', sn);
+    T.ch('f', 'n', sn);
+    L.push([sn, '1 fail discarded, another one is a normal success']);
   }
   /* No Kin Left Behind, Idolisation: one fail is retained as a normal success */
   const f2 = rVal(side, 'f2s'); // 2, 3: only with so many fails, and a second one is discarded
@@ -241,12 +274,16 @@ function evalAtk(side, dice) {
     F -= f2 > 1 ? 2 : 1;
     N++;
     au++;
+    if (f2 > 1) T.ch('f', 'x', rName(side, 'f2s'));
+    T.ch('f', 'n', rName(side, 'f2s'));
     L.push([rName(side, 'f2s'), '1 fail → normal success']);
   } else if (rVal(side, 'f2c') && F > rf && N && C + N > 2) {
     F--;
     N--;
     C++;
     au = Math.min(au, N);
+    T.ch('f', 'x', rName(side, 'f2c'));
+    T.ch('n', 'c', rName(side, 'f2c'));
     L.push([rName(side, 'f2c'), '1 fail discarded, 1 normal success → critical']);
   }
   /* Wrecka Rampage: so many fails become normal successes */
@@ -255,12 +292,16 @@ function evalAtk(side, dice) {
     F -= fm;
     N += fm;
     au += fm;
+    T.ch('f', 'n', rName(side, 'f2m'), fm);
     L.push([rName(side, 'f2m'), `${fm} fail${fm > 1 ? 's' : ''} → normal success${fm > 1 ? 'es' : ''}`]);
   }
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : rName(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + (rVal(0, 'noobd') ? 'no success discarded: ' + rName(0, 'noobd') : '1 success discarded')]);
+      const on = c.obs || (dOp(1) || {}).lnd ? 'Obscured' : rName(1, 'obs') || 'Obscured by smoke';
+      if (!rVal(0, 'noobd')) T.ch(N ? 'n' : 'c', 'x', on);
+      T.ch('c', 'n', on, C);
+      L.push([on, (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + (rVal(0, 'noobd') ? 'no success discarded: ' + rName(0, 'noobd') : '1 success discarded')]);
     }
     C = 0;
     N = rVal(0, 'noobd') ? t : Math.max(0, t - 1);
@@ -273,11 +314,13 @@ function evalAtk(side, dice) {
         if (!x) return;
         N -= x;
         C += x;
+        T.ch('n', 'c', n, x);
         L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
       });
     if (rl(w, 'sev') && !tilt && C === 0 && N > 0) {
       N--;
       C++;
+      T.ch('n', 'c', 'Severe');
       L.push(['Severe', '1 normal success → critical']);
       up();
     } else {
@@ -286,11 +329,13 @@ function evalAtk(side, dice) {
       if (rl(w, 'ren') && !tilt && C > 0 && N > au) {
         N--;
         C++;
+        T.ch('n', 'c', 'Rending', 1, 1);
         L.push(['Rending', '1 normal success → critical']);
       }
       if (rl(w, 'pun') && C > 0 && F > rf) {
         F--;
         N++;
+        T.ch('f', 'n', 'Punishing');
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
@@ -302,22 +347,25 @@ function evalAtk(side, dice) {
   if (crit && !side && eqDice('sym', 1)) {
     C--;
     N++;
+    T.ch('c', 'n', 'Imperial Cult Symbols');
     L.push(['Imperial Cult Symbols', '1 critical success → normal']);
   }
   /* Sturdy: the critical successes become normal ones, what they have caused stays */
   if (C && !side && d.mode === 'shoot' && rVal(1, 'c2n')) {
     L.push([rName(1, 'c2n'), `${C} critical success${C > 1 ? 'es' : ''} → normal`]);
+    T.ch('c', 'n', rName(1, 'c2n'), C);
     N += C;
     C = 0;
   }
   /* Holowave Countermeasures: one success is discarded, not cumulative with being obscured */
   if (!side && d.mode === 'shoot' && rVal(1, 'hol') && !obsHit() && C + N) {
     L.push([rName(1, 'hol'), `1 ${N ? 'normal' : 'critical'} success discarded`]);
+    T.ch(N ? 'n' : 'c', 'x', rName(1, 'hol'));
     if (N) N--;
     else C--;
   }
   /* cr0 = critical successes that were retained, whatever became of them */
-  return { h, k, C, N, F, L, crit, cr0, dev, rot };
+  return { h, k, kk: T.kk, by: T.by, C, N, F, L, crit, cr0, dev, rot };
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
@@ -477,7 +525,21 @@ function resolveShot(A, ds, P) {
     k = ds.map(x => (cursed('d', x) ? 'f' : clsSave(x.v, sv, c5))),
     tr = dFx('trans') || rVal(1, 'd2c') ? k.indexOf('n') : -1,
     ind = indomOn() && sealFits(k.filter(x => x === 'f').length, rot) ? 1 : 0;
-  if (tr >= 0) k[tr] = 'c';
+  const k0 = k.slice(),
+    T = dieTrack(k, ds, x => cursed('d', x));
+  ds.forEach((x, i) => {
+    const o = clsSave(x.v, sv, '');
+    if (cursed('d', x)) o !== 'f' && T.by[i].push('Curse of Rot');
+    else if (o !== k[i] && k[i] === 'c') T.by[i].push(typeof c5 === 'string' ? c5 : 'Critical on 5+');
+  });
+  if (tr >= 0) {
+    k[tr] = 'c';
+    T.set(tr, 'c', typeof dFx('trans') === 'string' ? dFx('trans') : dFx('trans') ? 'Transhuman Physiology' : rName(1, 'd2c'));
+  }
+  if (ind) {
+    T.ch('f', 'x', 'Indomitus');
+    T.ch('f', 'n', 'Indomitus');
+  }
   /* Fickle Fates: with a critical save one fail becomes a normal one */
   const f2 = rVal(1, 'f2n') && k.filter(x => x === 'f').length > rot && k.filter(x => x === 'c').length + P.cc > 0 ? 1 : 0;
   /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
@@ -486,15 +548,24 @@ function resolveShot(A, ds, P) {
   const n3f = ds.filter((x, i) => k[i] === 'f' && !cursed('d', x)).map(x => x.v),
     n3l = rAll(1, 'n3') // each source its own dice; those that need a certain result come first
       .sort((x, y) => (x[1] === 'any') - (y[1] === 'any'))
-      .filter(([, v]) => {
+      .filter(([n, v]) => {
         const i = v === 'any' ? (n3f.length ? 0 : -1) : n3f.indexOf(v > 1 ? v : 3);
+        if (i >= 0) {
+          const j = ds.findIndex((x, q) => T.kk[q] === 'f' && !cursed('d', x) && x.v === n3f[i]);
+          if (j >= 0) T.set(j, 'n', n);
+        }
         return i >= 0 && n3f.splice(i, 1);
       }),
     n3 = n3l.length;
   let CS = k.filter(x => x === 'c').length + P.cc + (P.ownC || 0),
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* one save blocks more: a normal one like a critical one, a critical one twice */
-  if (rVal(1, 'blk1')) CS ? CS++ : NS && (NS--, CS++);
+  if (f2) T.ch('f', 'n', rName(1, 'f2n'));
+  if (w1) T.ch('f', 'n', rName(1, 'f1n'));
+  if (rVal(1, 'blk1')) {
+    if (!CS) T.ch('n', 'c', rName(1, 'blk1'));
+    CS ? CS++ : NS && (NS--, CS++);
+  }
   /* Domino Field: one rolled save blocks all attack successes with the same result (fx.domi) */
   let dom = '';
   if (dFx('domi') && d.res && d.res.a) {
@@ -637,7 +708,7 @@ function resolveShot(A, ds, P) {
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift(`${c5 === 'Hardy' ? 'Hardy (Chapter Tactic)' : c5}: critical save on 5+`);
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : rName(1, 'sv') || 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, ig6, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
+  return { k, kk: T.kk, by: T.by, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, ig6, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
 }
 /* the weapon cannot inflict any damage on the target (PSYCHIC ranged weapons), Devastating included */
 function nullHit() {
@@ -690,6 +761,15 @@ function activeRules(p) {
   const a = Object.keys(w.r).filter(k => w.r[k] && WRK[k] && WRK[k][3].includes(m));
   return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : wrSay(k, w.r[k]))}</li>`).join('')}</ul>` : '';
 }
+/* A dice that a rule has changed shows what it counts as now, a small sign for what it was, and the name of the rule below (Herbert, 1 Jan 2027).
+   was, now: c critical, n normal, f fail, x discarded. Also used by the example missions (KT_UI.dieBox) */
+const DIEK = { c: 'critical success', n: 'normal success', f: 'fail', x: 'discarded' };
+const dieBox = (h, was, now, by) =>
+  by.length
+    ? `<span class="dbx" title="${esc(was === now ? by.join(', ') : `${by.join(', ')}: ${DIEK[was]} → ${DIEK[now]}`)}">${h}${was === now ? '' : `<i class="dwas ${was}" aria-label="was a ${DIEK[was]}">${now === 'x' || (now === 'n' && was === 'c') || (now === 'f' && was !== 'f') ? '↓' : '↑'}</i>`}<small>${by.map(esc).join('<br>')}</small></span>`
+    : h;
+/* the dice of an attack or defence: E = { k, kk, by } of evalAtk or resolveShot; k0 = what the dice would be without the rule */
+const diceRow = (ds, E, grp, k0) => ds.map((x, i) => dieBox(dieHtml(x, E.kk[i], grp, i), k0(x), E.kk[i], E.by[i])).join('');
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
@@ -806,7 +886,7 @@ function renderDice() {
   if (shoot) h += condHtml();
   h += stratDice(d, shoot);
   h += nDiceHtml();
-  h += pvHtml();
+  h += pvHtml() + afBox();
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   if (G && G.step !== 'fire') h += abPendHtml();
@@ -848,9 +928,9 @@ function shotParts() {
   const auto = [...Array(P.cs)].map(() => ({ t: 'Cover save' })).concat([...Array(P.cc)].map(() => ({ t: 'Cover save', c: 1 })), P.ownN ? { t: P.ownN } : [], P.own1 ? { t: P.own1, c: P.ownC } : [], [...Array(P.ownX || 0)].map(() => ({ t: P.own1 })));
   const after = +d.dW - X.dmg;
   const a =
-    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
+    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${diceRow(R.a, A, 'a', x => (x.auto ? 'n' : cls(x.v, A.h, 0)))}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev && !nullHit() ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  const dd = `<div class="res"><h4>Defence <span class="mut sm">${svLab()} · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">${svLab()} · ${P.n} dice</span></h4><div class="dice">${auto.map(x => dieBox(`<span class="die ${x.c ? 'c' : 'n'} auto" title="${esc(x.t)}">D</span>`, 'n', 'n', [x.t])).join('')}${diceRow(ds, X, 'd', x => clsSave(x.v, abSv(), ''))}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev && !nullHit() ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} ${overN(d.as)}` : ''}</p>
@@ -887,7 +967,7 @@ function fightParts() {
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
   const blk = (X, grp, dice, lab) =>
-    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}${eqBar(grp)}${manHtml(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
+    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${diceRow(dice, X, grp, x => (x.auto ? 'n' : cls(x.v, X.h, 0)))}</div>${rrBar(grp)}${eqBar(grp)}${manHtml(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
   const a = blk(A, 'a', R.a, 'Attacker'),
     b = blk(B, 'b', R.b, 'Defender');
   if (!R.f) return { a, b, stat: '', f: '' };
