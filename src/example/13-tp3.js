@@ -11,6 +11,7 @@ st({
     readyAll();
     cp(1, -1);
     ply(1, 'S', 'Lumbering Death');
+    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
@@ -26,9 +27,9 @@ st({
       'the Angels of Death could play their ±2 card: 5 becomes 7. They pass: without the initiative they gain 2CP instead of 1, and their Sniper can wait until all Plague Marines are expended. The Plague Marines take the initiative, the Angels of Death gain the ±3 card as the loser.',
     ) +
     UL([
-      'Ready: Plague Marines +1CP (2), Angels of Death +2CP (6).',
+      'Ready: Plague Marines +1CP (2), Angels of Death +2CP (7).',
       '<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll any dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.',
-      '<b>Angels of Death: Combat Doctrine, Assault (0CP).</b> Balanced in melee. The Sergeant\'s Doctrine Warfare makes Assault free once per battle, just as it did Tactical in TP 2. CP: Angels of Death 6, Plague Marines 1.',
+      '<b>Angels of Death: Combat Doctrine, Assault (1CP).</b> Balanced in melee. Doctrine Warfare of an Intercessor Sergeant only covers Devastator and Tactical. CP: Angels of Death 6, Plague Marines 1.',
     ]),
   f: { all: 1, d: 36 },
 });
@@ -63,6 +64,7 @@ st({
   h: 'Fighter: Fight',
   fn: () => {
     tok('gun', 'poison');
+    ft('ftr', 'gun');
     dmg('gun', 5);
     dmg('ftr', 3);
     dmg('gun', 4);
@@ -76,7 +78,7 @@ st({
     P(
       '2nd action, <b>Fight</b> (1AP). Both roll their attack dice at the same time, then take turns resolving one dice each, starting with the attacker.',
     ) +
-    DI(
+    AD(
       [
         ['Fighter · Flail of Corruption: 5 dice, hits on 3+, damage 4 (critical 5), Brutal, Severe, Shock, Poison', 'c6 n5 n3 n3 f2'],
         ['Gunner · fists: 4 dice, hits on 3+, damage 3 (critical 4). Balanced (Assault doctrine): he re-rolls the 1 and gets a 6', 'n5 n4 r1>c6 f1'],
@@ -160,11 +162,11 @@ st({
     P(
       '3rd action, <b>Shoot</b>: a krak grenade (Range 6", Piercing 1, Saturate) at the Plaguecaster up on ruin C. As a Grenadier he does not use up the team\'s grenades and hits on 3+ instead of 4+.',
     ) +
-    DI(
+    AD(
       [
         [
           'Attack: 6, 4, 2, 1. <b>Purity Seals</b> (once per TP, with two or more fails): discard one fail and keep another as a normal success',
-          'c6 n4 n2 f1',
+          'c6 n4 f2>n:Purity_Seals f1>x:Purity_Seals',
         ],
         ['Defence: Piercing 1, so only 2 dice', 'n3 f2', 1],
       ],
@@ -198,6 +200,7 @@ st({
   who: PM,
   h: 'Champion against Grenadier',
   fn: () => {
+    ft('cha', 'grn');
     dmg('grn', 5);
     tok('grn', 'poison');
     dmg('cha', 4);
@@ -211,12 +214,12 @@ st({
   },
   b: () =>
     P('<b>Fight</b> (1AP) with the plague sword: Severe, Poison, Toxic.') +
-    DI(
+    AD(
       [
         ['Champion · plague sword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n4 n3 f1'],
         [
           'Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 4. Rending (from Aggressive): one normal success becomes critical, so he has 3 critical and 1 normal',
-          'c6 c6 n3 r1>n4 f2',
+          'c6 c6 n3>c:Rending r1>n4 f2',
         ],
       ],
     ) +
@@ -252,10 +255,10 @@ st({
     P(
       `The ${N('sgt')} does not move (Sharpshooter: Accurate 1 and Severe) and uses Astartes to shoot twice with his bolt rifle (Atk 4, Hit 3+, Dmg 3/4, Piercing Crits 1) at the ${N('ftr')}, who is in cover behind the light rubble I.`,
     ) +
-    DI(
+    AD(
       [
-        ['1st shot: 1 automatic + 6, 4, 1', 'a c6 n4 f1'],
-        ['Defence: cover save + 1 die (Piercing Crits)', 'cv n5', 1],
+        ['1st shot: 1 automatic + 6, 4, 1', 'a:Accurate c6 n4 f1'],
+        ['Defence: cover save + 1 die (Piercing Crits)', 'cv:Cover_save n5', 1],
       ],
       'Both normal hits are blocked; the crit does 4 (roll 3: no reduction). Fighter 8 → 4.',
     ),
@@ -272,10 +275,10 @@ st({
   },
   b: () =>
     P('The bolt rifle is a bolt weapon, so the second Shoot action costs the normal 1AP.') +
-    DI(
+    AD(
       [
-        ['2nd shot: 1 automatic + 5, 3, 2. Severe turns a normal hit into a crit', 'a n5 n3 f2'],
-        ['Defence: cover save + 1 die', 'cv f1', 1],
+        ['2nd shot: 1 automatic + 5, 3, 2. Severe turns a normal hit into a crit', 'a:Accurate n5>c:Severe n3 f2'],
+        ['Defence: cover save + 1 die', 'cv:Cover_save f1', 1],
       ],
       "One normal hit blocked, crit (4) + normal (3) get through. The Fighter is <b>incapacitated</b>: the Angels of Death's 4th kill.",
     ),
@@ -311,12 +314,12 @@ st({
   },
   b: () =>
     P('<b>Shoot</b> with his boltgun at the Sergeant. With <b>Plague Rounds</b> it has Poison and Severe.') +
-    DI(
+    AD(
       [
         ['Attack: Boltgun (Atk 4, Hit 3+, Dmg 3/4)', 'c6 n5 n3 f1'],
         [
           'Defence: the barricade is in the way → cover save, and <b>Protective</b> improves the save to 2+. Rolls 5 and 1; <b>Hardy</b> (Chapter Veteran) makes the 5 a critical save',
-          'cv c5 f1',
+          'cv:Cover_save n5>c:Hardy f1',
           1,
         ],
       ],
@@ -349,7 +352,7 @@ st({
   },
   b: () =>
     P('<b>Shoot</b> (1AP). After Reposition + Shoot he has 1AP left, not enough for an expensive second heavy bolter shot (2AP).') +
-    DI(
+    AD(
       [
         ['Attack', 'c6 n5 n3 f2 f1'],
         ['Defence: no cover; Piercing Crits 1 → 2 dice', 'n4 n4', 1],
@@ -388,9 +391,9 @@ st({
     P(
       `The ${N('snp')} aims at the Champion. This time only the light rubble ${LK('tr:I', 'I')} lies in between, and Light terrain never obscures, so he does not need Optics. <b>Shoot</b> (1AP). Vantage + Sharpshooter: Accurate 2.`,
     ) +
-    DI(
+    AD(
       [
-        ['Attack: 2 automatic + 3 and 1. <b>Command Re-roll</b> (1CP): the 1 → 6', 'a a n3 r1>c6'],
+        ['Attack: 2 automatic + 3 and 1. <b>Command Re-roll</b> (1CP): the 1 → 6', 'a:Vantage a:Accurate n3 r1>c6'],
         ['Defence (Saturate: no cover save)', 'c6 n5 n3', 1],
       ],
       '1 crit + 3 normal against 1 critical + 2 normal saves. One normal hit remains: 3, reduced to 2 (Disgustingly Resilient 4). Champion 10 → 8: one more wound and he would be <b>injured</b> (below half).',

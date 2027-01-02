@@ -96,6 +96,7 @@ scenario('nvsamb', {
   ctl: ctlVal,
   ctlx: cultIcon,
   ctlOn: 1,
+  emis: 1 /* Sickening Emissions */,
   sbf: S => {
     const n = S.ops.filter(o => o.s === 2 && !o.inc && !o.off).length,
       d = S.dk || { i: 5, a: [] };
@@ -199,57 +200,131 @@ st({
 });
 st({
   ph: PH(1, FP),
-  who: 1,
-  h: 'The Plague Marines hide behind ruin C',
+  h: 'Fighter and Assassin: the run to marker 1',
   fn: () => {
+    act('hftr', 'C');
     mv('hftr', [[10.35, 20.15]], { max: 5 });
     mv('hftr', [[13.34, 19.95]], { max: 3, a: 'Dash' });
-    mv('hicn', [[8.1, 10.55]], { max: 5 });
-    mv('hicn', [[8.9, 8.55]], { max: 3, a: 'Dash' });
-    mv('hbom', [[9.1, 9.9]], { max: 5 });
-    mv('hhg', [[8, 11]], { max: 5 });
-    mv('hpc', [[6.9, 4.7]], { max: 3, a: 'Dash' });
-    mv('hpc', [[8.9, 7.1]], { max: 5 });
-    mv('hcha', [[8.5, 2.3]], { max: 5 });
-    mv('hcha', [[8.85, 1.3]], { max: 3, a: 'Dash' });
-    ['hftr', 'hicn', 'hbom', 'hhg', 'hpc', 'hcha'].forEach(ex);
+    ex('hftr');
+    act('adca', 'C');
+    mv('adca', [[20.62, 19.9]], { max: 6 });
+    mv('adca', [[17.65, 20]], { max: 3, a: 'Dash' });
+    ex('adca');
   },
   b: () =>
-    P('In the real game the players activate in turn. Here the moves of each side are shown together, all with a <b>Conceal</b> order.') +
+    P('The players activate in turn. In this Turning Point everybody has a <b>Conceal</b> order.') +
     UL([
-      `${N('hicn')}, ${N('hbom')}, ${N('hhg')} and ${N('hpc')} gather behind the wall of ruin C. Marker 2 is one move away for all of them.`,
-      `${N('hcha')}: around the south, to the small door of ruin C.`,
-      `${N('hftr')}: 8" along the north. One more move takes him through the door of stronghold B.`,
-    ]) +
-    P('Nobody goes to marker 2 yet. There he would score nothing, but would stand in the open.'),
-  f: () => fo([10, 10], 32, { yaw: 0, p: 1.05 }),
+      `${N('hftr')}: <b>Reposition</b> 5" and <b>Dash</b> 3" along the north. One more move takes him through the door of stronghold B to marker 1. Expended.`,
+      `${N('adca')}: <b>Reposition</b> 6" and <b>Dash</b> 3" from the other side. Even after 9" she is still too far away from the door to reach marker 1 in her next activation. The Fighter will be there before her. Expended.`,
+    ]),
+  f: () => fo([15, 17], 28, { yaw: 0, p: 1.05 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'Icon Bearer and Preacher choose their markers',
+  fn: () => {
+    act('hicn', 'C');
+    mv('hicn', [[8.1, 10.55]], { max: 5 });
+    mv('hicn', [[8.9, 8.55]], { max: 3, a: 'Dash' });
+    ex('hicn');
+    act('apre', 'C');
+    mv('apre', [[21.2, 8.4]], { max: 6 });
+    ex('apre');
+  },
+  b: () =>
+    UL([
+      `${N('hicn')}: <b>Reposition</b> and <b>Dash</b>, 8" altogether, to the wall of ruin C. Marker 2 is one move away. Expended.`,
+      `${N('apre')}: <b>Reposition</b> ${ML(2)} to the wall of ruin D. Marker 3 is one short move away. Expended.`,
+    ]) + P('Neither of them goes on to his marker yet. There he would score nothing in this Turning Point, but would stand in the open.'),
+  f: () => fo([15, 9], 30, { yaw: 0, p: 1.05 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'Bombardier, Conflagrator, Heavy Gunner, Drill Abbot',
+  fn: () => {
+    act('hbom', 'C');
+    mv('hbom', [[9.1, 9.9]], { max: 5 });
+    ex('hbom');
+    act('acfl', 'C');
+    mv('acfl', [[21.3, 7]], { max: 6 });
+    ex('acfl');
+    act('hhg', 'C');
+    mv('hhg', [[8, 11]], { max: 5 });
+    ex('hhg');
+    act('adri', 'C');
+    mv('adri', [[23.4, 8.2], [21.2, 9.6]], { max: 6, nochk: 1 });
+    ex('adri');
+  },
+  b: () =>
+    P('The next four activations, one <b>Reposition</b> each:') +
+    UL([
+      `${N('hbom')}: ${ML(0)}, behind the Icon Bearer. Expended.`,
+      `${N('acfl')}: ${ML(1)}, beside the Preacher at the wall of ruin D. Expended.`,
+      `${N('hhg')}: ${ML(2)}, the last one of the group at ruin C. Expended.`,
+      `${N('adri')}: ${ML(3)}, on the other side of the Preacher. Expended.`,
+    ]),
+  f: () => fo([15, 9], 32, { yaw: 0, p: 1.05 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'Plaguecaster, Miraculist, Champion, Reliquant',
+  fn: () => {
+    act('hpc', 'C');
+    mv('hpc', [[6.9, 4.7]], { max: 3, a: 'Dash' });
+    mv('hpc', [[8.9, 7.1]], { max: 5 });
+    ex('hpc');
+    act('amir', 'C');
+    mv('amir', [[22.3, 6.2]], { max: 6, nochk: 1, over: 1 });
+    ex('amir');
+    act('hcha', 'C');
+    mv('hcha', [[8.5, 2.3]], { max: 5 });
+    mv('hcha', [[8.85, 1.3]], { max: 3, a: 'Dash' });
+    ex('hcha');
+    act('arel', 'C');
+    mv('arel', [[22.3, 7.4]], { max: 6 });
+    ex('arel');
+  },
+  b: () =>
+    UL([
+      `${N('hpc')}: <b>Dash</b> 2" and <b>Reposition</b> ${ML(1)} to the wall of ruin C, in front of the Icon Bearer. Expended.`,
+      `${N('amir')}: <b>Reposition</b> ${ML(2)} behind the Conflagrator. Expended.`,
+      `${N('hcha')}: <b>Reposition</b> and <b>Dash</b> around the south, to the small door of ruin C. Expended.`,
+      `${N('arel')}: <b>Reposition</b> ${ML(5)} to the middle of the group, with her Cult Icon. Expended.`,
+    ]) + P('With that all six Plague Marines are expended. The Sanctifiers still have five ready operatives.'),
+  f: () => fo([15, 7], 32, { yaw: 0, p: 1.05 }),
 });
 st({
   ph: PH(1, FP),
   who: 0,
-  h: 'The Sanctifiers gather behind ruin D',
+  h: 'Five more Sanctifiers, no counteraction',
   fn: () => {
-    mv('acfl', [[21.3, 7]], { max: 6 });
-    mv('apre', [[21.2, 8.4]], { max: 6 });
-    mv('adri', [[23.4, 8.2], [21.2, 9.6]], { max: 6, nochk: 1 });
-    mv('amir', [[22.3, 6.2]], { max: 6, nochk: 1, over: 1 });
-    mv('arel', [[22.3, 7.4]], { max: 6 });
+    act('acon', 'C');
     mv('acon', [[22.55, 9.35]], { max: 6 });
+    ex('acon');
+    act('aper', 'C');
     mv('aper', [[22.45, 10.5]], { max: 6 });
+    ex('aper');
+    act('asal', 'C');
     mv('asal', [[23.65, 10.3]], { max: 6 });
+    ex('asal');
+    act('ache', 'C');
     mv('ache', [[23.2, 8.4]], { max: 7, fly: 1 });
-    mv('adca', [[20.62, 19.9]], { max: 6 });
-    mv('adca', [[17.65, 20]], { max: 3, a: 'Dash' });
+    ex('ache');
+    act('amis', 'C');
     mv('amis', [[20.8, 21.1]], { max: 6 });
     mv('amis', [[17.8, 21.1]], { max: 3, a: 'Dash' });
-    S.ops.forEach(o => o.s === 0 && ex(o.id));
+    ex('amis');
   },
   b: () =>
     UL([
-      `${N('apre')} in front: marker 3 is one short move away.`,
-      `${N('acfl')}, ${N('amir')}, ${N('arel')}, ${N('adri')}, ${N('acon')}, ${N('aper')}, ${N('asal')} and ${N('ache')} behind the wall of ruin D.`,
-      `${N('adca')} and ${N('amis')} run along the north. After 9" they are still too far away from the door to reach marker 1 in the next activation. The ${N('hftr')} will be there before them.`,
-    ]) + P('The end of TP 1 brings no card of the Intruder deck. From now on every Turning Point will.'),
+      `${N('acon')}: <b>Reposition</b> ${ML(0)} behind the Drill Abbot. Expended.`,
+      `${N('aper')}: <b>Reposition</b> ${ML(1)}, next to him. Expended.`,
+      `${N('asal')}: <b>Reposition</b> ${ML(2)}, close enough to help all of them. Expended.`,
+      `${N('ache')}: <b>Reposition</b>, it flies 3.8" over the others. Expended.`,
+      `${N('amis')}: <b>Reposition</b> 6" and <b>Dash</b> 3" along the north, behind the Assassin. Expended.`,
+    ]) +
+    P('<b>Counteract</b>: after each of the first four, an expended Plague Marine could perform one action of 1AP and move no more than 2". As <b>Astartes</b> they can do that even with a Conceal order, but then they cannot shoot. They pass every time, because all of them are where they want to be.') +
+    P('The end of TP 1 brings no card of the Intruder deck. From now on every Turning Point will.'),
   f: () => fo([20.5, 11], 34, { yaw: 0, p: 1.05 }),
 });
 /* ---- TP 2 ---- */
@@ -281,6 +356,7 @@ st({
   who: 0,
   h: 'Marker 3: the first VP and the first card',
   fn: () => {
+    act('apre', 'C');
     mv('apre', [[20.1, 8.35], [18.3, 7.9]], { max: 6, nochk: 1 });
     sip('m3');
     vp(0, 1);
@@ -321,6 +397,7 @@ st({
   who: 1,
   h: 'The last AP saves the situation',
   fn: () => {
+    ft('hicn', 'bw1');
     dmg('hicn', 2);
     dmg('bw1', 5);
     wyrm(1, 11.6, 7.1);
@@ -329,7 +406,7 @@ st({
   },
   b: () =>
     P(`The ${N('hicn')} uses his third AP for a <b>Fight</b>.`) +
-    DI([
+    AD([
       ['Icon Bearer · plague knife (5 dice, 3+, damage 3/4): 6, 4, 3, 2, 1', 'c6 n4 n3 f2 f1'],
       ['Borewyrm · vicious jaws (3 dice, 4+, damage 3/4): 5, 2, 1', 'n5 f2 f1'],
     ]) +
@@ -360,9 +437,9 @@ st({
   },
   b: () =>
     P(`Marker 1 is still free, but no Sanctifier can reach it in this activation. So the ${N('acfl')} leaves the cover and shoots at the ${N('hicn')}.`) +
-    DI([
+    AD([
       ['Twin hand flamers, focused (4 dice, 2+, damage 3/3, Blaze): 6, 4, 3, 2', 'c6 n4 n3 n2'],
-      ['Icon Bearer (3 dice, 3+): 5, 3, 1', 'n5 n3 f1'],
+      ['Icon Bearer (3 dice, 3+): 5, 3, 1', 'n5 n3 f1', 1],
     ]) +
     P(`He has the marker within his control range, so his 1 <b>could not be re-rolled</b>, not even for 1CP. The critical and one normal hit get through, <b>Disgustingly Resilient</b> (4, 2) stops 1: 5 damage (7/14) and a <b>Blaze</b> token.`),
   f: () => fo([14.2, 8.2], 18, { yaw: NORTH, p: 0.9 }),
@@ -400,7 +477,7 @@ st({
   },
   b: () =>
     P(`The ${N('amis')} moves in front of the door and sees the ${N('hftr')} behind it.`) +
-    DI([
+    AD([
       ['Ministorum flamer (4 dice, 2+, damage 4/4, Saturate, Blaze): 6, 5, 3, 2', 'c6 n5 n3 n2'],
       ['Fighter (3 dice, 3+): 5, 4, 1', 'n5 n4 f1'],
     ]) +
@@ -414,17 +491,18 @@ st({
   fn: () => {
     act('hbom', 'E');
     mv('hbom', [[12, 9.4]], { max: 5 });
-    shot('hbom', 'apre', 'Boltgun');
+    shot('hbom', 'apre', 'Boltgun', { sv: 4 });
+    atq('s', 'hbom', 'apre', 'Boltgun', 0, { sv: 4 });
     dmg('apre', 7);
     ex('hbom');
     note('op:hbom', 'Near marker 2, but not at it: his attack dice can be re-rolled.');
   },
   b: () =>
     P(`The ${N('hbom')} moves 3" and stops <b>more than 1" away</b> from marker 2. So Lumbering Death works for him. As an <b>Astartes</b> he shoots twice at the ${N('apre')}.`) +
-    DI([
+    AD([
       ['1st shot, boltgun (4 dice, 3+, Ceaseless): 6, 5, 4 and a re-rolled 1', 'c6 n5 n4 r1>n3'],
       ['Preacher (3 dice, 4+ thanks to the Salvationist): 5, 4, 1', 'n5 n4 f1'],
-      ['2nd shot: 5, 3, 2, 2', 'n5 n3 f2 f2'],
+      ['2nd shot: 5, 3 and two re-rolled 2s', 'n5>c:Severe n3 r2>f2 r2>f1'],
       ['Preacher: 5, 3, 1', 'n5 f3 f1'],
     ]) +
     P('First shot: one critical (4, but 1 less because of the SERMON) and one normal hit get through, 6 damage. Second shot: Severe makes one hit critical, the save blocks the other one. That is enough.') +
@@ -439,6 +517,7 @@ st({
   fn: () => {
     act('adca', 'E');
     mv('adca', [[15.02, 19.42]], { max: 8, charge: 1, a: 'Charge' });
+    ft('adca', 'hftr');
     dmg('hftr', 7);
     dmg('adca', 5);
     ex('adca');
@@ -446,7 +525,7 @@ st({
   },
   b: () =>
     P(`The ${N('adca')} <b>charges</b> the ${N('hftr')} and fights him through the open door.`) +
-    DI([
+    AD([
       ['Death Cult Assassin · ritual blades (4 dice, 2+, damage 4/6): 6, 4, 2, 1', 'c6 n4 n2 f1'],
       ['Fighter · Flail of Corruption (5 dice, 3+, damage 4/5): 6, 3, 2, 2, 1', 'c6 n3 f2 f2 f1'],
     ]) +
@@ -469,14 +548,14 @@ st({
   fn: () => {
     act('hhg', 'E');
     mv('hhg', [[10.5, 10.35]], { max: 5 });
-    shot('hhg', 'acfl', 'Plague spewer');
+    shot('hhg', 'acfl', 'Plague spewer', { sv: 4 });
     dmg('acfl', 7);
     ex('hhg');
   },
   b: () =>
     P(`The ${N('hhg')} moves 3" (Ceaseless again) and fires at the ${N('acfl')}, who stands in the open.`) +
-    DI([
-      ['Plague spewer (5 dice, 2+, damage 3/3, Severe, Ceaseless): 5, 4, 3, 2 and a re-rolled 1', 'n5 n4 n3 n2 r1>n4'],
+    AD([
+      ['Plague spewer (5 dice, 2+, damage 3/3, Severe, Ceaseless): 5, 4, 3, 2 and a re-rolled 1', 'n5>c:Severe n4 n3 n2 r1>n4'],
       ['Conflagrator (3 dice, 4+ thanks to the Salvationist): 5, 4, 2', 'n5 n4 f2'],
     ]) +
     P(`Three hits get through, 9 damage: the ${N('acfl')} is <b>incapacitated</b>.`),
@@ -484,32 +563,81 @@ st({
 });
 st({
   ph: PH(2, FP),
-  h: 'Places for the next Turning Point',
+  h: 'Drill Abbot, Plaguecaster, Confessor, Champion',
   fn: () => {
+    act('adri', 'C');
     mv('adri', [[20.5, 9]], { max: 6 });
     ex('adri');
+    act('hpc', 'C');
     mv('hpc', [[8.6, 9.2]], { max: 5 });
     heal('hicn', 6);
     ex('hpc');
+    act('acon', 'C');
     mv('acon', [[21.3, 10]], { max: 6 });
     ex('acon');
+    act('hcha', 'C');
     mv('hcha', [[11.05, 1.3]], { max: 3, a: 'Dash' });
     mv('hcha', [[11.1, 3.4]], { max: 5, door: 1 });
     ex('hcha');
+  },
+  b: () =>
+    P('Nobody can score any more in this Turning Point, so the next activations prepare the following one. All of them have a <b>Conceal</b> order.') +
+    UL([
+      `${N('adri')}: <b>Reposition</b> ${ML(0)} to the end of the wall of ruin D. Expended.`,
+      `${N('hpc')}: <b>Reposition</b> ${ML(1)}, then <b>Putrescent Vitality</b> on the ${N('hicn')}, 2D6 = 6 and 3: he regains 6 wounds (13/14). Expended.`,
+      `${N('acon')}: <b>Reposition</b> ${ML(2)}, he stays close to his people. Expended.`,
+      `${N('hcha')}: <b>Dash</b> 3" and <b>Reposition</b> through the small door into ruin C, hidden from everybody. Expended.`,
+    ]) + P('Now all Plague Marines are expended.'),
+  f: () => fo([15, 7.5], 32, { yaw: 0, p: 1.05 }),
+});
+st({
+  ph: PH(2, FP),
+  h: 'The Persecutor waits, the Bombardier counteracts',
+  fn: () => {
+    act('aper', 'C');
+    ex('aper');
+    ctr('hbom');
+    shot('hbom', 'adri', 'Boltgun', { no: ['Lumbering Death'] });
+  },
+  b: () =>
+    P(`The ${N('aper')} keeps his place and is expended without an action. The Sanctifiers still have ready operatives, so a Plague Marine may <b>counteract</b>. The ${N('hbom')} has an Engage order and sees the ${N('adri')} over the light rubble ${LK('tr:J', 'J')}. Conceal does not help the Drill Abbot, because he has no cover from that side.`) +
+    AD(
+      [
+        ['Boltgun (4 dice, 3+): 5, 3, 2, 1', 'n5>c:Severe n3 f2 f1'],
+        ['Drill Abbot (Save 5+): 6, 5, 3', 'c6 n5 f3', 1],
+      ],
+      'The 6 blocks the critical hit, the 5 the normal one: no damage.',
+    ),
+  f: () => fo([16, 9], 22, { yaw: NORTH, p: 0.95 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'Four Sanctifiers behind the wall',
+  fn: () => {
+    act('arel', 'C');
     mv('arel', [[20.6, 6.7]], { max: 6 });
+    ex('arel');
+    act('amir', 'C');
     mv('amir', [[20.6, 5.4]], { max: 6 });
+    ex('amir');
+    act('asal', 'C');
     mv('asal', [[22, 9]], { max: 6 });
+    ex('asal');
+    act('ache', 'C');
     mv('ache', [[20.9, 7.9]], { max: 7, fly: 1 });
-    ['aper', 'arel', 'amir', 'asal', 'ache'].forEach(ex);
+    ex('ache');
   },
   b: () =>
     UL([
-      `${N('hpc')}: <b>Putrescent Vitality</b> on the ${N('hicn')}, 2D6 = 6 and 3: he regains 6 wounds (13/14).`,
-      `${N('hcha')}: through the small door into ruin C, hidden from everybody.`,
-      `${N('amir')}, ${N('arel')}, ${N('ache')} and ${N('adri')} wait close behind the wall of ruin D, the ${N('acon')}, ${N('asal')} and ${N('aper')} a little further back.`,
+      `${N('arel')}: <b>Reposition</b> ${ML(0)} to the wall of ruin D. Expended.`,
+      `${N('amir')}: <b>Reposition</b> ${ML(1)}, beside her. Expended.`,
+      `${N('asal')}: <b>Reposition</b> ${ML(2)} behind the Drill Abbot. Expended.`,
+      `${N('ache')}: <b>Reposition</b>, it flies 2.4" to the others. Expended.`,
     ]) +
-    P(`Why does no Sanctifier go to marker 3 now? It cannot be siphoned again in this Turning Point, and whoever stands there is shot by the ${N('hbom')} and the ${N('hhg')}. The ${N('amir')} can reach it from behind the wall in time.`),
-  f: { all: 1, d: 32, yaw: 0, p: 1.05 },
+    P('The Plague Marines pass each time they could counteract: the Bombardier has already done it, and nobody is within the range of the others.') +
+    P(`Why does no Sanctifier go to marker 3 now? It cannot be siphoned again in this Turning Point, and whoever stands there is in sight of several Plague Marines. The ${N('amir')} can reach it from behind the wall in time.`),
+  f: () => fo([18, 8], 28, { yaw: 0, p: 1.05 }),
 });
 st({
   ph: PH(2, 'End of the Turning Point'),
@@ -581,18 +709,24 @@ st({
   h: 'An attack without re-rolls',
   fn: () => {
     act('hicn', 'E');
+    ft('hicn', 'amb');
     dmg('hicn', 1);
     untok('hicn', 'blaze');
-    dmg('hicn', 11);
-    dmg('amb', 14);
+    dmg('hicn', 7);
+    dmg('amb', 7);
     tok('amb', 'poison');
+    ft('hicn', 'amb');
+    dmg('hicn', 4);
+    dmg('amb', 7);
     ex('hicn');
   },
   b: () =>
     P(`The ${N('hicn')}: <b>Blaze</b>, D3 = 1 damage (12/14), a 4 removes the token. He cannot siphon, and a Fall Back would cost 2AP and leave the marker to the monster. So he fights twice (<b>Astartes</b>).`) +
-    DI([
+    AD([
       ['1st fight, plague knife (5 dice, 3+, damage 3/4): 6, 4, 2, 1, 1', 'c6 n4 f2 f1 f1'],
       ['Ambull · enormous claws (5 dice, 3+, damage 4/5, Brutal, Rending): 5, 4, 2, 2, 1', 'n5 n4 f2 f2 f1'],
+      ['2nd fight, plague knife (4+ now, he is injured): 5, 4, 2, 2, 1', 'n5>c:Severe n4 f2 f2 f1'],
+      ['Ambull: 4, 2, 2, 1, 1', 'n4 f2 f2 f1 f1'],
     ]) +
     P('He has not moved, so <b>Lumbering Death</b> would re-roll both 1s. But marker 2 is within his control range: <b>Sickening Emissions</b>, no re-roll. The Command Re-roll is not possible either.') +
     FI(
@@ -603,7 +737,7 @@ st({
         ['amb', 'n', 3, 'Disgustingly Resilient: 1 less. The normal success of the Icon Bearer could not block it (Brutal).'],
         ['hicn', 'n', 3],
         ['amb', 'n', 4],
-        'Second Fight action: 5, 3, 2, 2, 1 against 4, 2, 2, 1, 1. Severe turns one normal success into a critical one.',
+        'Second Fight action',
         ['hicn', 'c', 4],
         ['amb', 'n', 4],
         ['hicn', 'n', 3],
@@ -621,8 +755,10 @@ st({
     act('amb', 'E');
     dmg('amb', 1);
     heal('amb', 4);
+    ft('amb', 'hicn');
     dmg('hicn', 1);
     mv('amb', [[12.8, 7.85]], { max: 8, charge: 1, a: 'Charge', nochk: 1 });
+    ft('amb', 'hbom');
     dmg('hbom', 8);
     dmg('amb', 3);
   },
@@ -631,16 +767,23 @@ st({
     ACARD(8, 'Enraged Ambull Activation, 3AP, two Fight actions.') +
     UL([
       'Poison: 1 damage (20/35). <b>Rad-Maggot Symbiosis</b>: it regains APL + 1 wounds, here 4 (24/35).',
-      `The target is the closest operative, a Plague Marine. So the <b>Sanctifiers</b> move the Ambull. Fight: the ${N('hicn')} is <b>incapacitated</b>.`,
-      `Charge at the next closest one, the ${N('hbom')}, and the second Fight:`,
+      `The target is the closest operative, a Plague Marine. So the <b>Sanctifiers</b> move the Ambull. Fight: the ${N('hicn')} has one wound left, and the first success is enough: <b>incapacitated</b>.`,
+      `Charge at the next closest one, the ${N('hbom')}, 2", and the second Fight.`,
     ]) +
+    AD([
+      ['1st fight: Ambull · enormous claws (5 dice, 3+): 5, 4, 2, 2, 1', 'n5 n4 f2 f2 f1'],
+      ['Icon Bearer · plague knife (5 dice, 4+, injured): 4, 3, 2, 2, 1', 'n4 f3 f2 f2 f1'],
+      ['2nd fight: Ambull · enormous claws: 6, 4, 2, 2, 1', 'c6 n4>c:Rending f2 f2 f1'],
+      ['Bombardier · fists (4 dice, 3+): 4, 2 and two re-rolled 1s', 'n4 f2 r1>f2 r1>f2'],
+    ]) +
+    P('The second fight, one success at a time:') +
     FI(
       ['amb', 24],
       ['hbom', 14],
       [
-        ['amb', 'c', 5],
+        ['amb', 'c', 4, 'Disgustingly Resilient: 1 less.'],
         ['hbom', 'n', 3],
-        ['amb', 'n', 3, 'Disgustingly Resilient: 1 less.'],
+        ['amb', 'c', 4, 'Rending has made this one critical. Disgustingly Resilient: 1 less again.'],
       ],
     ) +
     CT('m2', 'A monster that controls a marker does not score. But nobody else can siphon it.'),
@@ -677,7 +820,14 @@ st({
   },
   b: () =>
     P(`Why does the ${N('hhg')} not simply shoot at the Ambull? Because it is within control range of the ${N('hbom')}, a friendly operative, and then it is no valid target. A player's Nemesis has <b>Towering Size</b> and can be shot anyway. The Ambull does <b>not</b> have that rule.`) +
-    P(`So the ${N('hbom')} uses <b>Fall Back</b> (2AP) and one shot with the boltgun. The Ambull rolls one more defence dice (Extra Defence), one hit gets through: 3 damage (18/35).`),
+    P(`So the ${N('hbom')} uses <b>Fall Back</b> (2AP) and one shot with the boltgun. The Ambull rolls one more defence dice (Extra Defence).`) +
+    AD(
+      [
+        ['Boltgun (4 dice, 4+, injured): 5, 4, 3, 2', 'n5>c:Severe n4 f3 f2'],
+        ['Ambull (4 dice, 4+): 6, 3, 2, 1', 'c6 f3 f2 f1', 1],
+      ],
+      'The critical hit is blocked, the normal one gets through: 3 damage (18/35).',
+    ),
   f: () => fo([11, 9.4], 16, { yaw: NORTH, p: 0.9 }),
 });
 st({
@@ -690,6 +840,7 @@ st({
     dmg('amb', 1);
     heal('amb', 3);
     mv('amb', [[11.4, 9]], { max: 8, charge: 1, a: 'Charge', nochk: 1 });
+    ft('amb', 'hhg');
     dmg('hhg', 7);
     dmg('amb', 3);
     ex('amb');
@@ -700,6 +851,10 @@ st({
     UL([
       'Poison: 1 damage (17/35). Symbiosis: 3 wounds back (20/35).',
       `The closest visible operative is the ${N('hhg')}. The Sanctifiers must charge him. They would like to attack somebody else, but the target is fixed.`,
+    ]) +
+    AD([
+      ['Ambull · enormous claws (5 dice, 3+): 5, 4, 2 and two re-rolled 1s', 'n5 n4 f2 r1>f2 r1>f2'],
+      ['Heavy Gunner · fists (4 dice, 3+): 4, 2 and two re-rolled 1s', 'n4 f2 r1>f2 r1>f1'],
     ]) +
     FI(
       ['amb', 20],
@@ -740,7 +895,7 @@ st({
     mv('hcha', [[11.3, 5.6]], { max: 5 });
     eqDel('w1');
     tok('hcha', 'bwm');
-    shot('hcha', 'amir', 'Plasma pistol');
+    shot('hcha', 'amir', 'Plasma pistol (standard)', { sv: 4 });
     dmg('amir', 3);
     ex('hcha');
     note('op:hcha', 'Carries Borewyrm marker 1. If he is incapacitated, it is placed again.');
@@ -748,7 +903,14 @@ st({
   b: () =>
     P(`The ${N('hcha')} comes too late for marker 2, by one activation. But the marker of the first Borewyrm lies within his control range, and he controls it: <b>Pick Up Marker</b> (1AP).`) +
     P('He carries it from now on, whatever he does. It is worth 1VP only <b>at the end of the battle</b>, and only if he is still standing.') +
-    P(`With his last AP he shoots at the ${N('amir')}: plasma pistol, one hit gets through, 3 damage (4/7).`),
+    P(`With his last AP he shoots at the ${N('amir')}:`) +
+    AD(
+      [
+        ['Plasma pistol, standard (4 dice, 3+, damage 3/5): 5, 4, 2, 1', 'n5 n4 f2 f1'],
+        ['Miraculist (Save 4+, 2 dice because of Piercing 1): 6, 1', 'c6 f1', 1],
+      ],
+      'One hit gets through: 3 damage (4/7).',
+    ),
   f: () => fo([13.5, 6.6], 18, { yaw: NORTH, p: 0.95 }),
 });
 st({
@@ -758,13 +920,14 @@ st({
   fn: () => {
     adraw(2);
     act('bw2', 'E');
+    ft('bw2', 'amir');
     dmg('amir', 3);
     dmg('bw2', 5);
     wyrm(2, 17.3, 8.75);
   },
   b: () =>
     ACARD(2, `a Borewyrm is activated. The closest target is the ${N('amir')}, so the Plague Marines control it. APL 1: one Fight.`) +
-    DI([
+    AD([
       ['Borewyrm · vicious jaws (3 dice, 4+): 4, 3, 1', 'n4 f3 f1'],
       ['Miraculist · burning hands (1 dice, 2+, damage 7/8, Limited 1): 4', 'n4'],
     ]) +
@@ -783,6 +946,7 @@ st({
   ph: PH(3, FP),
   h: 'Pick it up now or later?',
   fn: () => {
+    act('adri', 'C');
     ex('adri');
     act('hhg', 'E');
     mv('hhg', [[7.6, 10.45]], { max: 5, back: 1, a: 'Fall Back' });
@@ -793,8 +957,8 @@ st({
   b: () =>
     P(`The ${N('adri')} could go to the marker and pick it up. But then he would stand in the open until the end of the next Turning Point, in sight of four Plague Marines, and a carrier who falls loses the marker. He stays behind the wall and is expended without an action.`) +
     P(`${N('hhg')}: <b>Fall Back</b> (2AP), then the plague spewer at the Ambull. It is injured, so it rolls only three dice (no Extra Defence).`) +
-    DI([
-      ['Plague spewer (5 dice, 2+, damage 3/3, Severe): 5, 4, 3, 2, 1', 'n5 n4 n3 n2 f1'],
+    AD([
+      ['Plague spewer (5 dice, 2+, damage 3/3, Severe): 5, 4, 3, 2, 1', 'n5>c:Severe n4 n3 n2 f1'],
       ['Ambull (3 dice, 4+): 5, 4, 2', 'n5 n4 f2'],
     ]) +
     P('Two hits get through: 6 damage (11/35).'),
@@ -839,10 +1003,17 @@ st({
     ex('hpc');
   },
   b: () =>
+    P(`${N('aper')}, Engage: <b>Reposition</b> 6" and the hand flamer at the ${N('amb')}.`) +
+    AD(
+      [
+        ['Hand flamer (4 dice, 3+, damage 3): 5, 4, 3, 1', 'n5 n4 n3 f1'],
+        ['Ambull (3 dice, 4+): 5, 4, 2', 'n5 n4 f2', 1],
+      ],
+      'One hit gets through: 3 damage (8/35).',
+    ) +
     UL([
-      `${N('aper')}: Reposition and hand flamer, one hit gets through: 3 damage (8/35).`,
-      `${N('hpc')}: <b>Poisonous Miasma</b> on the Ambull. It already has a Poison token, so it suffers 3 damage instead (5/35).`,
-      `Then <b>Putrescent Vitality</b> on the ${N('hhg')}: 2D6 = 5 and 1, he regains 5 wounds (11/14).`,
+      `${N('hpc')}, Conceal: <b>Poisonous Miasma</b> on the Ambull. It already has a Poison token, so it suffers 3 damage instead (5/35).`,
+      `Then <b>Putrescent Vitality</b> on the ${N('hhg')}: 2D6 = 5 and 1, he regains 5 wounds (11/14). Expended.`,
     ]) +
     P('The <b>2VP</b> for the Ambull go to whoever inflicts the last wound. Both players want to make it weak, but nobody wants to leave it with 1 wound for the other one. It has no activation left in this Turning Point.'),
   f: () => fo([12.5, 9.6], 19, { yaw: NORTH, p: 0.95 }),
@@ -855,7 +1026,7 @@ st({
     adraw(6);
     ring(11.4, 9, 0.98 + 6, '6"', '#8fd08f');
     dmg('ache', 5);
-    dmg('aper', 2);
+    dmg('aper', 1);
     dmg('hbom', 2);
     dmg('hhg', 4);
     dmg('hpc', 3);
@@ -865,7 +1036,7 @@ st({
   b: () =>
     ACARD(6, 'D6 damage to every player operative within 6" of the Ambull, rolled separately.') +
     UL([
-      `Sanctifiers: ${N('ache')} 5, <b>incapacitated</b>. ${N('aper')} 2 (3/7). ${N('amir')} 4.`,
+      `Sanctifiers: ${N('ache')} 5, <b>incapacitated</b>. ${N('aper')} 1 (4/7). ${N('amir')} 4.`,
       `Plague Marines: ${N('hbom')} 2 (4/14), ${N('hhg')} 4 (7/14), ${N('hpc')} 3 (10/14), ${N('hcha')} 1 (14/15).`,
       `<b>Miracle</b>: the first time the ${N('amir')} would be incapacitated, he keeps 1 wound. He could also make a free Dash, but he stays at the marker.`,
     ]) +
@@ -875,35 +1046,86 @@ st({
 });
 st({
   ph: PH(3, FP),
-  h: 'The rest of the Turning Point',
+  h: 'The Salvationist heals, the Heavy Gunner counteracts',
   fn: () => {
+    act('asal', 'C');
     mv('asal', [[18.9, 8.6]], { max: 6 });
     heal('amir', 4);
     ex('asal');
-    mv('arel', [[20.35, 8.2], [19.2, 8.3], [18.6, 7.05]], { max: 6, nochk: 1 });
-    act('arel', 'E');
-    shot('arel', 'amb', 'Hand flamer');
-    ex('arel');
-    shot('hbom', 'amb', 'Boltgun');
-    mv('acon', [[19.5, 10.1]], { max: 6 });
-    ex('acon');
-    mv('amis', [[15.05, 19.6]], { max: 6 });
-    ex('amis');
-    adraw(1, 3, 4, 2);
+    ctr('hhg');
+    shot('hhg', 'amb', 'Plague spewer', { no: ['Lumbering Death'] });
+    adraw(1);
   },
   b: () =>
-    P('All Plague Marines are expended, the Sanctifiers have four more activations, and the Plague Marines can only counteract:') +
-    UL([
-      `${N('asal')}: <b>Medikit</b> on the ${N('amir')}, 2D3 = 4 (5/7).`,
-      `${N('arel')}: to marker 3, because one operative there is not safe enough. Then the hand flamer at the Ambull: it has only 5 wounds, and 2VP are waiting. Two hits, both saved.`,
-      `${N('hbom')} <b>counteracts</b> with the boltgun, for the same reason. One hit, and the Ambull saves it.`,
-      `${N('acon')}: closer to the others, so that they benefit from the SERMON.`,
-      `${N('amis')}: to the door of stronghold B, to protect the ${N('adca')}.`,
-    ]) +
-    P('After each of them a card is drawn: 1, 3, 4 and, with a newly shuffled deck, 2. All are Borewyrm cards, and there is none in the killzone: they are discarded.') +
+    P('All Plague Marines are expended, the Sanctifiers have four more activations. In between the Plague Marines can only counteract, each of them once.') +
+    P(`${N('asal')}: <b>Reposition</b> ${ML(0)}, then <b>Medikit</b> on the ${N('amir')}, 2D3 = 4 (5/7). Expended.`) +
+    P(`${N('hhg')} <b>counteracts</b> with the plague spewer. The Ambull has only 5 wounds left, and 2VP are waiting.`) +
+    AD(
+      [
+        ['Plague spewer (5 dice, 2+, damage 3): 5, 4, 2, 1, 1', 'n5>c:Severe n4 n2 f1 f1'],
+        ['Ambull (3 dice, 4+): 6, 5, 4', 'c6 n5 n4', 1],
+      ],
+      'Three hits, three saves: no damage.',
+    ) +
+    ACARD(1, 'a Borewyrm card, but there is none in the killzone. It is discarded.'),
+  f: () => fo([13, 9.4], 22, { yaw: NORTH, p: 0.95 }),
+});
+st({
+  ph: PH(3, FP),
+  h: 'Two more attacks on the Ambull',
+  fn: () => {
+    act('arel', 'E');
+    mv('arel', [[20.35, 8.2], [19.2, 8.3], [18.6, 7.05]], { max: 6, nochk: 1 });
+    shot('arel', 'amb', 'Hand flamer');
+    ex('arel');
+    ctr('hbom');
+    shot('hbom', 'amb', 'Boltgun', { no: ['Lumbering Death'] });
+    adraw(3);
+  },
+  b: () =>
+    P(`${N('arel')}, Engage: <b>Reposition</b> to marker 3, because one operative there is not safe enough. Then the hand flamer at the Ambull, just within its 6". The ${N('hbom')} <b>counteracts</b> with the boltgun.`) +
+    AD(
+      [
+        ['Reliquant · hand flamer (4 dice, 2+): 4, 2, 1, 1', 'n4 n2 f1 f1'],
+        ['Ambull (3 dice, 4+): 5, 4, 2', 'n5 n4 f2', 1],
+        ['Bombardier · boltgun (4 dice, 4+, injured): 4, 3, 2, 1', 'n4>c:Severe f3 f2 f1'],
+        ['Ambull: 5, 4, 1', 'n5 n4 f1', 1],
+      ],
+      'Both attacks are blocked, the second one because two normal saves together stop a critical hit.',
+    ) +
     CT('m3', 'The <b>Cult Icon</b> of the Reliquant adds 1.') +
+    ACARD(3, 'no Borewyrm in the killzone, discarded.'),
+  f: () => fo([14, 8.8], 22, { yaw: NORTH, p: 0.95 }),
+});
+st({
+  ph: PH(3, FP),
+  h: 'The Ambull survives the Turning Point',
+  fn: () => {
+    act('acon', 'C');
+    mv('acon', [[19.5, 10.1]], { max: 6 });
+    ex('acon');
+    ctr('hcha');
+    shot('hcha', 'amb', 'Plasma pistol (standard)', { no: ['Lumbering Death'] });
+    act('amis', 'E');
+    mv('amis', [[15.05, 19.6]], { max: 6 });
+    ex('amis');
+    adraw(4, 2);
+  },
+  b: () =>
+    P(`${N('acon')}: <b>Reposition</b> ${ML(0)}, closer to the others, so that they benefit from the SERMON. Expended. The ${N('hcha')} <b>counteracts</b> with the plasma pistol, the last chance of the Plague Marines in this Turning Point:`) +
+    AD(
+      [
+        ['Plasma pistol, standard (4 dice, 3+, damage 3/5): 4, 2, 2, 1', 'n4 f2 f2 f1'],
+        ['Ambull (2 dice because of Piercing 1): 4, 3', 'n4 f3', 1],
+      ],
+      'One hit, one save. The Ambull still has 5 wounds.',
+    ) +
+    P(`The ${N('hpc')} is the only one who has not counteracted. With <b>Poisonous Miasma</b> he could inflict 3 damage, but that would leave the Ambull with 2 wounds for the Sanctifiers. He passes. And now it is the turn of the last ready operative anyway:`) +
+    P(`${N('amis')}: <b>Reposition</b> ${ML(1)} to the door of stronghold B, to protect the ${N('adca')}. Expended.`) +
+    ACARD(4, 'drawn after the Confessor and the Champion. No Borewyrm, discarded.') +
+    ACARD(2, 'drawn after the Missionary from the newly shuffled deck. Discarded as well.') +
     `<div class="now">End of TP 3: ${GVP()} The Intruder deck is empty, so no card is drawn.</div>`,
-  f: { all: 1, d: 32, yaw: 0, p: 1.05 },
+  f: () => ({ all: 1, d: 32, yaw: 0, p: 1.05 }),
 });
 /* ---- TP 4 ---- */
 chap('TP 4');
@@ -946,6 +1168,7 @@ st({
     sip('m2');
     vp(1, 1);
     mv('hcha', [[11.4, 7.3]], { max: 7, charge: 1, a: 'Charge' });
+    ft('hcha', 'amb');
     dmg('amb', 5);
     vp(1, 2);
     heal('hcha', 3);
@@ -955,7 +1178,7 @@ st({
     P(`The ${N('hcha')} already stands at marker 2 and does not have to move. The Ambull is more than 1" away. 1st AP, <b>Siphon Power</b>:`) +
     KX.was +
     P('Because all cards of the Intruder deck are used, nothing appears. 1VP. 2nd AP: <b>Charge</b> at the Ambull, 2". 3rd AP: <b>Fight</b>.') +
-    DI([
+    AD([
       ['Champion · plague sword (5 dice, 3+, damage 4/5, Toxic): 6, 5, 4, 2, 1', 'c6 n5 n4 f2 f1'],
       ['Ambull (5 dice, 4+ because it is injured): 5, 4, 3, 2, 1', 'n5 n4 f3 f2 f1'],
     ]) +
@@ -971,25 +1194,26 @@ st({
   fn: () => {
     act('aper', 'E');
     mv('aper', [[15.75, 8.1], [12.6, 7.4]], { max: 8, charge: 1, a: 'Charge', nochk: 1 });
+    ft('aper', 'hcha');
     dmg('hcha', 9);
-    dmg('aper', 3);
+    dmg('aper', 4);
     ex('aper');
   },
   b: () =>
     P(`If the ${N('hcha')} falls, his Borewyrm marker is placed on the ground again. So the ${N('aper')} <b>charges</b> him with the eviscerator (damage 5/6).`) +
-    DI(
+    AD(
       [
-        ['Persecutor · eviscerator (4 dice, 4+): 5, 4, 1, 1', 'n5 n4 f1 f1'],
-        ['Champion · plague sword (5 dice, 3+, damage 4/5): 5, 4, 3, 2, 1', 'n5 n4 n3 f2 f1'],
+        ['Persecutor · eviscerator (4 dice, 4+): 5, 4, 1, 1', 'n5 n4 f1>n:Purity_Seals f1>x:Purity_Seals'],
+        ['Champion · plague sword (5 dice, 3+, damage 4/5): 6, 4, 3, 2, 1', 'c6 n4 n3 f2 f1'],
       ],
       'Fervent Brawl would re-roll both 1s, but marker 2 is within his control range: <b>no re-roll</b>. Purity Seals are allowed, because nothing is rolled again: one 1 is discarded, the other becomes a normal success.',
     ) +
     FI(
-      ['aper', 3],
+      ['aper', 4],
       ['hcha', 15],
       [
         ['aper', 'n', 4, 'Disgustingly Resilient: 1 less.'],
-        ['hcha', 'n', 3, 'The SERMON makes it 1 less, but he has only 3 wounds.'],
+        ['hcha', 'c', 4, 'The SERMON makes it 1 less, but he has only 4 wounds.'],
         ['aper', 'n', 5, 'Fanatical Retribution: before he is removed, he strikes with one more success.'],
       ],
     ) +
@@ -1005,14 +1229,21 @@ st({
     shot('hpc', 'amir', 'Entropy');
     dmg('amir', 5);
     ex('hpc');
-    act('arel', 'C');
+    act('arel', 'E');
     KX.was = CT('m3');
     sip('m3');
     vp(0, 1);
     ex('arel');
   },
   b: () =>
-    P(`The ${N('hpc')} wants to prevent the next Siphon Power: Reposition and <b>Entropy</b> at the ${N('amir')}. One critical hit, 7 damage. The Miracle is used up: <b>incapacitated</b>.`) +
+    P(`The ${N('hpc')} wants to prevent the next Siphon Power: <b>Reposition</b> 4" and <b>Entropy</b> at the ${N('amir')}.`) +
+    AD(
+      [
+        ['Entropy (4 dice, 3+, damage 3/7): 5, 2, 2, 1', 'n5>c:Severe f2 f2 f1'],
+        ['Miraculist (Save 4+): 4, 3, 2', 'n4 f3 f2', 1],
+      ],
+      'One normal save cannot block a critical hit: 7 damage, 1 less because of the SERMON, against 5 wounds. The Miracle is used up: <b>incapacitated</b>.',
+    ) +
     P(`But the ${N('arel')} stands at the marker too:`) +
     KX.was +
     P(`She performs <b>Siphon Power</b> without moving. ${GVP()} One operative can be shot away before its turn. Two of them at the same marker need two activations of the enemy.`),
@@ -1024,8 +1255,10 @@ st({
   fn: () => {
     act('hbom', 'E');
     mv('hbom', [[10.7, 10]], { max: 5 });
-    shot('hbom', 'arel', 'Boltgun');
-    dmg('arel', 6);
+    shot('hbom', 'arel', 'Boltgun', { sv: 4 });
+    dmg('arel', 3);
+    atq('s', 'hbom', 'arel', 'Boltgun', 0, { sv: 4 });
+    dmg('arel', 3);
     ex('hbom');
     act('adca', 'C');
     sip('m1');
@@ -1033,7 +1266,17 @@ st({
     ex('adca');
   },
   b: () =>
-    P(`The ${N('hbom')} moves 2" and shoots twice at the ${N('arel')}: <b>incapacitated</b>. The marker has already been siphoned, so this changes no VP.`) +
+    P(`The ${N('hbom')} moves 2" and shoots twice at the ${N('arel')}:`) +
+    AD(
+      [
+        ['1st shot, boltgun (4 dice, 4+, injured): 5, 4, 3 and a re-rolled 1', 'n5>c:Severe n4 f3 r1>f2'],
+        ['Reliquant (Save 4+ thanks to the Salvationist): 4, 3, 1', 'n4 f3 f1', 1],
+        ['2nd shot: 6, 4, 2 and a re-rolled 1', 'c6 n4 f2 r1>f3'],
+        ['Reliquant: 5, 2, 1', 'n5 f2 f1', 1],
+      ],
+      'Each time the critical hit gets through: 4 damage, 1 less because of the SERMON. 3 + 3 damage: <b>incapacitated</b>.',
+    ) +
+    P(`The marker has already been siphoned, so this changes no VP.`) +
     P(`The ${N('adca')} has been standing at marker 1 since the last Turning Point, behind walls that nobody can shoot through. 1AP is enough: <b>Siphon Power</b>.`) +
     `<div class="now">${GVP()}</div>` +
     P('All markers are used, the Ambull is gone. Only the two Borewyrm markers can still change the result. The Plague Marines carry one, the other lies beside marker 3.'),
@@ -1045,35 +1288,62 @@ st({
   h: 'The Heavy Gunner prepares the last shot',
   fn: () => {
     act('hhg', 'E');
-    mv('hhg', [[12, 10.3]], { max: 5 });
-    shot('hhg', 'asal', 'Plague spewer');
+    mv('hhg', [[12.55, 10.35]], { max: 5 });
+    shot('hhg', 'asal', 'Plague spewer', { sv: 4 });
     dmg('asal', 6);
-    dmg('adri', 3);
-    tok('adri', 'poison');
-    dmg('acon', 3);
-    tok('acon', 'poison');
     ply(0, 'F', 'Rosarius');
     cp(0, -1);
+    shot('hhg', 'adri', 'Plague spewer', { nochk: 1 });
+    dmg('adri', 3);
+    tok('adri', 'poison');
+    shot('hhg', 'acon', 'Plague spewer', { nochk: 1, no: ['Rosarius'] });
+    dmg('acon', 3);
+    tok('acon', 'poison');
     ex('hhg');
   },
   b: () =>
     P(`The ${N('hhg')} is the last ready Plague Marine. Plague spewer at the ${N('asal')}, <b>Torrent 2"</b>: the ${N('adri')} and the ${N('acon')} are hit too.`) +
-    UL([
-      `${N('asal')}: three hits, 9 damage, <b>incapacitated</b>.`,
-      `${N('adri')}: two hits get through, <b>Rosarius</b> (1CP, 5CP left) ignores one of them: 3 damage (4/7), Poison.`,
-      `${N('acon')}: one hit, 3 damage (7/10), Poison.`,
-    ]) +
+    AD(
+      [
+        ['At the Salvationist (5 dice, 2+, damage 3): 5, 4, 3, 2, 1', 'n5>c:Severe n4 n3 n2 f1'],
+        ['Salvationist (Save 4+): 5, 2, 1', 'n5 f2 f1', 1],
+        ['At the Drill Abbot: 6, 4, 2, 1, 1', 'c6 n4 n2 f1 f1'],
+        ['Drill Abbot (Save 5+): 5, 3, 1', 'n5 f3 f1', 1],
+        ['At the Confessor: 4, 3, 1, 1, 1', 'n4>c:Severe n3 f1 f1 f1'],
+        ['Confessor (Save 5+): 5, 4, 2', 'n5 f4 f2', 1],
+      ],
+      'Salvationist: three hits, 9 damage, <b>incapacitated</b>. Drill Abbot: two hits get through, <b>Rosarius</b> (1CP, 5CP left) ignores the normal one: 3 damage (4/7), Poison. Confessor: one hit, 3 damage (7/10), Poison.',
+    ) +
     P(`Now all four Plague Marines are expended. The Sanctifiers have three ready operatives: ${N('acon')}, ${N('adri')} and ${N('amis')}.`),
   f: () => fo([16, 9.6], 19, { yaw: NORTH, p: 0.95 }),
+});
+st({
+  ph: PH(4, FP),
+  h: 'The Confessor waits, the Heavy Gunner tries again',
+  fn: () => {
+    act('acon', 'C');
+    dmg('acon', 1);
+    ex('acon');
+    ctr('hhg');
+    shot('hhg', 'adri', 'Bolt pistol', { no: ['Lumbering Death', 'Rosarius'] });
+  },
+  b: () =>
+    P(`${N('acon')}: Poison, 1 damage (6/10). He stays where he is and is expended.`) +
+    P(`The ${N('hhg')} <b>counteracts</b>. He knows who will go for the marker and shoots at the ${N('adri')}, with the bolt pistol because of its range of 8":`) +
+    AD(
+      [
+        ['Bolt pistol (4 dice, 3+): 4, 2, 2, 1', 'n4>c:Severe f2 f2 f1'],
+        ['Drill Abbot (Save 5+): 6, 3, 2', 'c6 f3 f2', 1],
+      ],
+      'The 6 blocks the only hit. The Drill Abbot has been lucky.',
+    ),
+  f: () => fo([16.5, 9.4], 18, { yaw: NORTH, p: 0.95 }),
 });
 st({
   ph: PH(4, FP),
   who: 0,
   h: 'The second Borewyrm marker, one activation too early',
   fn: () => {
-    act('acon', 'C');
-    dmg('acon', 1);
-    ex('acon');
     act('adri', 'C');
     dmg('adri', 1);
     mv('adri', [[17.75, 9.5]], { max: 6, nochk: 1 });
@@ -1083,9 +1353,8 @@ st({
     note('op:adri', 'Carries Borewyrm marker 2.');
   },
   b: () =>
-    P(`${N('acon')}: Poison, 1 damage (6/10). He stays where he is. The Plague Marines could counteract now, but they wait.`) +
     P(`${N('adri')}: Poison, 1 damage (3/7). <b>Reposition</b> 3" and <b>Pick Up Marker</b>. If the battle ended now, both sides would have 6VP: a draw.`) +
-    P(`But the ${N('amis')} is still <b>ready</b>. That is the mistake: as long as the Sanctifiers have a ready operative, expended Plague Marines can <b>counteract</b>.`),
+    P(`But the ${N('amis')} is still <b>ready</b>. That is the mistake: as long as the Sanctifiers have a ready operative, expended Plague Marines can <b>counteract</b>, and the Bombardier has not done it yet.`),
   f: () => fo([17.6, 9.2], 15, { yaw: NORTH, p: 0.9 }),
 });
 st({
@@ -1093,17 +1362,19 @@ st({
   who: 1,
   h: 'A counteraction decides the battle',
   fn: () => {
-    shot('hbom', 'adri', 'Boltgun');
+    ctr('hbom');
+    shot('hbom', 'adri', 'Boltgun', { no: ['Lumbering Death', 'Rosarius'] });
     dmg('adri', 3);
     untok('adri', 'bwm');
     wyrm(2, 17.75, 9.5);
     heal('hcha', 2);
+    act('amis', 'E');
     ex('amis');
   },
   b: () =>
     P(`The ${N('hbom')} <b>counteracts</b>: one action of 1AP, a shot with the boltgun at the ${N('adri')}, who stands in the open.`) +
-    DI([
-      ['Boltgun (4 dice, 3+, damage 3/4, Severe): 6, 4, 2, 1', 'c6 n4 f2 f1'],
+    AD([
+      ['Boltgun (4 dice, 4+ because he is injured, damage 3/4, Severe): 6, 4, 2, 1', 'c6 n4 f2 f1'],
       ['Drill Abbot (3 dice, 5+): 5, 3, 2', 'n5 f3 f2'],
     ]) +
     P(`His save blocks the normal hit, the critical one gets through: 4 damage, 1 less because of the SERMON, 3 wounds left. He is <b>incapacitated</b>, and the ${LK('eq:w2', 'Borewyrm marker')} is placed again. (Grandfather's Blessing: the Champion regains 2 wounds.)`) +

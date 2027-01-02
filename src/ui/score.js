@@ -40,6 +40,8 @@ function renderTop() {
   $('b-setup').disabled = S.view === 'setup' && !G;
   if (smOn()) $('b-setup').disabled = false, ($('b-setup').textContent = G ? 'Go to game' : 'Setup');
 }
+/* operatives in the game / those the side started with (or has set up since) */
+const opLeft = s => `${g().ops[s].filter(o => !o.inc).length}/${g().ops[s].length}`;
 function renderScore() {
   const G = g();
   const el = $('score');
@@ -54,8 +56,8 @@ function renderScore() {
     const iniCards = PK().cards && !npo ? cardsHtml(s) : '';
     return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
   <div class="big vpb">${total(s)}<small>VP</small></div>
-  ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="cpv"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><div class="big">${G.cp[s]}<small>CP</small></div><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button></div>`}
-  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
+  ${npo ? `<div class="big cpv">${opLeft(1)}<small>NPOs</small></div>` : `<div class="cpv"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><div class="big">${G.cp[s]}<small>CP</small></div><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button></div>`}
+  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}${npo || !G.ops[s].length ? '' : `<span class="opn">Operatives <b>${opLeft(s)}</b></span>`}</div>
   ${iniCards}</div>`;
   };
   /* explained once, when the score cards appear for the first time */

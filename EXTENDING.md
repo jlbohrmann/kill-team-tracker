@@ -269,6 +269,23 @@ window.KTX.modes.tourn27 = {
 };
 ```
 
+## Example games
+
+One file in `src/example/`; copy the newest one, `90-generatorium.js`. Every activation and counteraction stands in the steps in its order.
+
+| In a step | What it does |
+|---|---|
+| `act(id, order)`, `ctr(id, order)` | activation or counteraction; warns when a side is out of turn or a counteraction is missing |
+| `shot(a, b, weapon, o)`, `ft(a, b, weapon, weapon of b, o)` | the attack, before the damage is taken: collects the active effects of both sides. Options (further effects, cover, other Save or number of dice): top of `07-attacks.js` |
+| `AD([[a, dice], [b, dice]], result)` | the box with the effects and the dice, two rows for each attack in the same order |
+| Dice | `c6 n4 f2`; changed by a rule `n5>c:Severe` (`_` for a space in the name); dropped `f1>x:Purity_Seals`; re-rolled `r1>n4` |
+
+Fields of the scenario: `teams` (whose names and rules are tappable), `al` `{ 'Gunner': id }` (short names of operatives), `ctl`, `ctlx`, `ctlOn` (who controls a marker), `crit`, `tac`,
+`emis: 1` (Sickening Emissions near the markers). A ploy that matters for attacks: one line in `PLYFX`, a Chapter Tactic: `TACFX` (`07-attacks.js`). One short line for the selection screen: `SCNT` in `20-compile.js`.
+`node tools/test.cjs` fails on every warning.
+
+Range ring on the map: `r` of a marker or piece of equipment is the distance of its rule; `rg: [inches, text]` when the ring means something else, `rg: 0` for none (`plRg` in `src/rules/placing.js`).
+
 ## Secret selection
 
 The setup has only the game mode, the mission and the map; the one way on is "Start the game". The kill teams

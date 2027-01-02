@@ -169,6 +169,7 @@ addTeam('raveners', {
     t: i ? 'Together with the marker before it and the area between the two it belongs to your Tunnel.' : 'The first marker of your Tunnel.',
     sym: 'hole',
     col: '#d8a15f',
+    rg: 0,
     ask: 1,
     c: i ? 'floor tun5' : 'dz floor brim',
     on: s => i <= ((g().tun || [])[s] || 0),

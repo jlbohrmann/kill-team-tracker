@@ -1002,7 +1002,7 @@ T['operatives: no label covers a base'] = async () => {
   await Promise.all(['ao26-volkus-1', 'ao25-volkus-4', 'ao24-volkus-2'].map(async (layout, j) => {
     const p = await open({ size: j ? 'phone' : 'pc', cfg: { layout }, step: 'fire' });
     await opTab(p);
-    await p.ev(() => { K.cmd('lbl'); K.cmd('ter'); });
+    await p.ev(() => { K.cmd('lbl'); K.cmd('opn'); K.cmd('ter'); });
     const l = await p.ev(async j => {
       const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(99 + j), bad = [];
       for (let k = 0; k < 12; k++) {

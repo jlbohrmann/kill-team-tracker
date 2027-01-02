@@ -26,6 +26,11 @@ function exwIndex() {
   EXL = EXW.filter(e => SC && e.scn === SC.id).concat(EXW.filter(e => !e.scn));
   EXL.forEach(e => (EXWI[e[1]] = e));
   EXWI._k = k;
+  /* operatives go first: Icon Bearer is the operative here, not its ability */
+  EXL = exNames()
+    .sort((a, b) => b[0].length - a[0].length)
+    .map(([n, id]) => [n.replace(/[()"]/g, '\\$&'), 'op:' + id, 'op'])
+    .concat(EXL);
   EXRE = new RegExp(EXL.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
 }
 /* which rules the words of this example mission mean, for the tappable keywords (rules/glossary.js) */
@@ -39,15 +44,28 @@ function exCtx(sel) {
     pack: SC.pack || 'ao25',
     nm: SC.nm || (SC.mode === 'njo' ? 'jo1' : ''),
     ms: SC.mode === 'pve' ? 'breach' : '',
-    ops: SC.ops2 || (SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : []),
+    ops: SC.ops2 || [SC.crit].concat(SC.tac || []).filter(Boolean),
   };
+}
+/* the operatives of this example by their names: full, without the name of the team, last word; al of the scenario { name: id } for everything else. Only names that mean one operative
+   (several Termagants, Aspirants ...: rules/glossary.js opens their datacard) */
+function exNames() {
+  const M = {},
+    al = SC.al || {},
+    add = (n, id) => (M[n] = M[n] && M[n] !== id ? '-' : id);
+  SC.ops.forEach(([id]) => {
+    const n = DC[id].n.replace(/ ".*"/, '').replace(/ \((.*)\)/, ' $1'),
+      s = n.replace(/^(Plague Marine|Malignant|Sanctifier|(Assault |Heavy )?Intercessor) /, '');
+    [DC[id].n, n, s, n.split(' ').pop()].filter((x, i, l) => l.indexOf(x) === i).forEach(x => add(x, id));
+  });
+  return Object.entries(Object.assign(M, al)).filter(([, v]) => v && v !== '-');
 }
 function exWrap(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       const p = n.parentElement;
-      if (!p || p.closest('a,button,summary,select,option,.kw,.xw,h3,h4,.kx-plyb')) return NodeFilter.FILTER_REJECT;
+      if (!p || p.closest('a,button,summary,select,option,.kw,.xw,#kx-pop h3,#kx-pop h4,.kx-plyb')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     },
   });
@@ -69,8 +87,8 @@ function exWrap(root) {
       if (m.index > last) fr.append(s.slice(last, m.index));
       const a = document.createElement('a');
       a.href = '#';
-      a.className = 'xw';
-      a.dataset.pk = 'xw:' + e[1];
+      a.className = e[2] === 'op' ? 'xo' : 'xw';
+      a.dataset.pk = e[2] === 'op' ? e[1] : 'xw:' + e[1];
       a.textContent = m[0];
       a.setAttribute('onclick', 'return false');
       fr.append(a);

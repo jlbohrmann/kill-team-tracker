@@ -11,7 +11,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
    Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`, also as a third side),
    datacards and rule texts come from the tracker (`KT_UI.card`, `KT_UI.nemesis` ...), who controls a marker is worked out from the positions (`CT('m2')` in `06-commands.js`; the scenario's `ctl`, `ctlx`, `ctlOn`),
-   base sizes come from `base` of the datacard. App-only parts (Menu, backup, offline): `src/app/`.
+   base sizes come from `base` of the datacard. Herbert, 1 Jan 2027: every activation and counteraction is told in order (who, which action, which result), nothing is summed up.
+   Commands that check the sequence and the dice, warnings fail `test.cjs`: `act` (activation), `ctr` (counteraction), `shot` or `ft` (shot, fight; before the damage) and for each of them two rows in `AD([...])`, which puts
+   all active effects of both sides above the dice: `07-attacks.js`. Dice: `c6 n4 f2`, changed by a rule `n5>c:Severe`, re-rolled `r1>n4`.
+   Names of operatives are tappable by themselves, other short names: `al` of the scenario. Selection screen: `home()` in `04-ui.js`, one short line per mission in `SCNT` (`20-compile.js`). App-only parts (Menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Activation: fixed steps and the moment of every Firefight Ploy (table `MOM`) in `src/ui/activation.js`, guided attacks in `src/dice/attack.js`;
    `node tools/test-attack.cjs` plays every kind of attack, every ploy and every interruption (20 s, `--only shot|fight|...`, `--shots DIR`).
@@ -66,6 +69,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    `--list` shows the conditions that the map cannot answer).
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
+   Names of operatives have one colour of their own (`--op`, class `kwO`) and open the datacard, in a game the one of that operative (`glInGame`); never use this colour for anything else (Herbert, 1 Jan 2027).
+   Every attack lists all active effects of both sides, weapon rules included: `src/ui/attack-effects.js`. A dice changed by a rule carries a mark with its name: `dieTrack`, `dieBox` in `src/dice/roller.js`.
+   Scale, measuring and range rings of the map, shared with the examples: `src/shared/map-rulers.js`. All of this: `node tools/test-marks.cjs` (30 s, `--only dice|examples|map|names`, `--shots DIR`).
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
    Free mode of the Dice tab (every rule selectable by hand, `src/dice/free.js`; what each rule does to the dice: table `FREEFX` in
    `src/rules/free-effects.js`): `node tools/test-free.cjs` switches on every rule of every team (3 min, `--part 1/2`, `--teams a,b`, `--shots DIR`).

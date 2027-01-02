@@ -17,6 +17,7 @@ const NEMFAC = [
 ];
 /* ---------- the scenario ---------- */
 scenario('njo', {
+  al: { Redemptor: 'drd' },
   n: 'Nemesis Joint Ops: Angels of Death vs Tyranid NPOs (Erosion of Power)',
   mode: 'njo',
   lay: {
@@ -80,6 +81,7 @@ scenario('njo', {
       'One of the three nexus sites of Erosion of Power. Player operatives (not the Redemptor) can perform Sabotage Nexus on it from TP 2.',
     ],
   },
+  tac4: { all: ['Mobile', 'Siege Specialist'], sgt2: ['Dueller'] },
   ctl: o => (DC[o.id].ctl || DC[o.id].apl),
   cp: [2, 0],
   sbf: S => {
@@ -118,7 +120,7 @@ st({
     P(
       'Here the players take a <b>Redemptor Dreadnought</b> and two <b>Angels of Death</b> (both red) into mission 01, <b>Erosion of Power</b>, on Volkus. Against them: a <b>Screamer-Killer</b> and Tyranid gaunts (green). The players must sabotage the enemy\'s objective markers over four Turning Points.',
     ) +
-    P('Dice results are made up for the example, but resolved by the rules. TP 1 and TP 2 are shown action by action; TP 3 and TP 4 are summarised in fewer steps. The official rules are binding.'),
+    P('Dice results are made up for the example, but resolved by the rules. Every activation, every card and every counteraction is told. The official rules are binding.'),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 st({
@@ -238,7 +240,7 @@ st({
     P(
       `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 4.7" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
     ) +
-    DI(
+    AD(
       [
         ['Fleshborer (4 dice, 4+, damage 3/4): 6, 3, 2, 1', 'c6 f3 f2 f1'],
         ['Sergeant (Save 3+): 4, 4, 2', 'n4 n4 f2', 1],
@@ -270,10 +272,9 @@ st({
     card(12, 'NEMESIS');
     act('sk', 'E');
     mv('sk', [[12.1, 14.3]], { max: 6 });
-    shot('sk', 'grn', 'Plasma (supercharge)');
+    shot('sk', 'grn', 'Plasma cannon (supercharge)');
     dmg('grn', 6);
     dmg('sk', 4);
-    ex('sk');
     note('op:sk', 'Hot: suffered 4 damage from its own supercharged shot. 6" of its 12" used this TP.');
     note('op:grn', '8/14 after the plasma shot.');
   },
@@ -282,9 +283,9 @@ st({
     P(
       `The ${NJ('sk')} is a Battler and, as a NEMESIS NPO, always has an <b>Engage</b> order. Fight? Nobody in reach. Charge? The closest player operative, the Grenadier, is 10.5" away. So <b>Reposition</b> 6" towards him. Then <b>Shoot</b>: the plasma cannon is Heavy (Reposition only), so it may shoot after a Reposition. The Grenadier stands in the open: a valid target. Threat principle: supercharge, the more dangerous profile.`,
     ) +
-    DI(
+    AD(
       [
-        ['Plasma cannon, supercharge (4 dice, 4+, damage 5/6, Lethal 5+, Piercing 1): 6, 5, 2, 1. Lethal 5+: the 5 is critical too', 'c6 c5 f2 f1'],
+        ['Plasma cannon, supercharge (4 dice, 4+, damage 5/6, Lethal 5+, Piercing 1): 6, 5, 2, 1. Lethal 5+: the 5 is critical too', 'c6 n5>c:Lethal_5+ f2 f1'],
         ['Grenadier: Piercing 1 removes one dice. 6, 4', 'c6 n4', 1],
       ],
       'The critical save blocks one critical hit; a normal save cannot block a critical. 6 damage: the Grenadier has 8/14 left. Blast 2": nobody else is within 2" of him.',
@@ -308,7 +309,7 @@ st({
     P(
       `The ${N('drd')} (<b>Engage</b>: Towering Size forbids Conceal) makes a <b>Reposition</b> of 4.9" (5") straight into the heavy rubble ${LK('tr:G', 'G')}: Towering Size lets it move through terrain parts less than 2" tall (G is 1.75"), and because it ends its move there, G is taken off the killzone until it leaves. Then <b>Shoot</b> the Screamer-Killer with the gatling cannon (Heavy, Reposition only: allowed).`,
     ) +
-    DI(
+    AD(
       [
         ['Gatling cannon (6 dice, 3+, damage 4/5): 6, 5, 4, 3, 2, 1', 'c6 n5 n4 n3 f2 f1'],
         ['Screamer-Killer: 3 dice + 1 for Extra Defence. 5, 4, 2, 1', 'n5 n4 f2 f1', 1],
@@ -346,7 +347,7 @@ st({
   },
   b: () =>
     P(`Sergeant and Grenadier are expended, so the ${N('drd')} may activate a second time. <b>Shoot</b> the Screamer-Killer again (no move: 1AP, 3AP of 5 used this Turning Point).`) +
-    DI(
+    AD(
       [
         ['Gatling cannon: 6, 6, 4, 4, 3, 1', 'c6 c6 n4 n4 n3 f1'],
         ['Screamer-Killer, 4 dice: 6, 4, 3, 2', 'c6 n4 f3 f2', 1],
@@ -363,6 +364,7 @@ st({
     card(4, 'NPO');
     act('h1', 'E');
     mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, a: 'Charge' });
+    ft('h1', 'grn');
     dmg('grn', 3);
     dmg('h1', 9);
     ex('h1');
@@ -373,7 +375,7 @@ st({
     P(
       `Activation priority 1: the ${NJ('h1')} can fight. Brawler: <b>Charge</b> the closest player operative, the Grenadier: 5" past the Redemptor. <b>Engage</b>, then <b>Fight</b>.`,
     ) +
-    DI(
+    AD(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+, damage 3 (critical 4)', 'n5 n4 f2 f1'],
         ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n3 f1 f1'],
@@ -396,7 +398,7 @@ st({
   who: 0,
   h: 'Counteract: the Sergeant shoots from above',
   fn: () => {
-    ord('sgt2', 'E');
+    ctr('sgt2', 'E');
     shot('sgt2', 't2', 'Bolt rifle');
     dmg('t2', 7);
     note('op:t2', 'Incapacitated by the Sergeant\'s counteraction.');
@@ -405,10 +407,10 @@ st({
     P(
       `All player operatives are expended, but the NPOs still have ready operatives, so the players may <b>counteract</b>: one expended operative performs a free 1AP action (moving no more than 2"). Angels of Death may counteract whatever their order. The ${N('sgt2')} shoots the Termagant in the doorway below him (it has an Engage order now).`,
     ) +
-    DI(
+    AD(
       [
-        ['Bolt rifle (4 dice, 3+, damage 3/4): 1 automatic (Vantage, he is more than 2" higher: Accurate 1), rolls 6, 4, 2', 'a c6 n4 f2'],
-        ['Termagant (Save 5+): 5, 2, 1. No cover save anyway: Siege Specialist gives Saturate', 'n5 f2 f1', 1],
+        ['Bolt rifle (4 dice, 3+, damage 3/4): 1 automatic (Vantage, he is more than 2" higher: Accurate 1), rolls 6, 4, 2', 'a:Vantage c6 n4 f2'],
+        ['Termagant (Save 5+): a critical hit was kept, so Piercing Crits 1 leaves it two dice. 5, 2. No cover save anyway: Siege Specialist gives Saturate', 'n5 f2', 1],
       ],
       'One normal hit blocked: 4 + 3 = 7 damage. The Termagant is incapacitated.',
     ),
@@ -421,8 +423,10 @@ st({
   fn: () => {
     card(11, 'NEMESIS');
     mv('sk', [[11.7, 10.6]], { max: 6, charge: 1, a: 'Charge' });
+    ft('sk', 'drd');
     dmg('drd', 20);
     dmg('sk', 20);
+    ex('sk');
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
     note('op:drd', '55/75 after the fight.');
   },
@@ -431,7 +435,7 @@ st({
     P(
       `Now the Redemptor is the closest player operative. The ${NJ('sk')} <b>charges</b> 3.75" (4"). Bulky: for the fight its control range reaches 1" horizontally and 4" vertically. <b>Fight</b>: paired scything talons against the power fist.`,
     ) +
-    DI(
+    AD(
       [
         ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its three misses and gets a 6, a 3 and a 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
         ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n4 n3 f1'],
@@ -470,7 +474,7 @@ st({
     P(
       `The ${NJ('t1')} under ruin C has no target. <b>Reposition</b> 3.5" (4") west out of the ruin to where it sees the wounded Grenadier past the end of wall F, then <b>Shoot</b> (<b>Engage</b>).`,
     ) +
-    DI(
+    AD(
       [
         ['Fleshborer: 6, 5, 3, 1', 'c6 n5 f3 f1'],
         ['Grenadier: 6, 3, 2', 'c6 n3 f2', 1],
@@ -482,37 +486,72 @@ st({
 st({
   ph: PH(1, FP),
   who: 1,
-  h: 'The NPOs finish TP 1',
+  h: 'Cards 10, 13 and 5',
   fn: () => {
     card(10, '+1 point');
     put('r2', 24.0, 21.45);
+    S.np.disc.push(13, 5);
     act('h2', 'C');
     mv('h2', [[17.6, 11.0]], { max: 6 });
     mv('h2', [[16.9, 9.4]], { max: 3, a: 'Dash' });
     ex('h2');
+  },
+  b: () =>
+    P('All player operatives are expended, so the NPOs keep drawing until every NPO is expended too:') +
+    UL([
+      `<b>Card 10</b>: 1 point, a Termagant (${NJ('r2')}) arrives at the top edge.`,
+      '<b>Card 13</b>: the Screamer-Killer has already activated twice. The card cannot be carried out, the activation is skipped.',
+      `<b>Card 5</b>: the Hormagaunt ${NJ('h2')} cannot charge anyone. Brawler: <b>Reposition</b> 5" and <b>Dash</b> 1.8" (2") towards the Grenadier, stopping more than 1" away (<b>Conceal</b>).`,
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'Card 8: the next Hormagaunt',
+  fn: () => {
+    card(8, 'NPO');
     act('r1', 'C');
     mv('r1', [[20.4, 15.45]], { max: 6 });
     mv('r1', [[18.6, 14.0]], { max: 3, a: 'Dash' });
     ex('r1');
+  },
+  b: () => NCARD(8, 'activate one ready NPO that is not the NEMESIS.') + P(`The ${NJ('r1')} that arrived this Turning Point is too far away to charge: <b>Reposition</b> 6" and <b>Dash</b> 2.3" (3") towards the Grenadier (<b>Conceal</b>).`),
+  f: () => fo('r1', 20, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'Card 2: four misses',
+  fn: () => {
+    card(2, 'NPO');
     act('t3', 'E');
     mv('t3', [[17.6, 10.4]], { max: 6 });
     shot('t3', 'grn', 'Fleshborer');
     ex('t3');
+  },
+  b: () =>
+    NCARD(2, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`The ${NJ('t3')} (<b>Engage</b>) makes a <b>Reposition</b> of 2.3" (3") out from behind wall F until it sees the Grenadier, and shoots him.`) +
+    AD([
+      ['Fleshborer: 4 dice, hits on 4+, damage 3 (critical 4)', 'f3 f2 f2 f1'],
+      ['Grenadier: no hit, no defence dice needed', ''],
+    ]),
+  f: () => fo([16, 9.5], 18, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'Card 7: the last NPO',
+  fn: () => {
+    card(7, 'NPO');
     act('r2', 'C');
     mv('r2', [[24.0, 19.9]], { max: 6 });
     ex('r2');
-    S.np.disc.push(13, 5, 8, 2, 7);
   },
   b: () =>
-    P('Players and Screamer-Killer are done, so the NPOs keep drawing until every NPO is expended:') +
-    UL([
-      '<b>Card 10</b>: 1 point, a Termagant (R2) arrives at the top edge.',
-      '<b>Card 13</b>: the Screamer-Killer has already activated twice: the card cannot be carried out, the activation is skipped.',
-      '<b>Card 5</b>: Hormagaunt H2 cannot charge anyone; <b>Reposition</b> and <b>Dash</b> towards the Grenadier, stopping more than 1" away (Conceal).',
-      '<b>Card 8</b>: Hormagaunt R1, same: 6" + 3" towards the Grenadier.',
-      '<b>Card 2</b>: Termagant T3 steps 2.3" (3") out from behind wall F to see the Grenadier and shoots (Engage): 3, 2, 2, 1, all misses.',
-      '<b>Card 7</b>: Termagant R2 moves 1.6" behind the heavy rubble H.',
-    ]) +
+    NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`The Termagant ${NJ('r2')} finds no target: <b>Reposition</b> 1.6" (2") into cover behind the heavy rubble H (<b>Conceal</b>). Now every operative is expended.`) +
     P('End of TP 1: no VP yet (no sabotage in TP 1). Screamer-Killer 29/75, Redemptor 55/75, Grenadier 5/14. Two gaunts are incapacitated.'),
   f: { all: 1, d: 36 },
 });
@@ -530,6 +569,7 @@ st({
     put('r3', 12.6, 21.45);
     put('r4', 10.8, 21.45);
     pool(-2);
+    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
@@ -541,7 +581,7 @@ st({
     UL([
       'Ready: the deck is reshuffled. The players gain 2CP (5CP).',
       '<b>NPO strategic gambit</b>: D3 points into the reinforcement pool. Roll: 2. A Termagant (R3) and a Hormagaunt (R4) arrive at the top edge.',
-      '<b>Combat Doctrine: Assault (0CP)</b>, free through the Sergeant\'s Doctrine Warfare: Balanced in melee.',
+      '<b>Combat Doctrine: Assault (1CP, 4CP left)</b>: Balanced in melee.',
     ]),
   f: { all: 1, d: 36 },
 });
@@ -552,6 +592,7 @@ st({
   fn: () => {
     card(12, 'NEMESIS');
     act('sk', 'E');
+    ft('sk', 'drd');
     dmg('drd', 20);
     dmg('sk', 16);
     note('op:drd', '35/75: injured. It loses Extra Defence and has −2" Move; Implacable keeps its weapons as they are.');
@@ -559,12 +600,21 @@ st({
   b: () =>
     NCARD(12, 'activate the Screamer-Killer, APL 3.') +
     P(`The ${NJ('sk')} is still within control range of the Redemptor: behaviour 1, <b>Fight</b>. Afterwards it can do nothing else: no Charge or Reposition within control range, and no Shoot while within control range of an enemy.`) +
-    DI(
+    AD([
+      ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its two misses and gets a 5 and a 1', 'c6 c6 n4 n3 r2>n5 r1>f1'],
+      ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 c6 f2 f1'],
+    ]) +
+    FI(
+      ['sk', 29],
+      ['drd', 55],
       [
-        ['Screamer-Killer: 6, 6, 4, 3, 2, 1. Relentless: re-roll the 2 and 1 → 5, 1', 'c6 c6 n4 n3 r2>n5 r1>f1'],
-        ['Redemptor: 6, 6, 2, 1', 'c6 c6 f2 f1'],
+        ['sk', 'c', 6],
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'c', 8, 'Shock only works once per fight.'],
+        ['sk', 'n', 4],
+        ['sk', 'n', 4, 'All successes are used up.'],
       ],
-      'SK 6 (DRD 49) · DRD 8, Shock discards a normal success (SK 21) · SK 6 (DRD 43) · DRD 8 (SK 13) · SK 4 (DRD 39) · SK 4 (DRD 35).',
     ),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -596,13 +646,14 @@ st({
     card(7, 'NPO');
     act('h2', 'E');
     mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, a: 'Charge' });
+    ft('h2', 'grn');
     dmg('h2', 9);
     ex('h2');
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
     P(`The ${NJ('h2')} can fight: <b>Charge</b> 2" at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
-    DI(
+    AD(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
         ['Grenadier · chainsword: 5 dice, hits on 4+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls one 1 and gets a 4', 'c6 n5 n4 r1>n4 f1'],
@@ -654,13 +705,14 @@ st({
   h: 'Redemptor finishes the Screamer-Killer',
   fn: () => {
     act('drd', 'E');
+    ft('drd', 'sk');
     dmg('sk', 14);
     dmg('drd', 6);
     note('op:sk', 'Incapacitated by the Redemptor\'s power fist.');
   },
   b: () =>
     P(`Both player operatives are expended, so the ${N('drd')} activates: <b>Fight</b> against the Screamer-Killer (13 wounds left).`) +
-    DI(
+    AD(
       [
         ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n5 n3 f2'],
         ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its two misses and gets two 1s', 'c6 c6 n4 n3 r2>f1 r1>f1'],
@@ -683,17 +735,16 @@ st({
   h: 'Card 3: a shot into the smoke',
   fn: () => {
     card(3, 'NPO');
-    ord('t1', 'E');
-    S.ops.find(o => o.id === 't1').act = true;
+    act('t1', 'E');
     shot('t1', 'grn', 'Fleshborer');
     ex('t1');
   },
   b: () =>
     NCARD(3, 'activate one ready NPO that is not the NEMESIS.') +
     P(`The ${NJ('t1')} shoots the Grenadier from where it stands. He is a valid target (Conceal, but not in cover), but obscured by the smoke.`) +
-    DI(
+    AD(
       [
-        ['Fleshborer: 6, 5, 4, 1. Obscured: one success discarded, the critical counts as normal', 'c6 n5 n4 f1'],
+        ['Fleshborer: 6, 5, 4, 1. Obscured: one success discarded, the critical counts as normal', 'c6>n:Obscured n5 n4>x:Obscured f1'],
         ['Grenadier: 4, 3, 1', 'n4 n3 f1', 1],
       ],
       'Two normal hits, two saves: no damage. The smoke paid off.',
@@ -703,63 +754,164 @@ st({
 st({
   ph: PH(2, FP),
   who: 0,
-  h: 'Redemptor, 2nd activation: guarding the centre',
+  h: 'Redemptor, 2nd activation: in front of the centre',
   fn: () => {
     mv('drd', [[12.2, 9.9]], { max: 4, over: 1 });
+    shot('drd', 't1', 'Gatling cannon', { seen: 1 });
+    dmg('t1', 7);
     ex('drd');
     note('op:drd', '29/75, injured: Move 4". It blocks the way to the centre marker and to the Grenadier.');
   },
   b: () =>
     P(
-      `The ${N('drd')} is injured: Move 4". <b>Reposition</b> 3.6" (4") north out of the rubble, between the gaunts and the centre marker. With Control 6 it outweighs any two gaunts around the marker. 2AP of its 5 used this Turning Point. (Rubble G is back now that it has left.)`,
+      `The ${N('drd')} is injured: Move 4". <b>Reposition</b> 3.6" (4") north out of the rubble, between the gaunts and the centre marker. With Control 6 it outweighs any two gaunts around the marker. (Rubble G is back now that it has left.) Then <b>Shoot</b> with the gatling cannon at the Termagant T1 in front of ruin C. 3AP of its 5 used this Turning Point.`,
+    ) +
+    AD(
+      [
+        ['Gatling cannon: 6 dice, hits on 3+, damage 4 (critical 5). Injured, but Implacable keeps its weapons as they are. Obscured by wall F: one success discarded, the critical counts as normal', 'c6>n:Obscured n5 n4 n3>x:Obscured f2 f1'],
+        ['Termagant · saves on 5+', 'n5 f3 f1', 1],
+      ],
+      'One hit blocked: 4 + 4 = 8 damage, the Termagant T1 is <b>incapacitated</b>.',
     ),
   f: () => fo('drd', 20, { yaw: 0.2, p: 0.8 }),
 });
 st({
   ph: PH(2, FP),
   who: 1,
-  h: 'The NPOs finish TP 2',
+  h: 'Card 5: a Hormagaunt against the Redemptor',
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.39, 9.2]], { max: 6, charge: 1, a: 'Charge' });
+    mv('r1', [[15.39, 9.2]], { max: 8, charge: 1, a: 'Charge' });
+    ft('r1', 'drd');
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
-    S.np.disc.push(10, 1, 4, 6, 8, 2, 11, 13);
+    note('op:drd', '22/75 after the Hormagaunt\'s charge.');
+  },
+  b: () =>
+    NCARD(5, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`All player operatives are expended, the NPOs draw on. The ${NJ('r1')} can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b> (<b>Engage</b>).`) +
+    AD([
+      ['Hormagaunt · scything talons: 4 dice, hits on 3+, damage 3 (critical 4): 1 critical and 1 normal success', 'c6 n4 f2 f1'],
+      ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock: 2 normal successes', 'n5 n4 f2 f1'],
+    ]) +
+    FI(
+      ['r1', 7],
+      ['drd', 29],
+      [
+        ['r1', 'c', 4],
+        ['drd', 'n', 6],
+        ['r1', 'n', 3],
+        ['drd', 'n', 6],
+      ],
+    ) +
+    R('No counteraction:', 'the players may counteract after each of these NPO activations. But the Sergeant and the Grenadier have <b>Conceal</b>: they cannot shoot, and both want to stay on their markers. They pass every time in this Turning Point.'),
+  f: () => fo([14, 9.5], 16, { yaw: 0.2, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Cards 10 and 1: another shot into the smoke',
+  fn: () => {
+    card(10, '+1 point');
     put('r6', 27.0, 21.45);
+    S.np.disc.push(1);
     act('t3', 'E');
     shot('t3', 'grn', 'Fleshborer');
     ex('t3');
-    act('r3', 'C');
-    mv('r3', [[12.6, 15.6]], { max: 6 });
-    ex('r3');
+  },
+  b: () =>
+    UL([`<b>Card 10</b>: 1 point, a Termagant (${NJ('r6')}) arrives at the top edge.`, `<b>Card 1</b>: the Termagant ${NJ('t3')} shoots the Grenadier, who is obscured in the smoke.`]) +
+    AD(
+      [
+        ['Fleshborer: 4 dice, hits on 4+. Obscured: one success discarded', 'n5 n4>x:Obscured f3 f1'],
+        ['Grenadier · saves on 3+', 'n4 f2 f1', 1],
+      ],
+      'One hit, one save: no damage.',
+    ),
+  f: () => fo([16, 9.5], 18, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Cards 4 and 6: two Hormagaunts run',
+  fn: () => {
+    card(4, 'NPO');
+    S.np.disc.push(6);
     act('r4', 'C');
     mv('r4', [[10.8, 16.0]], { max: 6 });
+    mv('r4', [[11.0, 13.4]], { max: 3, a: 'Dash' });
     ex('r4');
     act('r5', 'C');
     mv('r5', [[20.4, 16.5]], { max: 6 });
     ex('r5');
-    act('r2', 'C');
+  },
+  b: () =>
+    P('Neither can charge anyone yet. Both keep <b>Conceal</b>:') +
+    UL([
+      `<b>Card 4</b>: ${NJ('r4')} makes a <b>Reposition</b> of 5.5" (6") and a <b>Dash</b> of 2.6" (3") along the east wall of stronghold A, towards the Redemptor.`,
+      `<b>Card 6</b>: ${NJ('r5')} makes a <b>Reposition</b> of 5" past the end of ruin E.`,
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Cards 8 and 2: shots at the Redemptor',
+  fn: () => {
+    card(8, 'NPO');
+    S.np.disc.push(2);
+    act('r3', 'E');
+    mv('r3', [[12.6, 15.6]], { max: 6 });
+    shot('r3', 'drd', 'Fleshborer');
+    ex('r3');
+    act('r2', 'E');
     mv('r2', [[25.65, 19.3], [25.35, 17.0]], { max: 6 });
+    shot('r2', 'drd', 'Fleshborer', { seen: 1 });
     ex('r2');
-    act('r6', 'C');
-    mv('r6', [[26.6, 17.2]], { max: 6 });
-    ex('r6');
-    note('op:drd', '22/75 after the Hormagaunt\'s charge.');
   },
   b: () =>
     UL([
-      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes twice, with a critical success for 4 damage and a normal one for 3: the Redemptor has 22 wounds left. In between, the Redemptor strikes twice with its power fist for 6 damage each, and the Hormagaunt is incapacitated.',
-      '<b>Card 10</b>: 1 point, a Termagant (R6) arrives.',
-      '<b>Card 1</b>: Termagant T3 shoots the Grenadier, who is obscured in the smoke: one success discarded, the rest saved.',
-      '<b>Cards 4, 6, 8</b>: Hormagaunts R4 and R5 and Termagant R3 move up towards the players, staying in cover where they can (Conceal).',
-      '<b>Card 2</b>: Termagant R2 has no target it can reach, so it moves where it helps the NPOs most: into ruin C, to guard marker C.',
-      '<b>Cards 11 and 13</b>: the Screamer-Killer is incapacitated, so both are skipped. The deck is empty: reshuffle and draw. Card 3: Termagant R6 also moves into ruin C.',
-    ]) + P('End of TP 2: <b>2VP</b>. The Screamer-Killer is gone, but the gaunts keep coming.'),
+      `<b>Card 8</b>: the Termagant ${NJ('r3')} (<b>Engage</b>) makes a <b>Reposition</b> of 5.9" (6") and shoots the closest player operative, the Redemptor.`,
+      `<b>Card 2</b>: the Termagant ${NJ('r2')} (<b>Engage</b>) makes a <b>Reposition</b> into ruin C (2" + 3" = 5"), where it guards marker C, and shoots the Redemptor too. Wall F hides part of it: obscured.`,
+    ]) +
+    AD(
+      [
+        ['R3 · fleshborer: 4 dice, hits on 4+, damage 3 (critical 4)', 'n5 n4 f3 f1'],
+        ['Redemptor · saves on 4+. Injured: no Extra Defence, three dice', 'c6 n4 f2', 1],
+        ['R2 · fleshborer. Obscured: one success discarded', 'n5 n4>x:Obscured f2 f1'],
+        ['Redemptor', 'n5 f3 f1', 1],
+      ],
+      'All hits are blocked.',
+    ),
   f: { all: 1, d: 36 },
 });
-/* ---- TP 3 and 4, summarised ---- */
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Cards 11, 13 and 3: a new deck',
+  fn: () => {
+    S.np.disc.push(11, 13);
+    card(3, 'NPO');
+    act('r6', 'E');
+    mv('r6', [[26.6, 17.2]], { max: 6 });
+    shot('r6', 'drd', 'Fleshborer', { seen: 1 });
+    ex('r6');
+  },
+  b: () =>
+    UL([
+      '<b>Cards 11 and 13</b>: the Screamer-Killer is incapacitated, both are skipped. That was the last card: the deck is reshuffled.',
+      `<b>Card 3</b> from the new deck: the Termagant ${NJ('r6')} (<b>Engage</b>) makes a <b>Reposition</b> of 4.3" (5") into ruin C and shoots the Redemptor.`,
+    ]) +
+    AD([
+      ['R6 · fleshborer', 'f3 f2 f2 f1'],
+      ['Redemptor: no hit, no defence dice needed', ''],
+    ]) +
+    P('Every operative is expended. End of TP 2: <b>2VP</b>. The Screamer-Killer is gone, but the gaunts keep coming.'),
+  f: { all: 1, d: 36 },
+});
+/* ---- TP 3 and 4 ---- */
 chap('TP 3');
 const unsab = () => Object.values(S.mks).forEach(m => delete m.sab);
 st({
@@ -778,58 +930,229 @@ st({
   },
   b: () =>
     UL([
-      'Roll-off: players 5, NPOs 2. The players take the initiative and gain 1CP (6CP). The deck is reshuffled.',
+      'Roll-off: players 5, NPOs 2. The players take the initiative and gain 1CP (5CP). The deck is reshuffled.',
       'NPO gambit: D3 = 1 point. A Hormagaunt (R7) arrives at the top edge.',
       '<b>Smoke</b>: in the Ready step the players roll a D3 for the Smoke Grenade: 1. It is removed after the first activation of this Turning Point.',
-      '<b>And They Shall Know No Fear (1CP)</b>: until the end of the Turning Point the injured Grenadier moves and fights as if he were unhurt. 5CP left.',
+      '<b>And They Shall Know No Fear (1CP)</b>: until the end of the Turning Point the injured Grenadier moves and fights as if he were unhurt. 4CP left.',
     ]),
   f: { all: 1, d: 36 },
 });
 st({
   ph: PH(3, FP),
-  h: 'TP 3, summarised: two more sabotages',
+  who: 0,
+  h: 'The Sergeant sabotages marker A again',
   fn: () => {
     act('sgt2', 'E');
     sab('m1');
-    shot('sgt2', 'r4', 'Bolt rifle', { seen: 1 });
-    dmg('r4', 7);
     ex('sgt2');
     eqDel('smk');
+  },
+  b: () => P(`The ${N('sgt2')} (<b>Engage</b>) still controls marker A: <b>Sabotage Nexus</b>, <b>3VP</b>. Inside the stronghold he sees no enemy, so he keeps his other two AP. After this first activation the smoke marker is removed.`),
+  f: () => fo('sgt2', 16, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Card 4: a Hormagaunt charges the Redemptor',
+  fn: () => {
+    card(4, 'NPO');
+    act('r4', 'E');
+    mv('r4', [[11.6, 12.4]], { max: 8, charge: 1, a: 'Charge' });
+    ft('r4', 'drd');
+    dmg('drd', 3);
+    dmg('r4', 8);
+    ex('r4');
+    note('op:drd', '19/75.');
+  },
+  b: () =>
+    NCARD(4, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`The ${NJ('r4')} can fight: <b>Charge</b> 1.2" (2") at the closest player operative, the Redemptor, and <b>Fight</b>.`) +
+    AD([
+      ['Hormagaunt · scything talons: 1 normal success', 'n5 f2 f2 f1'],
+      ['Redemptor · power fist: 1 critical and 1 normal success', 'c6 n4 f2 f1'],
+    ]) +
+    FI(['r4', 7], ['drd', 22], [['r4', 'n', 3], ['drd', 'c', 8]]),
+  f: () => fo([12, 11], 16, { yaw: 0.2, p: 0.75 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Grenadier sabotages and shoots',
+  fn: () => {
     act('grn', 'E');
     sab('m3');
+    shot('grn', 't3', 'Heavy bolt pistol');
     ex('grn');
+  },
+  b: () =>
+    P(`The ${N('grn')} gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>. Then he shoots the Termagant T3, 3.3" away, with his heavy bolt pistol.`) +
+    AD(
+      [
+        ['Heavy bolt pistol: 4 dice, hits on 3+ (And They Shall Know No Fear: injured does not count), damage 3 (critical 4)', 'n5 n3 f2 f1'],
+        ['Termagant · saves on 5+', 'c6 n5 f2', 1],
+      ],
+      'Two hits, two saves: no damage.',
+    ),
+  f: () => fo([15.5, 9], 18, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Card 9: a Termagant arrives',
+  fn: () => {
+    card(9, '+1 point');
+    put('r8', 8.0, 21.45);
+  },
+  b: () => NCARD(9, '1 point into the pool, then set up reinforcements.') + P(`A Termagant (${NJ('r8')}) arrives at the top edge, north of stronghold A.`),
+  f: () => fo('r8', 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'Redemptor, 1st activation',
+  fn: () => {
     act('drd', 'E');
     shot('drd', 'r3', 'Gatling cannon');
     dmg('r3', 7);
-    ex('drd');
-    shot('t1', 'drd', 'Fleshborer', { seen: 1 });
-    dmg('drd', 4);
-    shot('grn', 't3', 'Bolt pistol');
+  },
+  b: () =>
+    P(`The ${N('drd')} shoots the Termagant R3, which stands in the open north of it.`) +
+    AD(
+      [
+        ['Gatling cannon: 6 dice, hits on 3+, damage 4 (critical 5), Torrent 2"', 'c6 n5 n3 f2 f2 f1'],
+        ['Termagant · saves on 5+', 'n5 f4 f2', 1],
+      ],
+      '5 + 4 = 9 damage: <b>incapacitated</b>. Nobody else is within 2" of it for Torrent.',
+    ),
+  f: () => fo([12.4, 12], 20, { yaw: 0.1, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'Card 12 is skipped, the Redemptor shoots again',
+  fn: () => {
+    card(12, 'skipped');
+    shot('drd', 't3', 'Gatling cannon', { seen: 1 });
     dmg('t3', 7);
-    mv('grn', [[13.0, 7.0]], { max: 2 });
+    ex('drd');
+  },
+  b: () =>
+    NCARD(12, 'activate the NEMESIS NPO. There is no Screamer-Killer any more, so the activation is skipped.') +
+    P(`It is the players\' turn again. The Sergeant and the Grenadier are expended, so the ${N('drd')} activates a second time and shoots the Termagant T3.`) +
+    AD(
+      [
+        ['Gatling cannon', 'n5 n4 n3 n3 f2 f1'],
+        ['Termagant · saves on 5+', 'n5 f3 f1', 1],
+      ],
+      'Three hits get through, 12 damage: <b>incapacitated</b>.',
+    ),
+  f: () => fo([15, 10], 20, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Card 6: a Hormagaunt in the corridor',
+  fn: () => {
+    card(6, 'NPO');
+    act('r7', 'C');
+    mv('r7', [[13.0, 19.1], [13.1, 17.1]], { max: 6 });
+    mv('r7', [[13.1, 14.1]], { max: 3, a: 'Dash' });
+    ex('r7');
+  },
+  b: () => NCARD(6, 'activate one ready NPO that is not the NEMESIS.') + P(`The Hormagaunt ${NJ('r7')} cannot reach anyone with a Charge. <b>Reposition</b> (4" + 2" = 6") and <b>Dash</b> 3" down the corridor east of stronghold A, towards the Redemptor (<b>Conceal</b>).`),
+  f: () => fo('r7', 20, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 0,
+  h: 'The Grenadier counteracts',
+  fn: () => {
+    ctr('grn');
     cp(0, -1);
     ply(0, 'F', 'Wrath of Vengeance');
-    S.np.disc.push(4, 9, 12, 1);
-    put('r8', 8.0, 21.45);
-    note('op:grn', 'Counteracted with Wrath of Vengeance: shot Termagant T3, then stepped back 1.2".');
-    note('op:drd', '18/75.');
+    shot('grn', 'r7', 'Heavy bolt pistol');
+    dmg('r7', 7);
+    mv('grn', [[13.0, 7.0]], { max: 2 });
+    note('op:grn', 'Counteracted with Wrath of Vengeance: shot the Hormagaunt R7, then stepped back 1.2".');
+  },
+  b: () =>
+    P(`All player operatives are expended, the NPOs still have ready ones: the ${N('grn')} <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 3CP left) he gets a second, different 1AP action. First he shoots the Hormagaunt R7: it has Conceal, but stands in the open.`) +
+    AD(
+      [
+        ['Heavy bolt pistol: 4 dice, hits on 3+, damage 3 (critical 4), Piercing Crits 1', 'c6 n5 n4 f1'],
+        ['Hormagaunt · saves on 5+, two dice (Piercing Crits 1)', 'n5 f2', 1],
+      ],
+      'One normal hit blocked: 4 + 3 = 7 damage, <b>incapacitated</b>.',
+    ) +
+    P('Then a <b>Reposition</b> of 1.2" (2") back towards the rubble. In a counteraction an operative moves no more than 2".'),
+  f: () => fo([13.5, 10.5], 20, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Cards 13, 5 and 8',
+  fn: () => {
+    S.np.disc.push(13, 5);
+    card(8, 'NPO');
+    act('r5', 'C');
+    mv('r5', [[19.2, 11.1]], { max: 6 });
+    mv('r5', [[18.2, 9.0]], { max: 3, a: 'Dash' });
+    ex('r5');
+    act('r8', 'E');
+    mv('r8', [[11.6, 18.5]], { max: 6 });
+    shot('r8', 'drd', 'Fleshborer');
+    ex('r8');
   },
   b: () =>
     UL([
-      'The Sergeant (Engage) sabotages marker A again: <b>3VP</b>. Then he shoots the Hormagaunt R4 that is heading for the stronghold: incapacitated. The smoke marker is removed after this first activation.',
-      'Card 4: Hormagaunt R5 moves up behind wall F, out of sight. Card 9: 1 point, a Termagant (R8) arrives.',
-      'The Grenadier gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>.',
-      'Card 12: no Screamer-Killer any more, skipped. The Redemptor shoots Termagant R3 in the corridor next to stronghold A: incapacitated.',
-      'Card 1: Termagant T1 shoots the Redemptor: 4 damage (18/75).',
-      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" (2") back towards the rubble (a counteraction allows no more than 2" of movement).',
-      'Marker C under ruin C stays out of reach: T1, R2 and R6 guard it. So only two sabotages this Turning Point and no Sabotage point: that would need three.',
-    ]),
+      '<b>Card 13</b>: skipped.',
+      `<b>Card 5</b>: the Hormagaunt ${NJ('r5')} comes round the east end of wall F: <b>Reposition</b> 5.5" (6") and <b>Dash</b> 2.3" (3"), <b>Conceal</b>.`,
+      `<b>Card 8</b>: the Termagant ${NJ('r8')} (<b>Engage</b>) makes a <b>Reposition</b> of 4.7" (5") to the corridor and shoots the Redemptor.`,
+    ]) +
+    AD(
+      [
+        ['R8 · fleshborer', 'n4 f3 f2 f1'],
+        ['Redemptor · saves on 4+', 'n5 f2 f1', 1],
+      ],
+      'The only hit is blocked.',
+    ) +
+    P('The players could counteract with the Sergeant after each of these activations, but he sees no enemy from inside the stronghold.'),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Cards 2 and 3: the guards of marker C',
+  fn: () => {
+    card(2, 'NPO');
+    S.np.disc.push(3);
+    act('r2', 'E');
+    shot('r2', 'drd', 'Fleshborer', { seen: 1 });
+    ex('r2');
+    act('r6', 'E');
+    shot('r6', 'drd', 'Fleshborer', { seen: 1 });
+    dmg('drd', 4);
+    ex('r6');
+    note('op:drd', '15/75.');
+  },
+  b: () =>
+    P(`<b>Card 2</b> and <b>card 3</b>: the Termagants ${NJ('r2')} and ${NJ('r6')} stay in ruin C and shoot the closest player operative, the Redemptor.`) +
+    AD(
+      [
+        ['R2 · fleshborer. Obscured by wall F: one success discarded', 'n4>x:Obscured f3 f2 f1'],
+        ['Redemptor: no hit left', ''],
+        ['R6 · fleshborer. It has a clear line', 'c6 f3 f2 f2'],
+        ['Redemptor · saves on 4+', 'n4 f3 f1', 1],
+      ],
+      'A normal save cannot block the critical hit: 4 damage, Redemptor 15/75.',
+    ) +
+    P('Every operative is expended. End of TP 3: <b>4VP</b>. Marker C stays out of reach as long as the two Termagants guard it, so there is no third sabotage and no Sabotage point.'),
   f: { all: 1, d: 36 },
 });
 chap('TP 4');
 st({
-  ph: PH(4, FP),
-  h: 'TP 4, summarised: one last push',
+  ph: PH(4, SP),
+  h: 'The last Turning Point',
   fn: () => {
     readyAll();
     unsab();
@@ -837,27 +1160,175 @@ st({
     S.np.disc = [];
     cp(0, 2);
     put('r9', 24.0, 21.45);
+  },
+  b: () =>
+    P('Roll-off: NPOs 5, players 4. The NPOs take the initiative.') +
+    DI([
+      ['NPOs', 'n5'],
+      ['Players', 'f4'],
+    ]) +
+    UL([
+      'Ready: the players gain 2CP (5CP), the deck is reshuffled.',
+      `NPO gambit: D3 = 1 point, a Hormagaunt (${NJ('r9')}) arrives at the top edge.`,
+      'The players have 4VP. Two more sabotages mean a minor win.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'Card 11 is skipped, the Grenadier runs',
+  fn: () => {
+    card(11, 'skipped');
+    act('grn', 'E');
+    mv('grn', [[14.1, 7.5]], { max: 4 });
+    sab('m3');
+    ex('grn');
+  },
+  b: () =>
+    NCARD(11, 'activate the NEMESIS NPO: skipped. A stroke of luck for the players.') +
+    P(`The Hormagaunt R5 is only one Charge away from the ${N('grn')}, so he goes first (<b>Engage</b>, injured: Move 4"): <b>Reposition</b> 1.2" (2") to the centre marker, <b>Sabotage Nexus</b>: <b>5VP</b>. The Hormagaunt has <b>Conceal</b> and is in cover beside stronghold B: not a valid target. With only 5 wounds he can just hope for the next card.`),
+  f: () => fo([15.5, 8.5], 16, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'Card 7: the end of the Grenadier',
+  fn: () => {
+    card(7, 'NPO');
+    act('r5', 'E');
+    mv('r5', [[15.3, 8.5]], { max: 8, charge: 1, a: 'Charge' });
+    ft('r5', 'grn');
+    dmg('grn', 7);
+    dmg('r5', 4);
+    ex('r5');
+  },
+  b: () =>
+    NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`The ${NJ('r5')} can fight: <b>Charge</b> 2.9" (3") at the Grenadier, then <b>Fight</b>.`) +
+    AD([
+      ['Hormagaunt · scything talons: 1 critical and 1 normal success', 'c6 n4 f2 f1'],
+      ['Grenadier · chainsword: 5 dice, injured: hits on 4+, damage 4 (critical 5): 1 normal success', 'n4 f3 f2 f2 f1'],
+    ]) +
+    FI(['r5', 7], ['grn', 5], [['r5', 'c', 4], ['grn', 'n', 4], ['r5', 'n', 3]]),
+  f: () => fo([14.7, 8], 16, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'The Sergeant scores the last point',
+  fn: () => {
     act('sgt2', 'E');
     sab('m1');
     ex('sgt2');
-    act('grn', 'E');
-    mv('grn', [[14.1, 7.5]], { max: 6 });
-    sab('m3');
-    ex('grn');
-    dmg('grn', 5);
+  },
+  b: () => P(`The ${N('sgt2')} (<b>Engage</b>) sabotages marker A for the third time: <b>6VP</b>. He sees no enemy and stays in the stronghold.`),
+  f: () => fo('sgt2', 16, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'Card 1: a shot from the corridor',
+  fn: () => {
+    card(1, 'NPO');
+    act('r8', 'E');
+    shot('r8', 'drd', 'Fleshborer');
+    ex('r8');
+  },
+  b: () =>
+    NCARD(1, 'activate one ready NPO that is not the NEMESIS.') +
+    P(`The Termagant ${NJ('r8')} shoots the Redemptor.`) +
+    AD(
+      [
+        ['R8 · fleshborer', 'n5 f3 f2 f1'],
+        ['Redemptor · saves on 4+', 'n4 f3 f1', 1],
+      ],
+      'Blocked.',
+    ),
+  f: () => fo([12, 14], 22, { yaw: 0.1, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'Redemptor, 1st activation: revenge',
+  fn: () => {
     act('drd', 'E');
-    shot('drd', 'r5', 'Gatling cannon', { nochk: 1 });
-    dmg('r5', 7);
+    shot('drd', 'r5', 'Gatling cannon');
+    dmg('r5', 3);
+  },
+  b: () =>
+    P(`The ${N('drd')} shoots the Hormagaunt R5 (3/7), which now stands next to the centre marker.`) +
+    AD(
+      [
+        ['Gatling cannon', 'n5 n4 f2 f2 f1 f1'],
+        ['Hormagaunt · saves on 5+', 'n5 f2 f1', 1],
+      ],
+      'One hit gets through: <b>incapacitated</b>.',
+    ),
+  f: () => fo([13.8, 9], 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'Card 10: too late',
+  fn: () => {
+    card(10, '+1 point');
+  },
+  b: () => NCARD(10, '1 point into the pool.') + P('By the threat principle the players would set up another gaunt, but it could not reach anybody before the battle ends. To keep the example short it is left out.'),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(4, FP),
+  who: 0,
+  h: 'Redemptor, 2nd activation',
+  fn: () => {
+    shot('drd', 'r8', 'Gatling cannon');
+    dmg('r8', 7);
     ex('drd');
-    note('op:grn', 'Incapacitated by Hormagaunt R7 after his last sabotage.');
+  },
+  b: () =>
+    P(`The ${N('drd')} activates a second time and shoots the Termagant R8 in the corridor.`) +
+    AD(
+      [
+        ['Gatling cannon', 'c6 n4 n3 f2 f1 f1'],
+        ['Termagant · saves on 5+', 'n5 f3 f2', 1],
+      ],
+      '5 + 4 = 9 damage: <b>incapacitated</b>.',
+    ),
+  f: () => fo([12, 14], 22, { yaw: 0.1, p: 0.8 }),
+});
+st({
+  ph: PH(4, FP),
+  who: 1,
+  h: 'Cards 3, 5 and 2: the last activations',
+  fn: () => {
+    card(3, 'NPO');
+    S.np.disc.push(5, 2);
+    act('r9', 'C');
+    mv('r9', [[24.0, 19.9]], { max: 6 });
+    ex('r9');
+    act('r2', 'E');
+    shot('r2', 'drd', 'Fleshborer', { seen: 1 });
+    ex('r2');
+    act('r6', 'E');
+    shot('r6', 'drd', 'Fleshborer', { seen: 1 });
+    ex('r6');
   },
   b: () =>
     UL([
-      'The NPOs win the roll-off and take the initiative; the players gain 2CP (6CP). NPO gambit: D3 = 1, a Hormagaunt (R9) arrives.',
-      'The Sergeant sabotages marker A a third time: <b>5VP</b>.',
-      'The Grenadier walks back to the centre marker and sabotages it: <b>6VP</b>. Hormagaunt R7, which came down the corridor next to stronghold A, then charges and incapacitates him.',
-      'The Redemptor shoots Hormagaunt R5 as it comes out from behind wall E: incapacitated. The gaunts cannot get near the Sergeant inside the stronghold before the battle ends.',
-    ]),
+      `<b>Card 3</b>: the Hormagaunt ${NJ('r9')} cannot reach anyone and moves 1.6" (2") into cover behind the rubble H (<b>Conceal</b>).`,
+      `<b>Cards 5 and 2</b>: the Termagants ${NJ('r2')} and ${NJ('r6')} shoot the Redemptor from ruin C.`,
+    ]) +
+    AD(
+      [
+        ['R2 · fleshborer. Obscured by wall F: one success discarded', 'n5>x:Obscured f3 f2 f1'],
+        ['Redemptor: no hit left', ''],
+        ['R6 · fleshborer', 'n4 f3 f1 f1'],
+        ['Redemptor · saves on 4+', 'c6 f2 f1', 1],
+      ],
+      'No damage.',
+    ) +
+    P('The Sergeant could counteract, but still sees nobody. Every operative is expended: the battle is over.'),
   f: { all: 1, d: 36 },
 });
 chap('End of the battle');

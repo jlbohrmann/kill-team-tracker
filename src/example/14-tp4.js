@@ -21,7 +21,7 @@ st({
       ['Angels of Death', 'f2'],
     ]) +
     P(
-      'Gambits: the Angels of Death choose Combat Doctrine Devastator for 1CP (Doctrine Warfare only makes Assault and Tactical free, and both were used): 6CP left. Both pass after that.',
+      'Gambits: the Angels of Death choose Combat Doctrine Devastator for 1CP (Doctrine Warfare makes it free only once per battle, and that was in TP 1): 6CP left. Both pass after that.',
     ) +
     R(
       'What is at stake:',
@@ -157,6 +157,7 @@ st({
   who: PM,
   h: 'Counteract: blight grenade',
   fn: () => {
+    ctr('bom');
     shot('bom', 'sgt', 'Blight grenade', { nochk: 1 });
     ring(16.45, 13.3, RR(O('sgt')) + 2, 'Blast 2"', '#a6c25b');
     note('op:sgt', 'Survived the blight grenade thanks to Hardy. Still 11/15 and holding the banner.');
@@ -166,11 +167,11 @@ st({
       `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 3.6" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
-    DI(
+    AD(
       [
         [
           'Attack: blight grenade (Atk 4, Hit 3+, Dmg 2/4, +1 Toxic = 3/5). Severe: no crit, so one normal hit becomes a crit',
-          'n5 n4 f2 f1',
+          'n5>c:Severe n4 f2 f1',
         ],
         ['Defence: Saturate, so no cover save. Hardy makes the 6 (and any 5) a critical save', 'c6 n3 f2', 1],
       ],
@@ -204,10 +205,10 @@ st({
   },
   b: () =>
     P('<b>Shoot</b>. Devastator gives Balanced (target more than 6" away); he moved, so no Sharpshooter.') +
-    DI(
+    AD(
       [
         ['Attack: 6, 5, 4, 1, 1. Balanced: one 1 → 3', 'c6 n5 n4 r1>n3 f1'],
-        ['Defence: cover save + 1 die (Piercing Crits 1)', 'cv n5', 1],
+        ['Defence: cover save + 1 die (Piercing Crits 1)', 'cv:Cover_save n5', 1],
       ],
       'Two normal hits blocked. Crit 5 (Disgustingly Resilient 4 → 4) and normal 4 (roll 2: 4) = 8. Bombardier 10 → 2: he survives. The battle is over.',
     ),
@@ -260,7 +261,7 @@ st({
       'Orders: Engage and Conceal, Silent weapons, counteracting, and the choice between Conceal (safe) and Engage (able to act).',
       'Actions: Reposition, Dash, Charge, Shoot, Fight, Secure, Plant Banner, Clear, Optics, Poisonous Miasma; climbing over a wall and with a ladder.',
       'Shooting: cover, obscured, Vantage, Accurate, Balanced, Severe, Saturate, Piercing, Piercing Crits, Torrent, Blast, Astartes double shots.',
-      'Melee: strike and block, Rending, Brutal, Shock, Ceaseless, Toxic, Garrisoned Stronghold.',
+      'Melee: strike and block, Rending, Brutal, Shock, Toxic, Garrisoned Stronghold.',
       "Faction rules: Chapter Tactics, Combat Doctrine, Poison, Disgustingly Resilient, Grandfather's Blessing.",
       'Equipment: Portable Barricade, Purity Seals, Tilting Shields, Grenades, Mines, Ladders, Blight Grenades and Plague Rounds.',
       'Scoring: Secure, Tac Ops, kill grades, Primary Op.',

@@ -329,19 +329,18 @@ function atkHtml(a, o) {
     x = dOp(1);
   let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
   if (t.st !== 'aim' && t.st !== 'more' && x) h += `<p class="sm"><b style="color:${col(d.as)}">${esc(o.name)}</b>, ${esc(d.aw.n || 'own weapon')}, against <b style="color:${col(d.ds)}">${esc(x.name)}</b>${fight && d.dw.n ? ', ' + esc(d.dw.n) : ''}</p>`;
-  h += atkFxHtml() + atkStage(t, d, fight) + fpFree(a);
+  h += atkFxHtml() + (/^(aim|swap|more|hot)$/.test(t.st) ? '' : afBox()) + atkStage(t, d, fight) + fpFree(a);
   return h + (/^(aim|atk|def|res|roll)$/.test(t.st) ? '<p class="hint atkh">Something special that is not covered here? <button class="mini" data-a="at-hand">Resolve by hand</button></p>' : '') + '</div>';
 }
 /* Firefight Ploys of single teams used in this attack: key in D().fx -> name. over, ven: the value is the D3 that was rolled, or entered from real dice */
 const FXP = { oce: 'Ocelli', over: 'Neutron Overload', ven: 'Vicious Venom' };
 const overN = s => (isT(s, 'phobos-strike-team') ? 'Critical Shot' : FXP.over);
 const fxD3 = (k, v) => `<span class="mut">Real dice:</span> ${[1, 2, 3].map(n => `<button class="mini${n === v ? ' on' : ''}" data-a="f:fxd" data-k="${k}" data-v="${n}">${n}</button>`).join('')}`;
-/* ploys used in this attack, with what they do */
-function atkFxHtml() {
-  const G = g(),
-    f = D().fx || {},
+/* ploys used in this attack: [[name, side, text]] */
+function atkFxL() {
+  const f = D().fx || {},
     L = [];
-  const add = (n, s, t) => L.push(`<li><b style="color:${col(s)}">${esc(n)}</b> ${t || esc((plx(s, n) || {}).dn || '')}</li>`);
+  const add = (n, s, t) => L.push([n, s, t || esc((plx(s, n) || {}).dn || '')]);
   if (f.trans) add('Transhuman Physiology', D().ds);
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
@@ -350,8 +349,14 @@ function atkFxHtml() {
   Object.keys(f).forEach(k => /^p:/.test(k) && add(k.slice(4), k[2] === '1' ? D().ds : D().as));
   Object.entries(f).forEach(([k, v]) => FXP[k] && add(k === 'over' ? overN(D().as) : FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
   (f.ros || []).forEach((x, i) => x && add(rosNm(), i ? D().ds : D().as));
-  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
-  return (L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '') + (['aim', 'end'].includes(G.act.atk.st) ? '' : rOptHtml(0, 1) + rOptHtml(1, 1));
+  (((g() || {}).act || {}).sick || []).forEach(k => add('Sickening Resilience', k.s));
+  return L;
+}
+/* the same with what they do */
+function atkFxHtml() {
+  const G = g(),
+    L = atkFxL();
+  return (L.length ? `<ul class="sm rl">${L.map(([n, s, t]) => `<li><b style="color:${col(s)}">${esc(n)}</b> ${t}</li>`).join('')}</ul>` : '') + (['aim', 'end'].includes(G.act.atk.st) ? '' : rOptHtml(0, 1) + rOptHtml(1, 1));
 }
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
@@ -371,7 +376,7 @@ function atkStage(t, d, fight) {
     h += fight ? optHtml(0) : frOptHtml(0);
     if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}${strgHtml()}`;
     else h += condHtml() + optHtml(1);
-    return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
+    return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + afBox() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
   }
   if (t.st === 'swap') return `<h4 class="ask">${esc(atkSwN())}: who takes the attack?</h4><p class="sm">${esc(SWAP[atkSwN()].t)} ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')

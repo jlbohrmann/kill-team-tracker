@@ -171,6 +171,9 @@ function mv(id, pts, o) {
   }
   if (o.fly) d = pathLen(p); /* removed and set up again: one straight measurement, no increments */
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+  /* Move of the datacard: +2" for a Charge, −2" when injured (inj: 1 = something ignores that, free: 1 = a rule gives another distance) */
+  const lim = DC[id] && DC[id].mv + (o.charge ? 2 : 0) - (op.w * 2 < op.mw && !o.inj ? 2 : 0);
+  if (lim && !o.free && (!o.a || o.a === 'Charge') && Math.max(d, 0) > lim) WARN.push(`step ${SI} ${id}: move counts ${d}", its Move allows ${lim}"`);
   if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
   if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
   /* doors on the way; the path leads through a door if it changes the side within its width */
@@ -217,6 +220,8 @@ function mv(id, pts, o) {
       WARN.push(`step ${SI} ${id}: charge does not end in control range`);
   }
   const L = p[p.length - 1];
+  op.mvd = (op.mvd || 0) + d;
+  if (o.charge) op.chg = 1;
   op.x = L[0];
   op.y = L[1];
   op.z = L[2] || 0;
@@ -248,6 +253,7 @@ function shot(a, b, l, o) {
     B = O(b);
   o = o || {};
   /* distance as in the rules: between the closest parts of the two bases */
+  if (!o.noatk) atq('s', a, b, l, 0, o);
   const ds = gap(a, b),
     wn = String(l || '').split(' (')[0].toLowerCase(),
     w = l && DC[a].wp.find(x => x.n.toLowerCase().includes(wn)),
@@ -279,9 +285,47 @@ function ord(id, v) {
 function ex(id) {
   O(id).exp = true;
 }
+/* the rules of the sequence, checked while the examples are built: who can be activated or counteract now (players only) */
+const rdy = s => S.ops.filter(q => q.s === s && !q.inc && !q.off && !q.exp);
+/* both sides are players */
+const VS = () => /^(pvp|nvs)$/.test(SC.mode);
 function act(id, v) {
+  const o = O(id),
+    L = S.seq;
+  if (o.exp) WARN.push(`step ${SI} ${id}: activated twice in this Turning Point`);
+  if (VS()) {
+    if (!L && o.s !== S.ini) WARN.push(`step ${SI} ${id}: the player with the initiative activates first`);
+    if (L && L.s === o.s && rdy(1 - o.s).length) WARN.push(`step ${SI} ${id}: the other player has ready operatives and would be next`);
+  }
+  S.seq = { s: o.s, k: 'a' };
   ord(id, v);
-  O(id).act = true;
+  o.act = true;
+  o.srm = inSermon(id) ? 1 : 0;
+}
+/* counteract: one free 1AP action of an expended operative, between two activations of the other player */
+function ctr(id, v) {
+  const o = O(id),
+    L = S.seq,
+    ast = /Astartes/.test(JSON.stringify(FAC[o.s]));
+  const no = !o.exp
+    ? 'it is not expended'
+    : o.ctd
+      ? 'it has already counteracted in this Turning Point'
+      : rdy(o.s).length
+        ? 'its player still has ready operatives'
+        : VS() && !rdy(1 - o.s).length
+          ? 'the other player has no ready operative'
+          : VS() && (!L || L.s === o.s)
+            ? 'it is not its turn'
+            : (v || o.ord) !== 'E' && !ast
+              ? 'it has a Conceal order'
+              : '';
+  if (no) WARN.push(`step ${SI} ${id}: cannot counteract, ${no}`);
+  if (v) ord(id, v);
+  S.seq = { s: o.s, k: 'c' };
+  o.ctd = true;
+  o.mvd = o.chg = 0;
+  o.srm = inSermon(id) ? 1 : 0;
 }
 function dmg(id, n) {
   const o = O(id);
@@ -385,10 +429,13 @@ function note(k, h) {
 }
 function readyAll() {
   S.ops.forEach(o => {
-    o.exp = false;
+    if (S.seq && !o.exp && !o.inc && !o.off && o.s < 2) WARN.push(`step ${SI} ${o.id}: was not activated in the last Turning Point`);
+    o.exp = o.exp0 = o.ctd = false;
+    o.mvd = o.chg = o.srm = 0;
     if (o.inc) o.gone = true;
   });
   S.ply = [[], []];
+  S.seq = null;
 }
 function fo(id, d, o) {
   const op = typeof id === 'string' ? O(id) : null;
@@ -405,7 +452,11 @@ function chap(n) {
 /* text helpers */
 const P = s => `<p>${s}</p>`;
 const R = (n, s) => `<div class="kx-rule"><b>${n}</b> ${s}</div>`;
+/* length of the n-th move of this step as worked out by mv(), for the text */
+const ML = n => (S.ov.filter(x => x.k === 'mv')[n || 0] || { l: '?' }).l.replace(/^[A-Za-z: ]+/, '');
 const LK = (k, s) => `<a href="#" data-pk="${k}" onclick="return false">${s}</a>`;
+/* dice in words: c6 critical, n4 normal, f1 fail, x3 discarded, a retained without rolling, cv cover save, r1>n5 re-rolled.
+   Changed by a rule: n5>c:Severe, f2>n:Punishing, a:Accurate (names with _ instead of a space); looks like the dice of the tracker */
 function dspec(s) {
   return s
     .split(' ')
@@ -413,9 +464,15 @@ function dspec(s) {
     .map(t => {
       if (t === 'a') return `<span class="die n auto" title="automatic normal success">A</span>`;
       if (t === 'cv') return `<span class="die n auto" title="cover save">🛡</span>`;
-      let m = t.match(/^r(\d)>([cnf])(\d)$/);
+      let m = t.match(/^(.*?)(?:>([cnfx]))?:([^:]+)$/);
+      if (m) {
+        const was = m[1] === 'a' || m[1] === 'cv' ? 'n' : m[1].slice(-2, -1),
+          now = m[2] || was;
+        return KT_UI.dieBox(dspec(m[1]).replace(/class="die \w/, 'class="die ' + now), was, now, m[3].split(/\+(?=[A-Z])/).map(n => n.replace(/_/g, ' ')));
+      }
+      m = t.match(/^r(\d)>([cnf])(\d)$/);
       if (m) return `<span class="die ${m[2]} rr" title="re-rolled, was ${m[1]}">${m[3]}<sup>${m[1]}↻</sup></span>`;
-      m = t.match(/^([cnf])(\d)$/);
+      m = t.match(/^([cnfx])(\d)$/);
       return m ? `<span class="die ${m[1]}">${m[2]}</span>` : esc(t);
     })
     .join('');

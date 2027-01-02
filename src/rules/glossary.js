@@ -8,6 +8,19 @@ const glBare = n => String(n).replace(/ \(\d?AP\)$/, '').replace(/ \(2x\)$/, '')
 const GLSANG = ['Rejuvenate', 'Mania', 'Fury', 'Rake', 'Surge', 'Rage'];
 /* names of the weapon rules of a team that have their text in XR (dice/team-helpers) */
 const xrOf = t => [...new Set(t.ops.flatMap(o => o.wp.flatMap(w => w[6].split(', '))))].filter(n => n in XR);
+/* operatives are also called without the name of their team: Sanctifier Confessor = Confessor. Only where no other operative of the team has the short name */
+function glShort(l) {
+  const first = (n, k) => n.split(' ').slice(0, k).join(' '),
+    last = n => n.split(' ').pop(),
+    sh = l.map(n => {
+      const w = n.split(' ');
+      for (let k = w.length - 1; k > 0; k--) if (l.filter(x => x !== n && first(x, k) === first(n, k)).length) return w.slice(k).join(' ');
+      return w.length > 1 && l.filter(x => last(x) === last(n)).length > 3 ? w.slice(0, -1).join(' ') : '';
+    });
+  return sh.map(n => (n && sh.filter(x => x === n).length === 1 && !l.includes(n) ? n : ''));
+}
+/* a name and its plural */
+const glMany = n => (/[a-rt-xz]$/.test(n) ? [n, n + 's'] : [n]);
 function glBuild() {
   GLN = {};
   const put = (n, k, x) => {
@@ -76,6 +89,14 @@ function glBuild() {
       if (r[0] === 'Reserve') ['in reserve', 'outflanking', 'Outflanking'].forEach(n => put(n, 'nm|' + k, { nm: k, own: 1 }));
     });
   });
+  /* operatives last: a rule with the same name goes first */
+  Object.entries(TD).forEach(([team, t]) => {
+    const sh = glShort(t.ops.map(o => o.n));
+    t.ops.forEach((o, i) => [o.n, sh[i]].filter((n, j, a) => n && a.indexOf(n) === j && n !== 'Player').forEach(n => glMany(n).forEach(v => put(v, 'dct|' + team + '|' + o.k, { team, opn: 1 }))));
+  });
+  Object.entries(NPOC).forEach(([k, c]) => c[0] !== 'Guardian' && glMany(c[0]).forEach(v => put(v, 'dcn|' + k, { pve: 1, opn: 1 })));
+  Object.entries(NPOD).forEach(([k, d]) => d[1] !== 'Guardian' && glMany(d[1]).forEach(v => put(v, 'nd|' + k, { nem: 1, opn: 1 })));
+  Object.entries(NFIX).forEach(([k, d]) => [d.n, d.n.replace(/ Infestation$/, '')].filter((n, j, a) => a.indexOf(n) === j).forEach(n => glMany(n).forEach(v => put(v, 'nd|' + k, { nem: 1, opn: 1 }))));
   const esR = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
     L = Object.keys(GLN).sort((a, b) => b.length - a.length),
     alt = f => L.filter(f).map(esR).join('|'),
@@ -98,6 +119,7 @@ function glCtx(root, x) {
     C = S.cfg,
     c = {
       teams: C.p.map(p => p.team).filter(Boolean),
+      g: G,
       nem: nem(),
       pve: cpve(),
       pack: C.pack,
@@ -134,7 +156,7 @@ function glCtx(root, x) {
       if (r[0] === 'nm') c.nm = r[1];
     }
     /* general explanations name examples of all teams, whoever is playing (Miracle, Medikit ...) */
-    if (/^(su|src|wrs|kw)$/.test(r[0]) && r[1] !== 'pack') c.teams = c.teams.concat(Object.keys(TD).filter(t => !c.teams.includes(t)));
+    if (/^(su|src|wrs|kw)$/.test(r[0]) && r[1] !== 'pack') (c.own = c.teams), (c.teams = c.teams.concat(Object.keys(TD).filter(t => !c.teams.includes(t))));
   }
   return c;
 }
@@ -158,9 +180,10 @@ function glSame(n, c, el, root) {
 }
 /* key of the info pop-up for a name at this place, or '' if the word is not meant as a rule here */
 function glPick(n, c, el, root, before, after) {
-  const l = GLN[n],
+  /* names of operatives: only of the kill teams that are meant here */
+  const l = (GLN[n] || []).filter(x => !x.opn || (x.team ? (c.own || c.teams).includes(x.team) : (x.nem && c.nem) || (x.pve && c.pve))),
     one = !/ /.test(n);
-  if (!l) return '';
+  if (!l.length) return '';
   let f = l;
   if (one) {
     f = l.filter(x => x.any || (x.team ? c.teams.includes(x.team) : x.op ? x.pack === c.pack && c.ops.includes(x.op) : x.own ? x.nm === c.nm : x.ms ? x.ms === c.ms : (x.nem && c.nem) || (x.pve && c.pve)));
@@ -181,6 +204,15 @@ function glPick(n, c, el, root, before, after) {
     if (y) return y.k;
   }
   return f.length ? f[0].k : '';
+}
+/* in a game the name opens the datacard of that operative, with the weapons it has; "Warrior 2" is one name. Several of the same kind without a number: the general datacard */
+function glInGame(k, t, after, G, team) {
+  const [, tm, tp] = k.split('|'),
+    s = [0, 1].filter(i => teamOf(i) === tm),
+    nr = (after.match(/^ \d+(?![\d/"])/) || [''])[0],
+    l = s.flatMap(i => (G.ops[i] || []).filter(o => o.tpl === tp).map(o => [i, o])),
+    o = nr ? l.filter(x => x[1].name.endsWith(nr)) : l;
+  return o.length === 1 && (s.length < 2 || team !== '') ? ['xdc|' + o[0][0] + '|' + o[0][1].id, nr && !o[0][1].name.endsWith(t + nr) ? t : t + nr] : [k, t];
 }
 /* info button for a rule known by its name, for buttons and check boxes whose text cannot be tappable. s = player who has it */
 function nib(n, s) {

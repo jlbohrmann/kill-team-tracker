@@ -22,7 +22,10 @@ const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,
 /* accepted exceptions: [kind, text in "where", reason] */
 const KNOWN = [
   ['controls on top of each other', '#kx-next', 'example missions: the scrolling list of operatives ends above the row with Next'],
+  ['controls on top of each other', '#kx-jump', 'the same list'],
+  ['controls on top of each other', '#kx-prev', 'the same list'],
   ['text under a control', '#kx', 'the same list'],
+  ['text under a control', 'span.dbx > button.die', 'the sign on the corner of a dice changed by a rule stands on top of it on purpose'],
   ['rule name without its text', 'Hunter in: ', 'part of Hunter Clade and Tactual Hunter, not the ability of the Ratling Hardbit'],
   ['rule name without its text', 'Vanguard in: against one of your Vanguard', 'keyword of the Hunter Clade, not the ability of the Phobos Strike Team'],
   ['rule name without its text', 'Assassin in: The Skysplinter Assassin', 'name of an operative of the Hand of the Archon, not the ability of the Brood Brothers'],
@@ -392,7 +395,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     await p.context().close();
   };
   const example = async size => {
-    const p = await open(size), ids = await p.evaluate(() => { document.querySelector('[data-ex=open]').click(); return [...document.querySelectorAll('#kx-scn option')].map(o => o.value); });
+    const p = await open(size), ids = await p.evaluate(() => { document.querySelector('[data-ex=open]').click(); return KTEX.ids(); });
     for (const id of ids) { const c = await p.evaluate(id => { KTEX.open(0, id); return KTEX._KX.compile().length; }, id); for (let i = 0; i < c; i++) { const nm = `example ${id} ${i + 1}`; if (!skip(nm)) { await p.evaluate(([i, id]) => KTEX.open(i, id), [i, id]); await take(p, size, nm, await p.evaluate(() => window.__check(document.querySelector('#kx')))); } } }
     await p.context().close();
   };

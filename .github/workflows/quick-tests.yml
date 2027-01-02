@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [test, test-flow, test-saves, test-app, test-resume, test-jump, test-tokens, test-keywords]
+        test: [test, test-flow, test-saves, test-app, test-resume, test-jump, test-tokens, test-keywords, test-marks]
     steps:
       - uses: actions/checkout@v4
         with:

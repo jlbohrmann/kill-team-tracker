@@ -41,7 +41,7 @@ window.KT_UI = (() => {
   };
   /* datacards of the example missions: always those of the tracker, never a copy.
      { n, base, apl, mv, sv, w, wp: [{ n, a, h, d, r }], ab: [[name, text]], beh: [name, text], ctl } */
-  const wex = w => ({ n: w[0], a: w[2], h: w[3], d: w[4] + '/' + w[5], r: w[6] || '' });
+  const wex = w => ({ t: w[1], n: w[0], a: w[2], h: w[3], d: w[4] + '/' + w[5], r: w[6] || '' });
   const abs = l => (l || []).map(a => [a[0], esc(a[1])]);
   const behT = (b, nemesis) => [b.n, `${nemesis ? 'Always Engage (NEMESIS NPO).' : esc(b.ord)} It performs the first action that is possible:<ol>${b.acts.map(a => `<li>${esc(a)}</li>`).join('')}</ol>${esc(b.tgt)}`];
   /* wp: names of the selected weapons (without it: all); mod: rules that equipment adds to a weapon; add: weapons from equipment */
@@ -51,7 +51,7 @@ window.KT_UI = (() => {
       l = t.wp.filter(w => !wp || wp.includes(w[0])).map(wex);
     if (wp && l.length !== wp.length) throw new Error('example datacard ' + k + ': unknown weapon');
     l.forEach(w => mod && mod[w.n] && (w.r += (w.r ? ', ' : '') + mod[w.n]));
-    return { n: t.n, base: t.base + ' mm', apl: t.apl, mv: t.mv, sv: t.sv, w: t.w, wp: l.concat((add || []).map(wex)), ab: abs(t.ab) };
+    return { team, n: t.n, base: t.base + ' mm', apl: t.apl, mv: t.mv, sv: t.sv, w: t.w, wp: l.concat((add || []).map(wex)), ab: abs(t.ab) };
   };
   /* NPO of the Core Book / of the Nemesis Dossier / fixed NPO of a mission pack */
   const npo = (k, wp, base) => {
@@ -65,14 +65,14 @@ window.KT_UI = (() => {
   const core = no => abs(NCORE.filter(c => !(no || []).includes(c[0])).map(c => [c[1], c[2]]));
   const fixed = k => {
     const d = NFIX[k];
-    return { n: d.n, base: d.base + ' mm', apl: d.apl || 2, ctl: d.ctl, mv: d.mv, sv: d.sv, w: d.w, wp: d.wp.map(wex), ab: abs(d.ab).concat(d.sz ? core(['tower']) : []), beh: behT(behOf(d.beh), d.sz) };
+    return { nem: d.sz ? 1 : 0, n: d.n, base: d.base + ' mm', apl: d.apl || 2, ctl: d.ctl, mv: d.mv, sv: d.sv, w: d.w, wp: d.wp.map(wex), ab: abs(d.ab).concat(d.sz ? core(['tower']) : []), beh: behT(behOf(d.beh), d.sz) };
   };
   /* Nemesis operative: key of an example of the book or a selection { name, alg, sz, wp, mod, tr }; npo: played by its behaviour */
   const nemesis = (c, base, isNpo) => {
     c = Object.assign({}, typeof c === 'string' ? NPRE[c] : c);
     const P = nemProf(c);
     return Object.assign(
-      { n: c.name + (c.nick ? ` "${c.nick}"` : ''), base: base + ' mm', apl: isNpo ? 3 : 5, ctl: P.Z.ctl, mv: P.Z.mv, sv: P.Z.sv, w: P.Z.w, wp: P.wp.map(wex) },
+      { nem: 1, alg: c.alg, algN: P.al[1], n: c.name + (c.nick ? ` "${c.nick}"` : ''), base: base + ' mm', apl: isNpo ? 3 : 5, ctl: P.Z.ctl, mv: P.Z.mv, sv: P.Z.sv, w: P.Z.w, wp: P.wp.map(wex) },
       { ab: abs([[P.al[1], P.al[2]]].concat(c.tr.map(x => [NTRI[x][1], NTRI[x][2]]))).concat(core()) },
       isNpo ? { beh: behT(behOf(c.beh), 1) } : {},
     );
@@ -86,6 +86,12 @@ window.KT_UI = (() => {
       e = x ? null : KW.find(y => new RegExp('^(?:' + y[1] + ')$').test(b));
     return x ? infoContent(x.k) : e ? infoContent(kwKey(e)) : null;
   };
+  const rgOf = k =>
+    k === 'obj'
+      ? { obj: 0 }
+      : k === 'smoke'
+        ? { rg: [1, 'Area of smoke'] }
+        : PLEQ[{ mine: 'mines' }[k] || k] || Object.values(TMKT).flat().find(M => M.k === k) || {};
   const facs = team => TD[team].fac.map(f => [f[0], esc(f[1])]);
   return {
     card,
@@ -107,6 +113,9 @@ window.KT_UI = (() => {
     dark: s => SIDEC[s === 'npo' ? 3 : +s][1],
     hpBar: o => hpBar({ w: o.w, mw: o.mw, inc: false }),
     /* symbols beside the health bar; pk = attribute that opens the explanation */
+    dieBox,
+    fxBoth,
+    afList,
     tokBar: (l, pk) =>
       l
         .map(c => [c, tok(c)])
@@ -120,6 +129,11 @@ window.KT_UI = (() => {
     /* an effect with the badge of its kind */
     chip: (c, n, sh, bad, attr) => `<${attr ? 'button type="button"' : 'span'} class="fxc${bad ? ' bad' : ''}" style="--s:${SRC[c][1]}" ${attr || ''}>${srcB(c)}<span>${esc(n)}${sh ? ` <b>${esc(sh)}</b>` : ''}</span></${attr ? 'button' : 'span'}>`,
     /* weapons of the example: { n, a, h, d: 'normal/critical', r } */
+    /* the distance that the rule of a marker or equipment uses (plRg in rules/placing); k = its key in the example or 'obj' = an objective marker */
+    range: k => plRg(rgOf(k)),
+    rangeTxt: k => plRgHtml(rgOf(k)),
+    unit: () => K.cmd('unit'),
+    wty,
     wpTable: l => wpTable({ wp: l.map(w => [w.n, wty(w.n, w.r), w.a, w.h, ...String(w.d).split('/'), w.r]) }),
   };
 })();

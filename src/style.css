@@ -1,7 +1,7 @@
 /* Look of the app. Only these text sizes: 12 13 14 15 16 18 20 22 24 30 40 44 px; corners: 2 4 6 8 10 12 16 99 px or 50%;
    colours from this list, a new one only when none fits. tools/build.py stops when a size or corner is missing in these lists.
-   gold = rules of a team, amb = hints for a tap, card/well/top = darker areas, cta = main button, inj = injured, eng/con = orders (t = text), kw = keywords, soft/grey = quiet text */
-:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--redt:#f2756b;--p0:#f2756b;--p1:#41a9c9;--pw:#fff;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif;--gold:#e9d77a;--amb:#e3b55b;--card:#1d201b;--well:#141613;--top:#121411;--warn:#ffb4ab;--cta:#cf3a30;--inj:#b3372d;--sel:#3b4036;--eng:#e0712c;--engt:#ffb27c;--con:#2f86b8;--cont:#8fd0f5;--kw:#f0cf86;--kwh:#ffe3a6;--grey:#8d8b80;--soft:#c9c6b8;--warnbg:#5b2a24;--warnln:#8a3a33}
+   gold = rules of a team, amb = hints for a tap, card/well/top = darker areas, cta = main button, inj = injured, eng/con = orders (t = text), kw = keywords, op = names of operatives, soft/grey = quiet text */
+:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--redt:#f2756b;--p0:#f2756b;--p1:#41a9c9;--pw:#fff;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif;--gold:#e9d77a;--amb:#e3b55b;--card:#1d201b;--well:#141613;--top:#121411;--warn:#ffb4ab;--cta:#cf3a30;--inj:#b3372d;--sel:#3b4036;--eng:#e0712c;--engt:#ffb27c;--con:#2f86b8;--cont:#8fd0f5;--kw:#f0cf86;--kwh:#ffe3a6;--op:#f58cf5;--grey:#8d8b80;--soft:#c9c6b8;--warnbg:#5b2a24;--warnln:#8a3a33}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
@@ -26,12 +26,14 @@ select{appearance:none;-webkit-appearance:none;padding-right:28px;text-overflow:
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ncard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--card)}.ncard b{font-family:var(--hd);font-size:44px;line-height:1;min-width:64px;padding:6px 0;text-align:center;border:2px solid var(--ink);border-radius:8px}.ncard span{font-size:15px}.nembox{margin-top:10px}.nrot .chip{margin:2px}.nwp{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 
+/* no zoom by tapping twice (fast taps on buttons); two fingers still zoom. The maps have their own touch handling */
+html,body,body *{touch-action:manipulation}#kzwrap,#kz{touch-action:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-height:34px;cursor:pointer}
 .ctds{margin:6px 0}.ctd{border:1px solid var(--line);border-radius:8px;padding:3px 10px;margin:4px 0;background:rgba(255,255,255,.03)}
 .ctd summary{cursor:pointer;font-weight:700;min-height:34px;display:flex;align-items:center;gap:6px}.ctd summary::marker{color:var(--gold)}.ctd p{margin:2px 0 6px;font-size:14px;line-height:1.4}
 .chip.ordE{border-color:var(--eng);color:var(--engt);background:rgba(224,113,44,.14)}.chip.ordC{border-color:var(--con);color:var(--cont);background:rgba(47,134,184,.16)}
-.kw.kwE{color:var(--engt);text-decoration-color:var(--eng)}.kw.kwC{color:var(--cont);text-decoration-color:var(--con)}
+.kw.kwE{color:var(--engt);text-decoration-color:var(--eng)}.kw.kwC{color:var(--cont);text-decoration-color:var(--con)}.kw.kwO{color:var(--op)}
 .mksr select{min-height:36px}
 #top{position:sticky;top:0;z-index:20;background:var(--top);border-bottom:1px solid var(--line)}
 #top .in{max-width:1400px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
@@ -53,6 +55,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 .pl .big{font-family:var(--hd);font-size:44px;font-weight:700;line-height:1;text-align:center;}.pl .vpb,.pl .cpv{grid-row:1/3}.pl .vpb{grid-column:2}.pl .cpv{grid-column:3}div.cpv:not(.big){display:flex;align-items:center;gap:6px}
 .pl .big small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.04em}
 .pl .cpv button{min-height:40px;min-width:40px;padding:0}
+.pl .opn{display:block;white-space:nowrap}.pl .opn b{color:var(--ink)}
 .ini{color:var(--c);font-weight:600;font-size:13px}
 .cards{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
 .cards button{min-height:34px;min-width:34px;padding:0 8px;font-size:12px;border-radius:99px}
@@ -104,6 +107,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #kzbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #kzbar button{min-height:38px;padding:4px 10px;font-size:14px}
 #kzinfo{margin-top:10px}
+.rul{font-family:var(--hd);font-size:30px;margin:4px 0}#kzopn[hidden]{display:none}#kzopn{min-height:38px}
 /* pictures of the maps: choice of the map and of the drop zone */
 .mpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0}.mpg.two{grid-template-columns:1fr 1fr;max-width:560px}.mpg.one{grid-template-columns:1fr;max-width:340px}
 .mpb{display:grid;gap:3px;align-content:start;padding:4px;font-size:14px;line-height:1.25;text-align:center}.mpb.on{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:600}.mpb.on b{color:inherit!important}
@@ -173,7 +177,10 @@ table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.w
 .die.rr::after{content:"↻";position:absolute;top:-7px;right:-7px;font:12px/16px Barlow,sans-serif;background:var(--top);color:var(--ink);border-radius:99px;width:16px;height:16px}
 .lvc{display:inline-flex;align-items:stretch;gap:6px;color:var(--t)}.lvc .lvn{display:inline-flex;align-items:center;gap:4px;min-width:104px;min-height:38px;padding:2px 4px;flex:1 1 auto;color:var(--t);text-align:left}.lvn>span:last-child{display:grid;font-size:13px;line-height:1.2;color:var(--mut)}.lvn b{font-size:14px;color:var(--ink)}.lvc>[data-a=tok]{color:var(--ink)}
 .die.man{border-color:var(--amb)}.die.man::before{content:"✎";position:absolute;bottom:-7px;left:-7px;font:12px/16px Barlow,sans-serif;text-decoration:none;background:var(--amb);color:var(--top);border-radius:99px;width:16px;height:16px}
-.die.off{text-decoration:line-through;border-style:dotted}
+.die.off,.die.x{text-decoration:line-through;border-style:dotted}
+/* a dice changed by a rule: what it was (sign on the left) and the name of the rule below it */
+.dice{align-items:flex-start}.dbx{display:inline-flex;flex-direction:column;align-items:center;position:relative;max-width:76px}.dbx small{font-size:12px;line-height:1.15;text-align:center;color:var(--amb);margin-top:3px}
+.dwas{pointer-events:none;position:absolute;top:-7px;left:50%;margin-left:-29px;width:18px;height:18px;border-radius:99px;font:700 12px/16px Barlow,sans-serif;text-align:center;border:1px solid var(--bg);z-index:1}.dwas.n{background:var(--ink);color:var(--bg)}.dwas.c{background:var(--cta);color:#fff}.dwas.f{background:var(--top);color:var(--ink);border-color:var(--mut)}
 .die.sel{outline:3px solid var(--p1);outline-offset:2px}.die.roll{animation:roll .45s ease-out}
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .tally{margin:4px 0;font-size:15px}b.c{color:var(--warn)}.eff{margin:4px 0;padding-left:18px;font-size:14px}
@@ -254,7 +261,7 @@ button.fd-b.fd-hl{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
 .fd-ar{text-align:center;color:var(--mut);font-size:18px;line-height:1;margin:3px 0}
 .fd-loop{margin-top:8px;font-size:13px;color:var(--warn);text-align:center;border-top:1px dashed var(--line);padding-top:6px}
 .kw{color:var(--kw);text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:4px}
-.ph .kw,.fch .kw,.kw:hover,.kw:focus-visible{color:var(--kwh);text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
+.ph .kw:not(.kwO),.fch .kw:not(.kwO),.kw:hover,.kw:focus-visible{color:var(--kwh);text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:34px;padding:4px 10px}
 #nosave{position:fixed;z-index:49;left:12px;right:12px;bottom:calc(12px + var(--bar));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--red);box-shadow:0 4px 18px rgba(0,0,0,.5)}#nosave[hidden]{display:none}#nosave button{flex:none}#nosave:not([hidden])+#toast{bottom:calc(150px + var(--bar))}
 .acts button i.why{flex-basis:100%;font-size:13px;font-weight:400;text-align:left}
@@ -310,6 +317,8 @@ button.fd-b.fd-hl{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
 .srcb{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:4px;background:var(--s);color:var(--bg);font:700 12px/1 Barlow,system-ui,sans-serif;font-style:normal;vertical-align:-3px;margin-right:4px}
 .cat{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--s);border-radius:6px;padding:0 .5em 0 3px;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--ink);line-height:1.4;vertical-align:middle;margin-right:.15em}#info-s:has(.cat){margin-bottom:6px}.cat .kw{color:inherit;text-decoration-color:var(--s)}h2 .cat,h3 .cat{padding:1px .45em 1px 4px}
 .fxc{display:inline-flex;align-items:center;border:1px solid var(--s);border-radius:6px;padding:2px 8px 2px 3px;font-size:13px;line-height:1.3;min-height:0;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--ink)}.fxc.bad{border-style:dashed}.fxc b{color:var(--s)}
+/* active effects of both sides of an attack */
+.afx{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0;background:var(--well)}.afx h4{margin:0 0 4px}.afs{border-left:3px solid var(--c);padding-left:8px;margin:6px 0}.afs p{margin:0 0 5px;font-size:14px}.afs p b{color:var(--c)}
 button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .fxtot{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px;margin:4px 0 8px}.fxt{color:var(--s);font-weight:600}
 .fxu{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fxl{display:flex;gap:4px;align-items:flex-start;border-left:4px solid var(--s);padding:2px 0 2px 8px;font-size:14px}.fxl.bad{border-left-style:dashed}.fxl .srcb{margin-top:2px}.fxm{font-size:12px;color:var(--mut);border:1px dashed var(--mut);border-radius:4px;padding:0 4px}
@@ -322,7 +331,7 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .nw{display:inline-flex;align-items:center;white-space:nowrap}
 .box.prim{border-color:var(--gold);background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:var(--gold)}
 .opl .pm .ib{align-self:center;margin:0 6px}
-table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
+table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}.wps{display:block;width:18px;height:18px;fill:currentColor}
 
 /* tokens beside the health bar (rules/tokens.js), colour --t = the token's own colour */
 .hpr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.hpr .hp{flex:1;min-width:90px}

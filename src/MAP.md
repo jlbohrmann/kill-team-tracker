@@ -12,6 +12,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/sight.js | 55 | Does a straight line hit a Volkus piece? The shapes with their windows, gaps and broken edges come from volkus-pieces.js. Used by the map (rules/measure) and by tools/los.cjs |
 | shared/gl-view.js | 423 | the solid shapes of the 3D views (killzone tab and example game), drawn by the graphics chip (WebGL 2) with a depth for every pixel, |
 | shared/map-view.js | 129 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
+| shared/map-rulers.js | 136 | scale and dimensions, measuring between two points and the range of a marker: the same on the map of the killzone tab and of the example missions |
 | shared/fingers.js | 75 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
@@ -32,7 +33,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/match-log.js | 93 | Match log (Menu): finished games, and games that were saved with "Save backup" before their end. It is kept on the device and in every backup, also with "New game" |
 | ui/simple-score.js | 89 | Simple score (Menu): names, kill teams, CP and VP on one screen, without guided steps. The guided game stays as it is behind it. |
 | ui/awake.js | 45 | The screen stays on while a game (or the simple score) is running and somebody has tapped within the last 20 minutes; switched off in the Menu. |
-| ui/score.js | 120 | Header and score cards |
+| ui/score.js | 122 | Header and score cards |
+| ui/attack-effects.js | 79 | Box "Active effects" of an attack: everything that applies to the attacker and to the defender, always complete and in the same place (Herbert, 1 Jan 2027) |
 | ui/steps.js | 276 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 216 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 99 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
@@ -61,14 +63,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
 | rules/orks.js | 74 | What the Ork kill teams (Kommandos, Nobz Mob, Wrecka Krew) have in common: Dakka and Waaagh ploys, Just a Scratch, the Bomb Squig, weapons that explode around their own operative (Boom!, Kaboom!) |
 | rules/shared-kits.js | 263 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
-| rules/placing.js | 777 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
+| rules/placing.js | 780 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/measure.js | 375 | Distances and lines of sight between operatives that stand on the map: the app answers "within 6 inches?" and "visible?" itself. |
 | rules/control.js | 115 | Who controls a marker? Worked out from the operatives on the map: total APL of those that contest it (within control range), with every rule that counts there. |
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/categories.js | 47 | Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) look like the effect badges: colour, outline and letter of SRC (rules/effects) |
-| rules/keywords.js | 1327 | Tappable keywords and their explanations |
-| rules/glossary.js | 251 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/keywords.js | 1330 | Tappable keywords and their explanations |
+| rules/glossary.js | 283 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | rules/free-effects.js | 122 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 320 | Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes |
 | nemesis/npos.js | 699 | NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards |
@@ -94,18 +96,18 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 223 | Setup screen and master render |
 | core/events.js | 713 | Click and input handling |
-| dice/roller.js | 1540 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1620 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 279 | Team data in setup and dice roller |
+| dice/attack.js | 403 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/team-helpers.js | 286 | Team data in setup and dice roller |
 | dice/free.js | 370 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2232 | 3D and top-down map: drawing, input, measuring, placing |
+| map/killzone3d.js | 2162 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 202 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| ui/example-look.js | 125 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
+| ui/example-look.js | 139 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
 | ui/resume.js | 124 | The app opens again exactly where it was left. A phone throws the page away when the app was in the background for a while; the game itself is kept in S (core/state) |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 620 | Approved Ops 2024: Crit Ops and Tac Ops, their full text and what the app does with them |
@@ -115,7 +117,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/plague-marines.js | 366 | Plague Marines: datacards, ploys, equipment, Poison and what the app does with them |
 | teams/goremonger.js | 419 | Goremongers: datacards, ploys, equipment, Gore Tank and what the app does with them |
 | teams/sanctifiers.js | 531 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
-| teams/raveners.js | 655 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
+| teams/raveners.js | 656 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
 | teams/death-korps.js | 749 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
 | teams/tempestus-aquilons.js | 841 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
 | teams/vespid-stingwings.js | 782 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
@@ -163,22 +165,23 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/inquisitorial-agent.js | 423 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
 | core/boot.js | 41 | Start-up |
 | killzones/volkus.js | 56 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 87 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 437 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 502 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 527 | Example game window: CSS, buttons, score cards |
+| example/01-reference.js | 105 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/02-map.js | 447 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 545 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 632 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 93 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 444 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 304 | Steps: setup |
-| example/11-tp1.js | 314 | Steps: Turning Point 1 |
+| example/06-commands.js | 501 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/07-attacks.js | 146 | Attacks of the example missions: the box with all active effects of both sides (the same as in the tracker, ui/attack-effects) above the dice |
+| example/10-setup.js | 305 | Steps: setup |
+| example/11-tp1.js | 313 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
-| example/13-tp3.js | 419 | Steps: Turning Point 3 |
-| example/14-tp4.js | 269 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 650 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 875 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 787 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 549 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
-| example/70-prelim.js | 1214 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
-| example/80-fracture.js | 1100 | Nemesis Ops, mission 04 Fracture Defences on Volkus: Sanctifiers + Penitent Engine against Plague Marines + Foetid Bloat-Drone. |
-| example/90-generatorium.js | 1138 | Adversary Ops, mission 02 Decaying Generatorium (Ambull mission pack) on Volkus: Sanctifiers against Plague Marines, the Ambull and its Borewyrms attack both. |
-| example/20-compile.js | 109 | Builds the states from the steps; pop-ups |
+| example/13-tp3.js | 422 | Steps: Turning Point 3 |
+| example/14-tp4.js | 270 | Steps: Turning Point 4 and result |
+| example/30-coop.js | 658 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 1346 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/50-ao24.js | 1104 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 1143 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/70-prelim.js | 1407 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
+| example/80-fracture.js | 1342 | Nemesis Ops, mission 04 Fracture Defences on Volkus: Sanctifiers + Penitent Engine against Plague Marines + Foetid Bloat-Drone. |
+| example/90-generatorium.js | 1409 | Adversary Ops, mission 02 Decaying Generatorium (Ambull mission pack) on Volkus: Sanctifiers against Plague Marines, the Ambull and its Borewyrms attack both. |
+| example/20-compile.js | 123 | Builds the states from the steps; pop-ups |
