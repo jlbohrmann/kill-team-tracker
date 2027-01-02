@@ -25,8 +25,6 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:var(--well);colo
 #kx .kx-top h2{margin:0;font-family:var(--hd);font-size:22px}
 #kx .kx-top h2{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kx .kx-home{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 16px 30px}#kx .kx-home>div{max-width:1100px;margin:auto}#kx .kx-home h2{font-size:30px}#kx .kx-home p{margin:6px 0 12px;max-width:68ch}#kx .kx-home[hidden]{display:none}
-#kx .kx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
-#kx .kx-card{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card);line-height:1.4}#kx .kx-card.fit{border-color:var(--ok);background:rgba(156,194,91,.14)}#kx .kx-card .md{font-size:13px;color:var(--mut)}#kx .kx-card .md b{color:var(--ok)}#kx .kx-card .tt{font-family:var(--hd);font-size:20px;font-weight:700;line-height:1.1}#kx .kx-card .ln{font-size:14px}
 #kx.home .kx-main,#kx.home #kx-view,#kx.home #kx-all{display:none}
 #kx .kx-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:var(--pan)}#kx .kx-bar button,#kx .kx-bar summary{min-height:38px;padding:4px 10px;font-size:14px}#kx .kx-bar button.on{border-color:var(--ink);background:var(--sel)}#kx .kx-bar [hidden]{display:none}
 #kx .kx-disp summary{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;cursor:pointer;list-style:none}#kx .kx-disp summary::-webkit-details-marker{display:none}#kx .kx-disp summary::after{content:"▾"}#kx .kx-disp[open]{flex:1 0 100%;order:1}#kx .kx-disp>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -624,9 +622,10 @@ window.KTEX = {
   },
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-ex="open"]');
+  /* open = the screen where the example is chosen (Menu), play = this example at once (tutorial, its game mode is known) */
+  const b = e.target.closest && e.target.closest('[data-ex]');
   if (b) {
     e.preventDefault();
-    home(b.dataset.scn);
+    b.dataset.ex === 'play' ? open(null, b.dataset.scn) : home(b.dataset.scn);
   }
 });

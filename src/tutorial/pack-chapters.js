@@ -119,7 +119,34 @@ const TUTXF = {
   end: () => (PK().prim ? null : 'The battle is over. The Kill Op scores 1 more VP for the higher kill grade, then the total counts.'),
 };
 
+/* first screen of the tutorial: one card per way to play, [who plays, one or two short sentences]; order as in the example missions */
+const TUTWAY = {
+  prelim: ['2 players', 'The simple missions of the Core Book. The best place to start.'],
+  ao24: ['2 players', 'Adds secret Tac Ops, and Scouting before the battle.'],
+  ao25: ['2 players', 'Secret Tac Ops, no Scouting. Losing the initiative earns a card for a later roll.'],
+  ao26: ['2 players', 'The newest pack, used in tournaments. Like 2025, with new maps and ops.'],
+  pve: ['1 or more players', 'You against enemies that the app controls by fixed rules. You win or lose together.'],
+  njo: ['1 or more players', 'Larger missions against such enemies, with a huge Nemesis that you build yourselves.'],
+  nvs: ['2 players', 'Each player adds a huge Nemesis, or a hostile third party attacks you both.'],
+};
+function tutPick() {
+  const names = Object.fromEntries(tutSel().flatMap(x => x[1])),
+    own = ML(S.cfg.mode) === 'pvp' ? S.cfg.pack : S.cfg.mode,
+    keys = [...new Set(Object.keys(TUTWAY).concat(Object.keys(names)))].filter(k => names[k]);
+  return `<span class="ph">Tutorial</span><h2>Choose a game mode</h2><p>The tutorial then explains this mode from setup to scoring. You can change it at any time.</p>
+ <div class="kx-cards">${keys
+   .map(k => {
+     const [who, ln] = TUTWAY[k] || ['', (PACKS[k] && PACKS[k].about) || ''];
+     return `<button type="button" class="kx-card${k === own ? ' fit' : ''}" data-a="tut-way" data-v="${k}"><span class="md">${who}${k === own ? ' · <b>selected in the setup</b>' : ''}</span><span class="tt">${esc(names[k])}</span><span class="ln">${esc(ln)}</span></button>`;
+   })
+   .join('')}</div>
+ <div class="row" style="margin-top:12px"><button data-a="tut-close">Close tutorial</button></div>`;
+}
+/* the example game of the game mode that the tutorial explains (not of the setup); which Nemesis mission only matters when the setup has that mode, too */
+const tutScn = (md, pk) => (md === 'nvs' && ML(S.cfg.mode) !== 'nvs' ? 'nvs' : exScn(md, pk));
+
 function renderTut() {
+  if (tutS().pick) return void ($('tut').innerHTML = tutPick());
   const T = tutS(),
     md = tutMd(),
     L = tutList(md),
@@ -145,10 +172,10 @@ function renderTut() {
  <h2>${esc(cH)}</h2><div class="txt tt-body">${cB}</div>
  ${c.a && c.a.length ? `<div class="row" style="margin:12px 0">${c.a.map(([l, k, v]) => (k === 'tab' ? `<button data-tab="${v}">${esc(l)} →</button>` : `<button data-a="tut-${k}" data-v="${v}">${esc(l)} →</button>`)).join('')}</div>` : ''}
  ${i === L.length - 1 ? `<label class="ckl" style="margin:10px 0"><input type="checkbox" data-tut="ex" ${T.ex ? 'checked' : ''}> Show explanations in the game</label>` : ''}
- <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
+ <div class="row tt-nav"><button ${i ? `data-a="tut-go" data-v="${i - 1}"` : 'data-a="tut-pick"'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
  <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding.</p>
- <div class="row"><button data-a="tut-close">Close tutorial</button><button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button></div>`;
+ <div class="row"><button data-a="tut-close">Close tutorial</button><button data-ex="play" data-scn="${tutScn(md, pk)}" class="pri">▶ Play example game</button></div>`;
 }
 function tutBox(step) {
   const T = tutS();

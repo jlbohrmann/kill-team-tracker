@@ -85,8 +85,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 153 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 148 | Nemesis setup screen |
 | nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 848 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
+| tutorial/chapters.js | 853 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/pack-chapters.js | 344 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/ops-free.js | 157 | Free mode of the Operatives tab: put any kill team together with the official selection rules, without touching the game or its setup; teams, equipment and Chapter Tactics are shared with the free mode of the dice |
 | ui/side-panels.js | 311 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/marker-claims.js | 307 | Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point |
@@ -94,8 +94,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
-| ui/setup.js | 223 | Setup screen and master render |
-| core/events.js | 713 | Click and input handling |
+| ui/setup.js | 222 | Setup screen and master render |
+| core/events.js | 728 | Click and input handling |
 | dice/roller.js | 1620 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 403 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
@@ -168,7 +168,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/01-reference.js | 105 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 447 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 545 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 632 | Example game window: CSS, buttons, score cards |
+| example/04-ui.js | 631 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 93 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 501 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/07-attacks.js | 146 | Attacks of the example missions: the box with all active effects of both sides (the same as in the tracker, ui/attack-effects) above the dice |

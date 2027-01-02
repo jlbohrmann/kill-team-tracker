@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v86 (2027-01-02)
+- Artifact version: `1798888617-cddc`
+- Artifact SHA-256: `c0da5b1dc81f6b3f…`
+- “New to Kill Team?” is the last box of the Menu. The tutorial starts with the choice of the game mode, each explained in a line; an example opened from the tutorial starts directly in that mode
+
 ## v85 (2027-01-02)
 - Artifact version: `1798852770-3231`
 - Artifact SHA-256: `5996a0bacb6215fb…`

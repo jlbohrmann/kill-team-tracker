@@ -95,9 +95,24 @@ document.addEventListener('click', function onDocClick(e) {
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));
       toTop();
       break;
+    /* the first screen: choice of the game mode; a game mode tapped there; back to where the tutorial was closed */
+    case 'tut-pick':
+      Object.assign(tutS(), { on: true, pick: true });
+      toTop();
+      break;
+    case 'tut-way':
+      tutWay(t.dataset.v);
+      Object.assign(tutS(), { i: 0, pick: false });
+      toTop();
+      break;
+    case 'tut-cont':
+      Object.assign(tutS(), { on: true, pick: false });
+      toTop();
+      break;
     case 'tut-open': {
       const T = tutS();
       T.on = true;
+      T.pick = false;
       T.i = +t.dataset.v || 0;
       T.md = TUTM[S.cfg.mode] ? S.cfg.mode : 'pvp';
       if (ML(S.cfg.mode) === 'pvp' && PACKLIST.includes(S.cfg.pack)) T.pk = S.cfg.pack;

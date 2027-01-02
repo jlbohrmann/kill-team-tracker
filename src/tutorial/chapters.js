@@ -299,6 +299,14 @@ function tutMd() {
   const m = S.cfg.mode;
   return TUTM[m] ? m : 'pvp';
 }
+/* v = a mission pack (player vs player) or a game mode */
+function tutWay(v) {
+  const T = tutS();
+  if (PACKLIST.includes(v)) {
+    T.md = 'pvp';
+    T.pk = v;
+  } else T.md = v;
+}
 function tutList(md) {
   md = md || tutMd();
   if (md === 'pvp') return TUT.map((c, i) => Object.assign({ k: c.f || 'c' + i }, c));
@@ -537,10 +545,7 @@ document.addEventListener('change', e => {
   if (t.dataset.tut === 'pk') {
     const L0 = tutList(),
       key = (L0[T.i | 0] || {}).k;
-    if (PACKLIST.includes(t.value)) {
-      T.md = 'pvp';
-      T.pk = t.value;
-    } else T.md = t.value;
+    tutWay(t.value);
     const j = tutList().findIndex(c => c.k === key);
     T.i = j >= 0 ? j : 0;
   }
