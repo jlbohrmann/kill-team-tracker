@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v86 · 1798888617-cddc · 2027-01-02">
+<meta name="kt-app-version" content="v86 · 1798888800-b9c1 · 2027-01-02">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -454,10 +454,10 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v86</p>
-    <p>Claude 1798888617-cddc · Build 2027-01-02</p>
-    <p id="x-ver"></p>
     <div class="box tt-ex" id="mn-new"></div>
+    <p class="vv">Version v86</p>
+    <p>Claude 1798888800-b9c1 · Build 2027-01-02</p>
+    <p id="x-ver"></p>
   </div></details>
 </div></header>
 <div id="ban" data-a="totop" hidden></div>
@@ -21523,7 +21523,7 @@ function setWhy() {
   if (b) b.disabled = !!w;
 }
 
-/* the part of the Menu for beginners, always the last one: tutorial (starts with the choice of the game mode) and the example games */
+/* the part of the Menu for beginners, the last one, only the version number stands below it: tutorial (starts with the choice of the game mode) and the example games */
 function renderMenu() {
   const T = tutS(),
     h = `<b>New to Kill Team?</b><p>The tutorial shows the game modes, then explains the one you choose from start to finish. The example games show full matches.</p><button data-a="tut-pick">Start tutorial</button>${T.i ? `<button data-a="tut-cont">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,

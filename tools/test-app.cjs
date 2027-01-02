@@ -144,7 +144,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   ok((await p.isVisible('#kx')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'example game from the menu');
   await p.evaluate(() => KTEX.close ? KTEX.close() : [...document.querySelectorAll('#kx button')].find(b => /Close/.test(b.textContent)).click());
   await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-pick]');
-  ok(await p.evaluate(() => document.querySelector('#appmenu .mn').lastElementChild.id === 'mn-new'), 'the box for beginners is not the last one in the menu');
+  ok(await p.evaluate(() => { const b = document.querySelector('#mn-new'); return b.previousElementSibling.id === 'x-msg' && b.nextElementSibling.matches('.vv') && !document.querySelector('#mn-new ~ button, #mn-new ~ label'); }), 'menu: backup, box for beginners, version number is not the order');
   ok((await p.isVisible('#tut')) && (await p.isVisible('#b-tut')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'tutorial from the menu');
   /* first the game mode, then its chapters; the example of this mode starts at once, whatever the setup has */
   ok((await p.locator('#tut .kx-card').count()) === (await ev('tutSel().flatMap(x => x[1]).length')), 'tutorial: not every game mode is offered');

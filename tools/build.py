@@ -85,8 +85,8 @@ def page(app=None):
     if app:
         anchor = '    <div class="box tt-ex" id="mn-new"></div>\n'
         if html.count(anchor) != 1:
-            sys.exit('Build stopped: the box for beginners in the menu of src/page.html was not found, backup and version go before it.')
-        html = html.replace(anchor, sub(read('src', 'app', 'menu.html')) + anchor)
+            sys.exit('Build stopped: the box for beginners in the menu of src/page.html was not found, backup goes before it, the version after it.')
+        html = html.replace(anchor, sub(read('src', 'app', 'menu.html')).replace('__NEWBOX__', anchor))
     fonts = '<link rel="stylesheet" href="fonts/fonts.css">\n' if app else read('src', 'fonts.html')
     return ''.join([
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',

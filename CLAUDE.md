@@ -56,7 +56,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Row below the score cards in every step (Crit Op and Tac Ops, in the other modes the mission; a secret Tac Op asks first and stays secret): `opsRow`, `myTacInfo` in `src/ui/score.js`, `test-ops.cjs --only "below the score"`.
    The same row in the example missions: `exOpsRow` (same file), fed by `crit` and `tac` of the scenario and the commands `tacs()` (chosen, hidden) and `reveal(side)` in the steps; checked by `test-app.cjs`.
    Tutorial: first screen = choice of the game mode, one card each (`TUTWAY`, `tutPick` in `src/tutorial/pack-chapters.js`; a new mode or pack gets one short line there); its example starts at once (`data-ex="play"`),
-   from the Menu the examples open with their selection screen (`data-ex="open"`). “New to Kill Team?” is always the last box of the Menu (Herbert, 2 Jan 2027). Checked by `test-app.cjs`.
+   from the Menu the examples open with their selection screen (`data-ex="open"`). “New to Kill Team?” is the last box of the Menu, only the version number stands below it (Herbert, 2 Jan 2027). Checked by `test-app.cjs`.
    Look of the example missions: `src/ui/example-look.js` (`KT_UI`) hands the drawing functions of the tracker to `src/example/`; never copy a look there. Checked by `test-app.cjs`.
    Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) get the colour, outline and letter of its badge by themselves: `src/rules/categories.js`.
    Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
