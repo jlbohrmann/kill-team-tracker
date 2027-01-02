@@ -83,7 +83,7 @@ const near = (a, b, t, d = 3) => ok(Math.abs(a - b) <= d, `${t} (${Math.round(a)
   ok(await seen('#info'), 'secret Tac Op is open'); await again(); ok(!(await seen('#info')), 'a secret Tac Op is not open again');
 
   /* ---- tutorial ---- */
-  await fresh(); await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-open]'); await ev(`tutS().i = 14; render()`); await to(180);
+  await fresh(); await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-pick]'); await again(); ok(await seen('#tut .kx-card'), 'the choice of the game mode is open again'); await p.click('#tut [data-v=ao26]'); await ev(`tutS().i = 14; render()`); await to(180);
   y = await Y(); const h = await p.innerText('#tut h2, #tut h3').catch(() => '');
   await again(true); ok((await seen('#tut')) && (await p.innerText('#tut h2, #tut h3').catch(() => '')) === h, 'tutorial: same chapter'); near(y, await Y(), 'tutorial: same place');
 

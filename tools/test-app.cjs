@@ -143,14 +143,27 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await p.click('#mn-new [data-ex=open]');
   ok((await p.isVisible('#kx')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'example game from the menu');
   await p.evaluate(() => KTEX.close ? KTEX.close() : [...document.querySelectorAll('#kx button')].find(b => /Close/.test(b.textContent)).click());
-  await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-open]');
+  await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-pick]');
+  ok(await p.evaluate(() => { const b = document.querySelector('#mn-new'); return b.previousElementSibling.id === 'x-msg' && b.nextElementSibling.matches('.vv') && !document.querySelector('#mn-new ~ button, #mn-new ~ label'); }), 'menu: backup, box for beginners, version number is not the order');
   ok((await p.isVisible('#tut')) && (await p.isVisible('#b-tut')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'tutorial from the menu');
+  /* first the game mode, then its chapters; the example of this mode starts at once, whatever the setup has */
+  ok((await p.locator('#tut .kx-card').count()) === (await ev('tutSel().flatMap(x => x[1]).length')), 'tutorial: not every game mode is offered');
+  await shot('tutorial-modes');
+  for (const [v, scn] of [['prelim'], ['ao24'], ['ao25', 'pvp'], ['ao26'], ['pve'], ['njo'], ['nvs']]) {
+    await p.click(`#tut .kx-card[data-v=${v}]`);
+    ok((await p.inputValue('#tut [data-tut=pk]')) === v && (await ev('tutS().i')) === 0, 'tutorial: other mode than chosen, ' + v);
+    await p.click('#tut [data-ex]');
+    ok(!(await p.locator('#kx .kx-card >> visible=true').count()) && (await p.evaluate(() => KTEX.place().id)) === (scn || v), 'tutorial: the example does not start directly, ' + v);
+    await p.click('#kx-close');
+    await p.click('#tut .tt-nav button'); /* Back on the first chapter: the choice again */
+  }
+  await p.click('#tut .kx-card[data-v=pve]');
   await p.click('#tut .tt-nav .pri');
   await p.click('#b-tut');
   ok((await p.isVisible('#setup')) && !(await p.isVisible('#b-tut')), 'tutorial does not close');
   await p.click('#appmenu summary');
   await p.click('#mn-new >> text=Continue tutorial');
-  ok((await ev('tutS().i')) === 1, 'the tutorial does not go on where it was closed');
+  ok((await ev('tutS().i')) === 1 && (await ev('tutMd()')) === 'pve', 'the tutorial does not go on where it was closed');
   await p.click('#b-tut');
 
   /* ---- the menu is on the screen, wherever its button stands ---- */

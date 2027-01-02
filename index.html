@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v85 · 1798852770-3231 · 2027-01-02">
+<meta name="kt-app-version" content="v86 · 1798888800-b9c1 · 2027-01-02">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -225,6 +225,9 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .tt-tip{border-left:3px solid var(--ok);background:var(--card);padding:8px 12px;border-radius:0 8px 8px 0;font-size:15px;margin:12px 0}
 .tt-act td:first-child{white-space:nowrap;font-weight:600}.tt-act td:nth-child(2){text-align:center}
 .tt-nav{margin-top:16px;align-items:flex-end}
+/* cards to choose from: the game mode in the tutorial, the example missions */
+:is(#kx,#tut) .kx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
+:is(#kx,#tut) .kx-card{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card);line-height:1.4}:is(#kx,#tut) .kx-card.fit{border-color:var(--ok);background:rgba(156,194,91,.14)}:is(#kx,#tut) .kx-card .md{font-size:13px;color:var(--mut)}:is(#kx,#tut) .kx-card .md b{color:var(--ok)}:is(#kx,#tut) .kx-card .tt{font-family:var(--hd);font-size:20px;font-weight:700;line-height:1.1}:is(#kx,#tut) .kx-card .ln{font-size:14px}
 .tt-ex{border-color:#3d5a33;background:var(--card)}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 button.mini{min-height:34px;min-width:34px;padding:2px 9px;font-size:13px;margin:2px 0}
@@ -446,14 +449,14 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button type="button" id="mn-sim" data-sm="open">Simple score</button>
     <button type="button" data-gl="open">Match log</button>
     <label class="mnw"><input type="checkbox" id="mn-wake">Keep the screen on during a game</label>
-    <div class="box tt-ex" id="mn-new"></div>
     <label class="f">Name of the save (optional)<input type="text" id="x-name" maxlength="40" autocomplete="off" placeholder="e.g. Friday game"></label>
     <button data-x="export">Save backup</button>
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v85</p>
-    <p>Claude 1798852770-3231 · Build 2027-01-02</p>
+    <div class="box tt-ex" id="mn-new"></div>
+    <p class="vv">Version v86</p>
+    <p>Claude 1798888800-b9c1 · Build 2027-01-02</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -19291,6 +19294,14 @@ function tutMd() {
   const m = S.cfg.mode;
   return TUTM[m] ? m : 'pvp';
 }
+/* v = a mission pack (player vs player) or a game mode */
+function tutWay(v) {
+  const T = tutS();
+  if (PACKLIST.includes(v)) {
+    T.md = 'pvp';
+    T.pk = v;
+  } else T.md = v;
+}
 function tutList(md) {
   md = md || tutMd();
   if (md === 'pvp') return TUT.map((c, i) => Object.assign({ k: c.f || 'c' + i }, c));
@@ -19529,10 +19540,7 @@ document.addEventListener('change', e => {
   if (t.dataset.tut === 'pk') {
     const L0 = tutList(),
       key = (L0[T.i | 0] || {}).k;
-    if (PACKLIST.includes(t.value)) {
-      T.md = 'pvp';
-      T.pk = t.value;
-    } else T.md = t.value;
+    tutWay(t.value);
     const j = tutList().findIndex(c => c.k === key);
     T.i = j >= 0 ? j : 0;
   }
@@ -19959,7 +19967,34 @@ const TUTXF = {
   end: () => (PK().prim ? null : 'The battle is over. The Kill Op scores 1 more VP for the higher kill grade, then the total counts.'),
 };
 
+/* first screen of the tutorial: one card per way to play, [who plays, one or two short sentences]; order as in the example missions */
+const TUTWAY = {
+  prelim: ['2 players', 'The simple missions of the Core Book. The best place to start.'],
+  ao24: ['2 players', 'Adds secret Tac Ops, and Scouting before the battle.'],
+  ao25: ['2 players', 'Secret Tac Ops, no Scouting. Losing the initiative earns a card for a later roll.'],
+  ao26: ['2 players', 'The newest pack, used in tournaments. Like 2025, with new maps and ops.'],
+  pve: ['1 or more players', 'You against enemies that the app controls by fixed rules. You win or lose together.'],
+  njo: ['1 or more players', 'Larger missions against such enemies, with a huge Nemesis that you build yourselves.'],
+  nvs: ['2 players', 'Each player adds a huge Nemesis, or a hostile third party attacks you both.'],
+};
+function tutPick() {
+  const names = Object.fromEntries(tutSel().flatMap(x => x[1])),
+    own = ML(S.cfg.mode) === 'pvp' ? S.cfg.pack : S.cfg.mode,
+    keys = [...new Set(Object.keys(TUTWAY).concat(Object.keys(names)))].filter(k => names[k]);
+  return `<span class="ph">Tutorial</span><h2>Choose a game mode</h2><p>The tutorial then explains this mode from setup to scoring. You can change it at any time.</p>
+ <div class="kx-cards">${keys
+   .map(k => {
+     const [who, ln] = TUTWAY[k] || ['', (PACKS[k] && PACKS[k].about) || ''];
+     return `<button type="button" class="kx-card${k === own ? ' fit' : ''}" data-a="tut-way" data-v="${k}"><span class="md">${who}${k === own ? ' · <b>selected in the setup</b>' : ''}</span><span class="tt">${esc(names[k])}</span><span class="ln">${esc(ln)}</span></button>`;
+   })
+   .join('')}</div>
+ <div class="row" style="margin-top:12px"><button data-a="tut-close">Close tutorial</button></div>`;
+}
+/* the example game of the game mode that the tutorial explains (not of the setup); which Nemesis mission only matters when the setup has that mode, too */
+const tutScn = (md, pk) => (md === 'nvs' && ML(S.cfg.mode) !== 'nvs' ? 'nvs' : exScn(md, pk));
+
 function renderTut() {
+  if (tutS().pick) return void ($('tut').innerHTML = tutPick());
   const T = tutS(),
     md = tutMd(),
     L = tutList(md),
@@ -19985,10 +20020,10 @@ function renderTut() {
  <h2>${esc(cH)}</h2><div class="txt tt-body">${cB}</div>
  ${c.a && c.a.length ? `<div class="row" style="margin:12px 0">${c.a.map(([l, k, v]) => (k === 'tab' ? `<button data-tab="${v}">${esc(l)} →</button>` : `<button data-a="tut-${k}" data-v="${v}">${esc(l)} →</button>`)).join('')}</div>` : ''}
  ${i === L.length - 1 ? `<label class="ckl" style="margin:10px 0"><input type="checkbox" data-tut="ex" ${T.ex ? 'checked' : ''}> Show explanations in the game</label>` : ''}
- <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
+ <div class="row tt-nav"><button ${i ? `data-a="tut-go" data-v="${i - 1}"` : 'data-a="tut-pick"'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
  <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding.</p>
- <div class="row"><button data-a="tut-close">Close tutorial</button><button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button></div>`;
+ <div class="row"><button data-a="tut-close">Close tutorial</button><button data-ex="play" data-scn="${tutScn(md, pk)}" class="pri">▶ Play example game</button></div>`;
 }
 function tutBox(step) {
   const T = tutS();
@@ -21488,11 +21523,10 @@ function setWhy() {
   if (b) b.disabled = !!w;
 }
 
-/* the part of the Menu for beginners: tutorial and example game of the selected game mode */
+/* the part of the Menu for beginners, the last one, only the version number stands below it: tutorial (starts with the choice of the game mode) and the example games */
 function renderMenu() {
   const T = tutS(),
-    md = ML(S.cfg.mode),
-    h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish, the example game shows a ${/^n/.test(md) ? 'whole mission' : 'full match'}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
+    h = `<b>New to Kill Team?</b><p>The tutorial shows the game modes, then explains the one you choose from start to finish. The example games show full matches.</p><button data-a="tut-pick">Start tutorial</button>${T.i ? `<button data-a="tut-cont">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
     el = $('mn-new');
   if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
 }
@@ -21649,9 +21683,24 @@ document.addEventListener('click', function onDocClick(e) {
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));
       toTop();
       break;
+    /* the first screen: choice of the game mode; a game mode tapped there; back to where the tutorial was closed */
+    case 'tut-pick':
+      Object.assign(tutS(), { on: true, pick: true });
+      toTop();
+      break;
+    case 'tut-way':
+      tutWay(t.dataset.v);
+      Object.assign(tutS(), { i: 0, pick: false });
+      toTop();
+      break;
+    case 'tut-cont':
+      Object.assign(tutS(), { on: true, pick: false });
+      toTop();
+      break;
     case 'tut-open': {
       const T = tutS();
       T.on = true;
+      T.pick = false;
       T.i = +t.dataset.v || 0;
       T.md = TUTM[S.cfg.mode] ? S.cfg.mode : 'pvp';
       if (ML(S.cfg.mode) === 'pvp' && PACKLIST.includes(S.cfg.pack)) T.pk = S.cfg.pack;
@@ -51484,7 +51533,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v85', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v86', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -51543,7 +51592,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v85'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v86'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })
@@ -52736,8 +52785,6 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:var(--well);colo
 #kx .kx-top h2{margin:0;font-family:var(--hd);font-size:22px}
 #kx .kx-top h2{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kx .kx-home{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 16px 30px}#kx .kx-home>div{max-width:1100px;margin:auto}#kx .kx-home h2{font-size:30px}#kx .kx-home p{margin:6px 0 12px;max-width:68ch}#kx .kx-home[hidden]{display:none}
-#kx .kx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
-#kx .kx-card{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card);line-height:1.4}#kx .kx-card.fit{border-color:var(--ok);background:rgba(156,194,91,.14)}#kx .kx-card .md{font-size:13px;color:var(--mut)}#kx .kx-card .md b{color:var(--ok)}#kx .kx-card .tt{font-family:var(--hd);font-size:20px;font-weight:700;line-height:1.1}#kx .kx-card .ln{font-size:14px}
 #kx.home .kx-main,#kx.home #kx-view,#kx.home #kx-all{display:none}
 #kx .kx-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:var(--pan)}#kx .kx-bar button,#kx .kx-bar summary{min-height:38px;padding:4px 10px;font-size:14px}#kx .kx-bar button.on{border-color:var(--ink);background:var(--sel)}#kx .kx-bar [hidden]{display:none}
 #kx .kx-disp summary{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;cursor:pointer;list-style:none}#kx .kx-disp summary::-webkit-details-marker{display:none}#kx .kx-disp summary::after{content:"▾"}#kx .kx-disp[open]{flex:1 0 100%;order:1}#kx .kx-disp>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -53335,10 +53382,11 @@ window.KTEX = {
   },
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-ex="open"]');
+  /* open = the screen where the example is chosen (Menu), play = this example at once (tutorial, its game mode is known) */
+  const b = e.target.closest && e.target.closest('[data-ex]');
   if (b) {
     e.preventDefault();
-    home(b.dataset.scn);
+    b.dataset.ex === 'play' ? open(null, b.dataset.scn) : home(b.dataset.scn);
   }
 });
 /* example/05-data: Datacards, faction rules, equipment, terrain and marker texts */

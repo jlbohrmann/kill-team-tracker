@@ -338,6 +338,7 @@ function screens(mode, variant) {
   add(`${mode} with tips for beginners`, () => { game('gambit', 1); S.tut.ex = true; render(); });
   /* pop-ups: every info button found on the screens above */
   if (!variant || mode === 'pvp') add(`${mode} pop-ups`, () => { const G = game('fire'); busy(G); render(); }, { info: 1 });
+  if (!variant) add(`${mode} tutorial 0`, () => { base(); S.tut = { on: true, pick: true, i: 0, ex: false }; render(); });
   if (!variant) { base(); const n = ev('tutList')(ev('tutMd()')).length; for (let i = 0; i < n; i++) add(`${mode} tutorial ${i + 1}`, () => { base(); S.tut = { on: true, i, ex: false }; render(); }); }
   return L;
 }

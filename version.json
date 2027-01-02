@@ -1,7 +1,7 @@
 {
-  "app_version": 85,
-  "tag": "v85",
-  "artifact_version": "1798852770-3231",
-  "artifact_sha256": "5996a0bacb6215fb4624c440b5143ffab59566ceda5d2a1c556534e784b58ed9",
+  "app_version": 86,
+  "tag": "v86",
+  "artifact_version": "1798888800-b9c1",
+  "artifact_sha256": "31bd816f76f02f512a0ce67c1567cce80730fa582e439122cc9d3d1700f235bd",
   "built": "2027-01-02"
 }

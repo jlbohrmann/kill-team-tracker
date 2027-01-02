@@ -157,11 +157,10 @@ function setWhy() {
   if (b) b.disabled = !!w;
 }
 
-/* the part of the Menu for beginners: tutorial and example game of the selected game mode */
+/* the part of the Menu for beginners, the last one, only the version number stands below it: tutorial (starts with the choice of the game mode) and the example games */
 function renderMenu() {
   const T = tutS(),
-    md = ML(S.cfg.mode),
-    h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish, the example game shows a ${/^n/.test(md) ? 'whole mission' : 'full match'}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
+    h = `<b>New to Kill Team?</b><p>The tutorial shows the game modes, then explains the one you choose from start to finish. The example games show full matches.</p><button data-a="tut-pick">Start tutorial</button>${T.i ? `<button data-a="tut-cont">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
     el = $('mn-new');
   if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
 }

@@ -207,6 +207,9 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .tt-tip{border-left:3px solid var(--ok);background:var(--card);padding:8px 12px;border-radius:0 8px 8px 0;font-size:15px;margin:12px 0}
 .tt-act td:first-child{white-space:nowrap;font-weight:600}.tt-act td:nth-child(2){text-align:center}
 .tt-nav{margin-top:16px;align-items:flex-end}
+/* cards to choose from: the game mode in the tutorial, the example missions */
+:is(#kx,#tut) .kx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
+:is(#kx,#tut) .kx-card{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card);line-height:1.4}:is(#kx,#tut) .kx-card.fit{border-color:var(--ok);background:rgba(156,194,91,.14)}:is(#kx,#tut) .kx-card .md{font-size:13px;color:var(--mut)}:is(#kx,#tut) .kx-card .md b{color:var(--ok)}:is(#kx,#tut) .kx-card .tt{font-family:var(--hd);font-size:20px;font-weight:700;line-height:1.1}:is(#kx,#tut) .kx-card .ln{font-size:14px}
 .tt-ex{border-color:#3d5a33;background:var(--card)}
 .chip.on{border-color:var(--ok);color:var(--ok)}
 button.mini{min-height:34px;min-width:34px;padding:2px 9px;font-size:13px;margin:2px 0}
